@@ -11,11 +11,11 @@
     <link rel="preload" as="image" href="public/art/healer-walk-v01.webp">
     <link rel="preload" as="image" href="public/art/peasant-walk-v01.webp">
     <link rel="preload" as="image" href="public/art/nekomata-media36-v01/nekomata-atlas-24x12-v02.png">
-    <link rel="stylesheet" href="app.css?v=424">
+    <link rel="stylesheet" href="app.css?v=431">
     <script defer src="data/scenarios/01-floresta.js"></script>
     <script defer src="data/peasant-professions.js"></script>
     <script defer src="data/military-industries.js?v=6"></script>
-    <script defer src="app.js?v=470"></script>
+    <script defer src="app.js?v=483"></script>
     <script defer src="gpu-2d.js?v=1"></script>
     <script defer src="renderer-2d.js?v=1"></script>
     <script defer src="map-gpu-2d.js?v=1"></script>
@@ -41,7 +41,15 @@
         </div>
 
         <div class="hud-time">
-          <div class="world-clock"><span class="live-dot"></span><span id="clock">06:20</span><small id="date">Manhã · Dia 1 · Mês 1 · Ano 1</small></div>
+          <div class="clock-speed-control">
+            <button class="world-clock" id="clock-speed-toggle" type="button" title="Dia 1. Clique para escolher a velocidade." aria-label="Dia 1. Escolher velocidade do jogo" aria-haspopup="true" aria-expanded="false" aria-controls="clock-speed-menu"><span class="live-dot"></span><span id="clock">06:20</span><small id="date">Dia 1</small></button>
+            <div class="clock-speed-menu" id="clock-speed-menu" role="group" aria-label="Velocidade do jogo" hidden>
+              <span>VELOCIDADE</span>
+              <button type="button" data-clock-speed="1" aria-pressed="true">1×</button>
+              <button type="button" data-clock-speed="2" aria-pressed="false">2×</button>
+              <button type="button" data-clock-speed="3" aria-pressed="false">3×</button>
+            </div>
+          </div>
           <button class="sheet-btn graveyard-btn" id="graveyard-btn" type="button" title="Cemitério: heróis e camponeses perdidos nesta região" aria-label="Abrir o cemitério desta região"><img src="public/art/icon-heroes-cemetery-photo-v01.png" alt="" aria-hidden="true"></button>
           <button class="sheet-btn" id="sheet-btn" type="button" title="Status do herdeiro" aria-label="Abrir o status do herdeiro">STATUS</button>
           <button class="music-toggle" type="button" data-music-toggle title="Música: ligada" aria-label="Desligar música" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="waves" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9l6 6M22 9l-6 6"/></svg></button>
@@ -81,7 +89,7 @@
             </div>
           </div>
           <div class="spell-hotbar" id="spell-hotbar" role="toolbar" aria-label="Magias rápidas, teclas F1 a F12" hidden></div>
-          <aside class="site-inspector" id="site-inspector" aria-label="Construção selecionada" hidden></aside>
+          <aside class="site-inspector" id="site-inspector" aria-label="Construção selecionada" tabindex="0" hidden></aside>
         </section>
 
         <aside class="side-panel">
