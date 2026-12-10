@@ -73,6 +73,7 @@ O estoque alto é concedido uma vez ao criar uma partida nova. Custos, pagamento
 - `outputs/portrait-gallery-v01.html` — galeria offline dos vinte retratos para revisão.
 - `public/art/npc-portrait-references-v01/` — cópias dos 161 JPGs de retratos NPC enviados, preservados com os nomes originais; `manifest.json` cataloga os arquivos.
 - `outputs/npc-portrait-gallery-v01.html` — galeria navegável dos 161 retratos de referência, também acessível pelo menu principal do jogo.
+- `public/art/npc-portraits-v02/` — 43 retratos de NPC da pasta Heritage NPCs (arqueiros, assassinos, lanceiros, magos, camponeses, ranger, vanguard e guerreiros), em WebP de 512 px; `manifest.json` liga cada arquivo ao original e ao gênero. Cada herói ou camponês recebe um deles (ou o retrato base da classe) de forma fixa, conforme o gênero do nome.
 - `public/art/heir-portraits-v01/` — retratos das 12 linhagens em quatro fases (jovem e corrupção de Ember aos 25, 50 e 75 anos de jogo).
 - `public/art/noble-portraits-v01/` — cinco conjuntos de nobres, cada um com quatro fases e sua prancha original; preservados como arquivos separados.
 

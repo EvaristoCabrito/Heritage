@@ -265,9 +265,41 @@ const GUILD_HERO_ART = {
 };
 const guildHeroArt = actor => GUILD_HERO_ART[actor.guildForm || actor.className];
 const actorArt = actor => guildHeroArt(actor) || PRESTIGE_ART[actor.prestige] || actor.spriteId || (actor.kind === 'skeleton' ? 'skeleton-v02' : actor.kind === 'zombie' ? 'zombie-v01' : actor.kind === 'wolf' ? 'mordavian-wolf-v01' : actor.kind === 'goblin' ? 'mordavian-goblin-v01' : actor.kind === 'troll' ? 'mordavian-troll-v01' : null) || CLASS_ART[actor.className];
+// Retratos de NPC v02 (pasta Heritage NPCs). Cada retrato base continua no sorteio ao lado dos novos.
+// A escolha é fixa por personagem (hash do id) e respeita o gênero do nome; nada é gravado no estado.
+const NPC_PORTRAITS_V02 = {
+  archer: { m: ['archer-02', 'archer-04', 'archer-06', 'archer-08'], f: ['archer-01', 'archer-03', 'archer-05', 'archer-07'] },
+  assassin: { m: ['assassin-02', 'assassin-04'], f: ['assassin-01', 'assassin-03'] },
+  lancer: { m: ['lancer-01', 'lancer-03', 'lancer-05', 'lancer-06', 'lancer-07'], f: ['lancer-02', 'lancer-04', 'lancer-08'] },
+  mage: { m: ['mage-01', 'mage-02', 'mage-04', 'mage-06', 'mage-08'], f: ['mage-03', 'mage-05', 'mage-07', 'mage-09'] },
+  peasant: { m: ['peasant-03', 'peasant-05'], f: ['peasant-01', 'peasant-02', 'peasant-04'] },
+  ranger: { m: ['ranger-01'], f: [] },
+  vanguard: { m: ['vanguard-01', 'vanguard-03', 'vanguard-05'], f: ['vanguard-02', 'vanguard-04'] },
+  warrior: { m: ['warrior-02', 'warrior-03'], f: ['warrior-01'] },
+};
+const NPC_PORTRAIT_POOL_FOR = {
+  archer: ['archer', 'f'], assassin: ['assassin', 'm'], lancer: ['lancer', 'm'], 'black-mage': ['mage', 'm'], conjurer: ['mage', 'f'],
+  'male-peasant': ['peasant', 'm'], 'female-peasant': ['peasant', 'f'], ranger: ['ranger', 'f'], vanguard: ['vanguard', 'm'], warrior: ['warrior', 'm'],
+};
+const actorGender = actor => {
+  if (actor.className === 'Peasant') return isFemalePeasant(actor) ? 'f' : 'm';
+  const index = FIRST_NAMES.indexOf(String(actor.name || '').split(' ')[0]);
+  return index < 0 ? null : index % 2 === 1 ? 'f' : 'm';
+};
+const portraitHash = value => [...String(value)].reduce((hash, char) => (hash * 31 + char.charCodeAt(0)) >>> 0, 7);
+function npcPortraitSrc(actor, portraitId) {
+  const entry = NPC_PORTRAIT_POOL_FOR[portraitId];
+  if (!entry) return `public/art/portraits/${portraitId}-portrait-v01.webp`;
+  const [poolId, baseGender] = entry;
+  const pool = NPC_PORTRAITS_V02[poolId];
+  const gender = (actor.className === 'Peasant' ? baseGender : actorGender(actor)) || baseGender;
+  const options = [...(pool[gender] || []).map(id => `public/art/npc-portraits-v02/${id}.webp`)];
+  if (baseGender === gender || !options.length) options.push(`public/art/portraits/${portraitId}-portrait-v01.webp`);
+  return options[portraitHash(actor.id) % options.length];
+}
 const actorPortraitAsset = actor => {
   const portraitId = (actor.profession === 'collector' ? 'tax-collector' : null) || guildHeroArt(actor) || PRESTIGE_ART[actor.prestige] || actor.portraitId || PORTRAIT_ART[actor.className] || (actor.className === 'Peasant' ? (isFemalePeasant(actor) ? 'female-peasant' : 'male-peasant') : null);
-  if (portraitId) return { src: `public/art/portraits/${portraitId}-portrait-v01.webp` };
+  if (portraitId) return { src: npcPortraitSrc(actor, portraitId) };
   if (actor.className === 'Wildlife') {
     if (actor.kind === 'elk') return { src: 'public/art/elk-v01.webp', contain: true };
     if (actor.kind === 'boar') return { src: 'public/art/wild-boar-v01.webp', contain: true };
