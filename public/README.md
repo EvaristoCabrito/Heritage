@@ -70,6 +70,8 @@ O estoque alto é concedido uma vez ao criar uma partida nova. Custos, pagamento
 - `public/art/{warrior,archer,lancer,black-mage,conjurer,healer,peasant,female-peasant}-{walk,action}-v01.webp` — folhas de caminhada e ação das seis classes iniciais e dos dois trabalhadores.
 - `public/art/{paladin,heavy-knight,ranger,assassin,sentinel,templar,elementalist,warlock,sorcerer,necromancer,bishop,cleric}-walk-v01.webp` — folhas próprias das doze especializações.
 - `public/art/portraits/*-portrait-v01.webp` — retratos de perfil novos para cada classe, trabalhador e especialização.
+- `public/art/portraits/moonwarden-oil-v01/` — quatro retratos masculinos e quatro femininos a óleo para o Moonwarden; cada herói mantém uma escolha estável.
+- `public/art/portraits/tax-collector-oil-v01/` — quatro retratos masculinos a óleo para cobradores; cada cobrador mantém uma escolha estável.
 - `outputs/portrait-gallery-v01.html` — galeria offline dos vinte retratos para revisão.
 - `public/art/npc-portrait-references-v01/` — cópias dos 161 JPGs de retratos NPC enviados, preservados com os nomes originais; `manifest.json` cataloga os arquivos.
 - `outputs/npc-portrait-gallery-v01.html` — galeria navegável dos 161 retratos de referência, também acessível pelo menu principal do jogo.

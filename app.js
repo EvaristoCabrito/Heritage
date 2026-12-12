@@ -167,10 +167,17 @@ const butcherActiveRecipe = butcher => {
   const recipe = butcherRecipe(butcher?.produce);
   return recipeIsUnlocked(butcher, recipe) ? recipe : BUTCHER_RECIPES.find(item => recipeIsUnlocked(butcher, item)) || butcherRecipe('bacon');
 };
+const butcherSecondRecipe = butcher => {
+  if (!butcher?.produce2 || lumberCrew(butcher).length < 2) return null;
+  const recipe = BUTCHER_RECIPES.find(item => item.id === butcher.produce2);
+  return recipe && recipeIsUnlocked(butcher, recipe) && chapterAllows('butcher', recipe.id) ? recipe : null;
+};
 const butcherRate = building => BUTCHER_RATE[Math.min(BUTCHER_RATE.length - 1, producerLevel(building))];
 const bakeryRecipe = id => BAKERY_RECIPES.find(recipe => recipe.id === id) || BAKERY_RECIPES[0];
-// Construções com nível de produção (melhoria até o nível 3) e camponês fixo.
+// Construções com nível de produção (melhoria até o nível 3) e até 2 camponeses escalados.
 const PRODUCER_TYPES = ['farm', 'mill', 'bakery', 'emberLab', 'butcher', 'blacksmith'];
+const PRODUCER_MAX_CREW = 2;
+const PRODUCER_PROFESSIONS = { farm: 'farmer', mill: 'miller', bakery: 'baker', butcher: 'butcher', blacksmith: 'blacksmith', emberLab: 'alchemist' };
 // Laboratório de Ember: Dead Remains refinados por segundo, por nível. Cada grade rende um tanto de Ember.
 const LAB_RATE = [0.025, 0.035, 0.05];
 const labRate = building => LAB_RATE[producerLevel(building)];
@@ -250,6 +257,11 @@ const bakeryActiveRecipe = bakery => {
   const recipe = bakeryRecipe(bakery?.produce);
   return recipeIsUnlocked(bakery, recipe) ? recipe : BAKERY_RECIPES.find(item => recipeIsUnlocked(bakery, item)) || bakeryRecipe('bread');
 };
+const bakerySecondRecipe = bakery => {
+  if (!bakery?.produce2 || lumberCrew(bakery).length < 2) return null;
+  const recipe = BAKERY_RECIPES.find(item => item.id === bakery.produce2);
+  return recipe && recipeIsUnlocked(bakery, recipe) && chapterAllows('bakery', recipe.id) ? recipe : null;
+};
 const rateNumber = value => value.toFixed(2).replace('.', ',');
 
 const PRESTIGE = {
@@ -316,6 +328,11 @@ const MOONWARDEN_SPRITE_FILES = {
   'moonwarden-werewolf-female': { idle: 'idle-v04', walk: 'walk-v04', action: 'action-v04', portrait: 'moonwarden-werewolf-female-portrait-v04.png' },
   'moonwarden-great-wolf-female': { idle: 'idle-v04', walk: 'walk-v04', action: 'action-v04', portrait: 'moonwarden-great-wolf-female-portrait-v04.png' },
 };
+const MOONWARDEN_OIL_PORTRAITS = {
+  'moonwarden-human': ['moonwarden-m-01.jpg', 'moonwarden-m-02.jpg', 'moonwarden-m-03.jpg', 'moonwarden-m-04.jpg'],
+  'moonwarden-human-female': ['moonwarden-f-01.jpg', 'moonwarden-f-02.jpg', 'moonwarden-f-03b.jpg', 'moonwarden-f-04.jpg'],
+};
+const TAX_COLLECTOR_OIL_PORTRAITS = ['tax-collector-m-01.jpg', 'tax-collector-m-02.jpg', 'tax-collector-m-03.jpg', 'tax-collector-m-04.jpg'];
 const actorArt = actor => guildHeroArt(actor) || PRESTIGE_ART[actor.prestige] || actor.spriteId || (actor.kind === 'skeleton' ? 'skeleton-v02' : actor.kind === 'zombie' ? 'zombie-v01' : actor.kind === 'wolf' ? 'mordavian-wolf-v01' : actor.kind === 'goblin' ? 'mordavian-goblin-v01' : actor.kind === 'troll' ? 'mordavian-troll-v01' : null) || CLASS_ART[actor.className];
 // Retratos de NPC v02 (pasta Heritage NPCs). Cada retrato base continua no sorteio ao lado dos novos.
 // A escolha é fixa por personagem (hash do id) e respeita o gênero do nome; nada é gravado no estado.
@@ -351,6 +368,15 @@ function npcPortraitSrc(actor, portraitId) {
 }
 const actorPortraitAsset = actor => {
   const portraitId = (actor.profession === 'collector' ? 'tax-collector' : null) || guildHeroArt(actor) || PRESTIGE_ART[actor.prestige] || actor.portraitId || PORTRAIT_ART[actor.className] || (actor.className === 'Peasant' ? (isFemalePeasant(actor) ? 'female-peasant' : 'male-peasant') : null);
+  if (actor.profession === 'collector') {
+    const portrait = TAX_COLLECTOR_OIL_PORTRAITS[portraitHash(actor.id) % TAX_COLLECTOR_OIL_PORTRAITS.length];
+    return { src: `public/art/portraits/tax-collector-oil-v01/${portrait}` };
+  }
+  const moonwardenOilPortraits = MOONWARDEN_OIL_PORTRAITS[portraitId];
+  if (moonwardenOilPortraits) {
+    const portrait = moonwardenOilPortraits[portraitHash(actor.id) % moonwardenOilPortraits.length];
+    return { src: `public/art/portraits/moonwarden-oil-v01/${portrait}` };
+  }
   const moonwardenPortrait = MOONWARDEN_SPRITE_FILES[portraitId]?.portrait;
   if (moonwardenPortrait) return { src: `public/art/portraits/${moonwardenPortrait}` };
   const heroPortraitPair = HERO_CLASS_PORTRAITS_V02[portraitId];
@@ -2087,24 +2113,25 @@ function freeWorkers() {
 }
 // Clique no nome: entra ou sai da equipe. Quem entra larga o trabalho que tinha.
 function togglePitWorker(site, workerId) {
-  // Serve às pedreiras, minas e à Cabana do Lenhador: a mesma lista de nomes escala quem trabalha ali.
-  const pit = state.buildings.find(building => building.site === site && (isPit(building) || building.type === 'lumber') && isDone(building));
+  // Serve às pedreiras, minas, Cabana do Lenhador e casas de produção: a mesma lista de nomes escala quem trabalha ali.
+  const pit = state.buildings.find(building => building.site === site && (isPit(building) || building.type === 'lumber' || PRODUCER_TYPES.includes(building.type)) && isDone(building));
   const worker = state.workers.find(item => String(item.id) === String(workerId) && item.alive);
   if (!pit || !worker) return;
   const name = buildingName(pit);
-  const limit = pit.type === 'lumber' ? 3 : workerLimitForPit(pit);
+  const limit = pit.type === 'lumber' ? 3 : PRODUCER_TYPES.includes(pit.type) ? PRODUCER_MAX_CREW : workerLimitForPit(pit);
   if (worker.workplace?.site === pit.site) {
     worker.workplace = null;
     const tool = state.extractionTools?.find(item => item.id === worker.extractionToolId);
     if (tool) tool.assignedTo = null;
     worker.extractionToolId = null;
-    say(pit.type === 'lumber' ? `${worker.name} largou o machado e voltou pro trabalho de antes.` : `${worker.name} largou a picareta ${pit.type === 'quarry' ? 'na Pedreira' : 'no Campo de Mineração'} e voltou pro trabalho de antes.`);
+    say(pit.type === 'lumber' ? `${worker.name} largou o machado e voltou pro trabalho de antes.` : PRODUCER_TYPES.includes(pit.type) ? `${worker.name} saiu de ${name}.` : `${worker.name} largou a picareta ${pit.type === 'quarry' ? 'na Pedreira' : 'no Campo de Mineração'} e voltou pro trabalho de antes.`);
   } else {
     if (lumberCrew(pit).length >= limit) { say(pit.type === 'lumber' ? 'A cabana já tem três lenhadores. Um quarto só ia atrapalhar.' : `${name} já tem ${limit} trabalhadores neste nível.`); return; }
+    if (worker.manorJob) clearManorJob(worker);
     worker.workplace = pit;
     worker.jobSite = null;
     interruptTavernVisit(worker);
-    say(pit.type === 'lumber' ? `${worker.name} foi cortar lenha. Pediu um machado melhor. Não ganhou.` : pit.type === 'quarry' ? `${worker.name} foi quebrar pedra. Disse que as costas aguentam. Não aguentam.` : `${worker.name} foi cavar metal. Volta mais sujo e mais pobre.`);
+    say(pit.type === 'lumber' ? `${worker.name} foi cortar lenha. Pediu um machado melhor. Não ganhou.` : PRODUCER_TYPES.includes(pit.type) ? `${worker.name} foi trabalhar em ${name}.` : pit.type === 'quarry' ? `${worker.name} foi quebrar pedra. Disse que as costas aguentam. Não aguentam.` : `${worker.name} foi cavar metal. Volta mais sujo e mais pobre.`);
   }
   worker.route = []; worker.finalPoint = null; worker.wait = 0; worker.workTrip = false;
   renderPanel(); updateHud();
@@ -2118,7 +2145,7 @@ function crewListHTML(building, max, detail) {
   // numa pedreira ou mina); só depois a lista é montada. Antes, quem entrava durante o desenho aparecia como disponível.
   state.workers.forEach(worker => { if (worker.alive && !worker.workplace && worker.buildSite == null) workplaceOf(worker); });
   const crew = lumberCrew(building);
-  const trade = building.type === 'lumber' ? 'woodcutter' : 'miner';
+  const trade = building.type === 'lumber' ? 'woodcutter' : PRODUCER_PROFESSIONS[building.type] || 'miner';
   const doing = worker => worker.buildSite != null ? 'em obra'
     : worker.workplace ? workPlaceName(worker.workplace).replace(/^(na|no|em) /, '')
     : workplaceOf(worker) ? workPlaceName(workplaceOf(worker)).replace(/^(na|no|em) /, '') : 'à toa';
@@ -4243,7 +4270,8 @@ function inspectorHTML() {
     const selectedDepot = state.selectedSite === null ? null : state.buildings.find(building => building.site === state.selectedSite && building.type === 'depot' && isDone(building));
     const selectedGuild = state.selectedSite === null ? null : state.buildings.find(building => building.site === state.selectedSite && isDone(building) && BUILDINGS.find(item => item.id === building.type)?.heroClass);
     const currentFarmType = selectedFarm ? farmType(selectedFarm.produce).id : state.selectedFarmType;
-    const inspectorActions = selectedBuilding ? `${selectedFarm ? `<section class="inspector-section" aria-label="Tipo de fazenda"><h4>Produção</h4>
+    const inspectorActions = selectedBuilding ? `${selectedProducer ? crewListHTML(selectedProducer, PRODUCER_MAX_CREW, worker => { const skill = SKILL_OF_TYPE[selectedProducer.type]; return skill ? `Nível ${Math.floor(worker.skills?.[skill] || 0)}` : `Nv ${worker.level || 1}`; }) : ''}
+      ${selectedFarm ? `<section class="inspector-section" aria-label="Tipo de fazenda"><h4>Produção</h4>
         <div class="farm-type-grid compact">${FARM_TYPES.filter(type => chapterAllows('farms', type.id)).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')).map(type => {
           const crewMultiplier = 1 + crewWork(selectedFarm);
           const rate = type.grain[producerLevel(selectedFarm)] * FARM_OUTPUT_MULTIPLIER * crewMultiplier;
@@ -4293,7 +4321,9 @@ function bindPanel(host) {
   $$('.build-card', host).forEach(button => button.addEventListener('click', () => chooseBuild(button.dataset.build)));
   $$('[data-farm-type]', host).forEach(button => button.addEventListener('click', () => chooseFarmType(button.dataset.farmType)));
   $$('[data-bakery-recipe]', host).forEach(button => button.addEventListener('click', () => chooseBakeryRecipe(button.dataset.bakeryRecipe)));
+  $$('[data-bakery-recipe2]', host).forEach(button => button.addEventListener('click', () => chooseBakerySecondRecipe(button.dataset.bakeryRecipe2)));
   $$('[data-butcher-recipe]', host).forEach(button => button.addEventListener('click', () => chooseButcherRecipe(button.dataset.butcherRecipe)));
+  $$('[data-butcher-recipe2]', host).forEach(button => button.addEventListener('click', () => chooseButcherSecondRecipe(button.dataset.butcherRecipe2)));
   $$('[data-blacksmith-recipe]', host).forEach(button => button.addEventListener('click', () => chooseBlacksmithRecipe(button.dataset.blacksmithRecipe)));
   $$('[data-weapon-recipe]', host).forEach(select => select.addEventListener('change', () => {
     const smith = state.buildings.find(item => item.site === Number(select.dataset.weaponRecipe));
@@ -4835,6 +4865,18 @@ function chooseBakeryRecipe(id) {
   renderSites(); renderPanel(); updateHud();
   say(`A padaria agora assa ${recipe.name.toLowerCase()}: ${recipeInputsText(recipe)}.`, `A padaria mudou a fornada para ${recipe.name.toLowerCase()}.`);
 }
+function chooseBakerySecondRecipe(id) {
+  const bakery = state.buildings.find(building => building.site === state.selectedSite && building.type === 'bakery' && isDone(building));
+  if (!bakery || lumberCrew(bakery).length < 2) return;
+  if (!id || bakery.produce2 === id) { bakery.produce2 = null; renderSites(); renderPanel(); updateHud(); return; }
+  const recipe = BAKERY_RECIPES.find(item => item.id === id);
+  if (!recipe) return;
+  if (!recipeIsUnlocked(bakery, recipe)) { say(`${recipe.name} só fica disponível no nível ${recipe.level} da padaria.`); return; }
+  if ((bakery.stock2 || 0) > 0) bakery.stockFood2 ||= bakerySecondRecipe(bakery)?.id;
+  bakery.produce2 = recipe.id;
+  renderSites(); renderPanel(); updateHud();
+  say(`A padaria agora também assa ${recipe.name.toLowerCase()}: ${recipeInputsText(recipe)}.`);
+}
 function chooseButcherRecipe(id) {
   const butcher = state.buildings.find(building => building.site === state.selectedSite && building.type === 'butcher' && isDone(building));
   if (!butcher) return;
@@ -4845,6 +4887,17 @@ function chooseButcherRecipe(id) {
   butcher.productionMode = 'manual';
   renderSites(); renderPanel(); updateHud();
   say(`O açougue agora prepara ${butcherActiveRecipe(butcher).name.toLowerCase()}.`);
+}
+function chooseButcherSecondRecipe(id) {
+  const butcher = state.buildings.find(building => building.site === state.selectedSite && building.type === 'butcher' && isDone(building));
+  if (!butcher || lumberCrew(butcher).length < 2) return;
+  if (!id || butcher.produce2 === id) { butcher.produce2 = null; renderSites(); renderPanel(); updateHud(); return; }
+  const recipe = BUTCHER_RECIPES.find(item => item.id === id && recipeIsUnlocked(butcher, item));
+  if (!recipe) return;
+  if ((butcher.stock2 || 0) > 0) butcher.stockFood2 ||= butcherSecondRecipe(butcher)?.id;
+  butcher.produce2 = recipe.id;
+  renderSites(); renderPanel(); updateHud();
+  say(`O açougue agora também prepara ${recipe.name.toLowerCase()}.`);
 }
 function chooseBlacksmithRecipe(id) {
   const blacksmith = state.buildings.find(building => building.site === state.selectedSite && building.type === 'blacksmith' && isDone(building));
@@ -7243,39 +7296,62 @@ function grindWheat(dt) {
   });
 }
 // A fornada só sai com todos os ingredientes no forno; a fornada antiga precisa sair antes de começar outra.
-function bakeryCanBake(bakery) {
+function bakeryCanBakeSlot(bakery, slot = 1) {
   if (productionPaused(bakery)) return false;
-  const recipe = bakeryActiveRecipe(bakery);
-  if ((bakery.stock || 0) > 0 && bakery.stockFood && bakery.stockFood !== recipe.id) return false;
-  return Object.keys(recipeNeeds(recipe)).every(id => (bakery.pantry?.[id] || 0) > 0) && (bakery.stock || 0) < industryCap(bakery);
+  const recipe = slot === 2 ? bakerySecondRecipe(bakery) : bakeryActiveRecipe(bakery);
+  if (!recipe) return false;
+  const stock = slot === 2 ? (bakery.stock2 || 0) : (bakery.stock || 0);
+  const stockFood = slot === 2 ? bakery.stockFood2 : bakery.stockFood;
+  if (stock > 0 && stockFood && stockFood !== recipe.id) return false;
+  return Object.keys(recipeNeeds(recipe)).every(id => (bakery.pantry?.[id] || 0) > 0) && stock < industryCap(bakery);
+}
+function bakeryCanBake(bakery) {
+  return bakeryCanBakeSlot(bakery, 1) || bakeryCanBakeSlot(bakery, 2);
 }
 function bakeFood(dt) {
   state.buildings.filter(building => building.type === 'bakery' && isDone(building)).forEach(bakery => {
-    if (!bakeryCanBake(bakery)) return;
-    const recipe = bakeryActiveRecipe(bakery);
-    const pantry = bakery.pantry;
-    const qty = Math.min(bakeRate(bakery) * (1 + crewWork(bakery)) * dt, ...Object.entries(recipeNeeds(recipe)).map(([id, amount]) => pantry[id] / amount), (industryCap(bakery) - (bakery.stock || 0)) / recipeOutput(recipe));
-    if (qty <= 0) return;
-    Object.entries(recipeNeeds(recipe)).forEach(([id, amount]) => { pantry[id] -= qty * amount; });
-    bakery.stockFood = recipe.id;
-    bakery.stock = (bakery.stock || 0) + qty * recipeOutput(recipe);
+    const slots = [1, ...(bakerySecondRecipe(bakery) ? [2] : [])];
+    const perSlot = slots.length > 1 ? 0.5 : 1;
+    slots.forEach(slot => {
+      if (!bakeryCanBakeSlot(bakery, slot)) return;
+      const recipe = slot === 2 ? bakerySecondRecipe(bakery) : bakeryActiveRecipe(bakery);
+      const pantry = bakery.pantry;
+      const curStock = slot === 2 ? (bakery.stock2 || 0) : (bakery.stock || 0);
+      const qty = Math.min(bakeRate(bakery) * (1 + crewWork(bakery)) * perSlot * dt, ...Object.entries(recipeNeeds(recipe)).map(([id, amount]) => pantry[id] / amount), (industryCap(bakery) - curStock) / recipeOutput(recipe));
+      if (qty <= 0) return;
+      Object.entries(recipeNeeds(recipe)).forEach(([id, amount]) => { pantry[id] -= qty * amount; });
+      if (slot === 2) { bakery.stockFood2 = recipe.id; bakery.stock2 = curStock + qty * recipeOutput(recipe); }
+      else { bakery.stockFood = recipe.id; bakery.stock = curStock + qty * recipeOutput(recipe); }
+    });
   });
 }
-function butcherCanProcess(butcher) {
+function butcherCanProcessSlot(butcher, slot = 1) {
   if (productionPaused(butcher)) return false;
-  const recipe = butcherActiveRecipe(butcher);
-  if ((butcher.stock || 0) > 0 && butcher.stockFood && butcher.stockFood !== recipe.id) return false;
-  return recipeIsUnlocked(butcher, recipe) && Object.keys(recipeNeeds(recipe)).every(id => (butcher.pantry?.[id] || 0) > 0) && (butcher.stock || 0) < industryCap(butcher);
+  const recipe = slot === 2 ? butcherSecondRecipe(butcher) : butcherActiveRecipe(butcher);
+  if (!recipe) return false;
+  const stock = slot === 2 ? (butcher.stock2 || 0) : (butcher.stock || 0);
+  const stockFood = slot === 2 ? butcher.stockFood2 : butcher.stockFood;
+  if (stock > 0 && stockFood && stockFood !== recipe.id) return false;
+  return recipeIsUnlocked(butcher, recipe) && Object.keys(recipeNeeds(recipe)).every(id => (butcher.pantry?.[id] || 0) > 0) && stock < industryCap(butcher);
+}
+function butcherCanProcess(butcher) {
+  return butcherCanProcessSlot(butcher, 1) || butcherCanProcessSlot(butcher, 2);
 }
 function processButcher(dt) {
   state.buildings.filter(building => building.type === 'butcher' && isDone(building)).forEach(butcher => {
-    if (!butcherCanProcess(butcher)) return;
-    const recipe = butcherActiveRecipe(butcher), pantry = butcher.pantry || {};
-    const qty = Math.min(butcherRate(butcher) * (1 + crewWork(butcher)) * dt, ...Object.entries(recipeNeeds(recipe)).map(([id, amount]) => (pantry[id] || 0) / amount), (industryCap(butcher) - (butcher.stock || 0)) / recipeOutput(recipe));
-    if (qty <= 0) return;
-    Object.entries(recipeNeeds(recipe)).forEach(([id, amount]) => { pantry[id] -= qty * amount; });
-    butcher.stockFood = recipe.id;
-    butcher.stock = (butcher.stock || 0) + qty * recipeOutput(recipe);
+    const slots = [1, ...(butcherSecondRecipe(butcher) ? [2] : [])];
+    const perSlot = slots.length > 1 ? 0.5 : 1;
+    slots.forEach(slot => {
+      if (!butcherCanProcessSlot(butcher, slot)) return;
+      const recipe = slot === 2 ? butcherSecondRecipe(butcher) : butcherActiveRecipe(butcher);
+      const pantry = butcher.pantry || {};
+      const curStock = slot === 2 ? (butcher.stock2 || 0) : (butcher.stock || 0);
+      const qty = Math.min(butcherRate(butcher) * (1 + crewWork(butcher)) * perSlot * dt, ...Object.entries(recipeNeeds(recipe)).map(([id, amount]) => (pantry[id] || 0) / amount), (industryCap(butcher) - curStock) / recipeOutput(recipe));
+      if (qty <= 0) return;
+      Object.entries(recipeNeeds(recipe)).forEach(([id, amount]) => { pantry[id] -= qty * amount; });
+      if (slot === 2) { butcher.stockFood2 = recipe.id; butcher.stock2 = curStock + qty * recipeOutput(recipe); }
+      else { butcher.stockFood = recipe.id; butcher.stock = curStock + qty * recipeOutput(recipe); }
+    });
   });
 }
 const refinementScale = recipe => Math.min(1, ...Object.entries(recipe.needs).map(([id, qty]) => workshopHave(id) / qty));
@@ -7375,12 +7451,14 @@ function butcherMissing(butcher) {
     const load = worker.alive && worker.carrying?.toButcher === butcher.site ? worker.carrying : null;
     if (load) pantry[load.food] = (pantry[load.food] || 0) + load.qty;
   });
-  const needs = recipeNeeds(butcherActiveRecipe(butcher));
+  const needs = { ...recipeNeeds(butcherActiveRecipe(butcher)) };
+  const second = butcherSecondRecipe(butcher);
+  if (second) Object.entries(recipeNeeds(second)).forEach(([id, qty]) => { needs[id] = (needs[id] || 0) + qty; });
   return Object.entries(needs).filter(([id, qty]) => (pantry[id] || 0) + 1e-6 < qty && (state.food[id] || 0) > 0)
     .sort(([a, qa], [b, qb]) => (pantry[a] || 0) / qa - (pantry[b] || 0) / qb)[0]?.[0] || null;
 }
 function butcherRoutine(actor, butcher) {
-  const store = nearestStorage(butcher), recipe = butcherActiveRecipe(butcher);
+  const store = nearestStorage(butcher), recipe = butcherActiveRecipe(butcher), recipe2 = butcherSecondRecipe(butcher);
   if (isAt(actor, butcher)) {
     if (actor.carrying && actor.carrying.toButcher !== butcher.site) { walkTo(actor, store); return; }
     if (actor.carrying?.toButcher === butcher.site) {
@@ -7391,13 +7469,19 @@ function butcherRoutine(actor, butcher) {
     // Mesma regra da padaria: processa até a carne acabar; sai com a carga cheia, ou com o que tiver quando a carne acabou.
     const fullLoad = foodLoad(actor);
     const canProcess = butcherCanProcess(butcher);
-    if ((butcher.stock || 0) >= fullLoad - 1e-6 || ((butcher.stock || 0) > 0 && !canProcess)) {
-      const qty = Math.min(foodLoad(actor), butcher.stock);
-      butcher.stock -= qty;
-      actor.carrying = { food: butcher.stockFood || recipe.id, qty };
-      actor.task = `Levando ${foodName(actor.carrying.food)} ao depósito`;
-      walkTo(actor, store); return;
-    }
+    const carryFrom = (key, foodKey, fallbackId) => {
+      const avail = butcher[key] || 0;
+      if (avail >= fullLoad - 1e-6 || (avail > 0 && !canProcess)) {
+        const qty = Math.min(fullLoad, avail);
+        butcher[key] -= qty;
+        actor.carrying = { food: butcher[foodKey] || fallbackId, qty };
+        actor.task = `Levando ${foodName(actor.carrying.food)} ao depósito`;
+        walkTo(actor, store); return true;
+      }
+      return false;
+    };
+    if (carryFrom('stock', 'stockFood', recipe.id)) return;
+    if (recipe2 && carryFrom('stock2', 'stockFood2', recipe2.id)) return;
     const need = !canProcess && butcherMissing(butcher);
     if (need) { actor.task = `Buscando ${foodName(need)} para o açougue`; walkTo(actor, store); return; }
     actor.task = butcherCanProcess(butcher) ? `Processando ${recipe.name} no açougue` : `No açougue, esperando ${recipeInputsText(recipe)}`;
@@ -7634,14 +7718,16 @@ function bakeryMissing(bakery) {
     const load = worker.alive && worker.carrying?.toBakery === bakery.site ? worker.carrying : null;
     if (load) pantry[load.food] = (pantry[load.food] || 0) + load.qty;
   });
-  const needs = recipeNeeds(bakeryActiveRecipe(bakery));
+  const needs = { ...recipeNeeds(bakeryActiveRecipe(bakery)) };
+  const second = bakerySecondRecipe(bakery);
+  if (second) Object.entries(recipeNeeds(second)).forEach(([id, qty]) => { needs[id] = (needs[id] || 0) + qty; });
   return Object.entries(needs).filter(([id, qty]) => (pantry[id] || 0) + 1e-6 < qty && (state.food[id] || 0) > 0)
     .sort(([a, qa], [b, qb]) => (pantry[a] || 0) / qa - (pantry[b] || 0) / qb)[0]?.[0] || null;
 }
 // Rotina do padeiro: busca um ingrediente por viagem, assa e leva a fornada ao depósito.
 function bakeRoutine(actor, bakery) {
   const store = nearestStorage(bakery);
-  const recipe = bakeryActiveRecipe(bakery);
+  const recipe = bakeryActiveRecipe(bakery), recipe2 = bakerySecondRecipe(bakery);
   if (isAt(actor, bakery)) {
     if (actor.carrying && actor.carrying.toBakery !== bakery.site) { walkTo(actor, store); return; }
     if (actor.carrying?.toBakery === bakery.site) {
@@ -7652,14 +7738,20 @@ function bakeRoutine(actor, bakery) {
     // Assa até a farinha acabar. Sai com o pão quando junta a carga cheia, ou quando a farinha acabou (e traz mais na volta).
     const fullLoad = foodLoad(actor);
     const canBake = bakeryCanBake(bakery);
-    if ((bakery.stock || 0) >= fullLoad - 1e-6 || ((bakery.stock || 0) > 0 && !canBake)) {
-      const qty = Math.min(fullLoad, bakery.stock);
-      bakery.stock -= qty;
-      actor.carrying = { food: bakery.stockFood || recipe.id, qty };
-      actor.task = `Carregando ${format(qty)} de ${foodName(actor.carrying.food)} para o depósito`;
-      walkTo(actor, store);
-      return;
-    }
+    const carryFrom = (key, foodKey, fallbackId) => {
+      const avail = bakery[key] || 0;
+      if (avail >= fullLoad - 1e-6 || (avail > 0 && !canBake)) {
+        const qty = Math.min(fullLoad, avail);
+        bakery[key] -= qty;
+        actor.carrying = { food: bakery[foodKey] || fallbackId, qty };
+        actor.task = `Carregando ${format(qty)} de ${foodName(actor.carrying.food)} para o depósito`;
+        walkTo(actor, store);
+        return true;
+      }
+      return false;
+    };
+    if (carryFrom('stock', 'stockFood', recipe.id)) return;
+    if (recipe2 && carryFrom('stock2', 'stockFood2', recipe2.id)) return;
     const need = !canBake && bakeryMissing(bakery);
     if (need) {
       actor.task = `Indo buscar ${foodName(need)} no depósito`;
@@ -7777,7 +7869,12 @@ function manorJobsHTML() {
   const people = state.workers.filter(worker => worker.alive && worker.profession !== 'collector').sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
   const rows = Object.entries(MANOR_GATHER).map(([kind, job]) => {
     const current = manorJobWorker(kind);
-    return `<div class="manor-job"><div><b>${job.label}</b><small>1 vaga · nível 1 · ${fineRate(manorGatherRate(kind))}/s (base ${fineRate(MANOR_BASE_RATE)}/s + bônus do trabalhador)</small><small class="manor-job-now">${current ? `${current.name} · ${current.task || 'a caminho'}` : 'Ninguém nesta vaga'}</small></div>
+    const rate = manorGatherRate(kind);
+    const bonus = current ? rate - MANOR_BASE_RATE : 0;
+    const rateNote = current
+      ? `${fineRate(rate)}/s (base ${fineRate(MANOR_BASE_RATE)}/s + ${fineRate(bonus)}/s bônus)`
+      : `${fineRate(rate)}/s (base ${fineRate(MANOR_BASE_RATE)}/s)`;
+    return `<div class="manor-job"><div><b>${job.label}</b><small>1 vaga · nível 1 · ${rateNote}</small><small class="manor-job-now">${current ? `${current.name} · ${current.task || 'a caminho'}` : 'Ninguém nesta vaga'}</small></div>
       <select data-manor-job="${kind}" aria-label="${job.label}"><option value="">Ninguém</option>${people.map(worker => `<option value="${worker.id}"${current === worker ? ' selected' : ''}>${worker.name}${worker.manorJob && worker.manorJob !== kind && manorJobWorker(worker.manorJob) === worker ? ` · ${MANOR_GATHER[worker.manorJob].label.toLowerCase()}` : worker.workplace && worker.workplace.type !== 'manor' ? ` · ${workPlaceName(worker.workplace).replace(/^(na|no|em) /, '')}` : ''}</option>`).join('')}</select></div>`;
   }).join('');
   return `<section class="inventory-section manor-jobs"><h3>Trabalhos do Casarão</h3>${rows}</section>`;
@@ -8026,12 +8123,17 @@ function producerBoxHTML(building) {
 }
 function bakeryRecipeBoxHTML(bakery) {
   const current = bakeryActiveRecipe(bakery).id;
-  return `<section class="inspector-section" aria-label="Fornada da padaria"><h4>Produção</h4>
-    <div class="farm-type-grid compact">${BAKERY_RECIPES.filter(recipe => chapterAllows('bakery', recipe.id)).map(recipe => {
-      const locked = !recipeIsUnlocked(bakery, recipe);
-      const detail = recipeDetails(recipe);
-      return `<button class="farm-type${current === recipe.id ? ' selected' : ''}${locked ? ' locked' : ''}" data-bakery-recipe="${recipe.id}" aria-pressed="${current === recipe.id}"${locked ? ' disabled aria-disabled="true"' : ''} title="${detail}"><img src="public/art/${foodIcon(FOOD_TYPES.find(food => food.id === recipe.id))}" alt=""><b>${recipe.name}</b><small>${detail}</small></button>`;
-    }).join('')}</div></section>`;
+  const twoWorkers = lumberCrew(bakery).length >= 2;
+  const current2 = twoWorkers ? bakerySecondRecipe(bakery)?.id || '' : '';
+  const recipes = BAKERY_RECIPES.filter(recipe => chapterAllows('bakery', recipe.id));
+  const btn = (recipe, selected, attr) => {
+    const locked = !recipeIsUnlocked(bakery, recipe);
+    const detail = recipeDetails(recipe);
+    return `<button class="farm-type${selected ? ' selected' : ''}${locked ? ' locked' : ''}" ${attr}="${recipe.id}" aria-pressed="${selected}"${locked ? ' disabled aria-disabled="true"' : ''} title="${detail}"><img src="public/art/${foodIcon(FOOD_TYPES.find(food => food.id === recipe.id))}" alt=""><b>${recipe.name}</b><small>${detail}</small></button>`;
+  };
+  return `<section class="inspector-section" aria-label="Fornada da padaria"><h4>${twoWorkers ? 'Produção · 1º trabalhador' : 'Produção'}</h4>
+    <div class="farm-type-grid compact">${recipes.map(recipe => btn(recipe, current === recipe.id, 'data-bakery-recipe')).join('')}</div>
+    ${twoWorkers ? `<h4>2ª Produção · 2º trabalhador</h4><div class="farm-type-grid compact">${recipes.map(recipe => btn(recipe, current2 === recipe.id, 'data-bakery-recipe2')).join('')}</div>` : '<p class="pit-hint">Coloque 2 trabalhadores para escolher uma 2ª produção simultânea.</p>'}</section>`;
 }
 // Armas que o capítulo libera (todas, fora dos capítulos com limite). A receita escolhida no Blacksmith
 // só vale se estiver liberada; senão, a primeira liberada.
@@ -8073,8 +8175,16 @@ function blacksmithRecipeBoxHTML(building) {
 }
 function butcherRecipeBoxHTML(butcher) {
   const current = butcherActiveRecipe(butcher).id;
-  return `<section class="inspector-section" aria-label="Receita do açougue"><h4>Produção</h4>
-    <div class="farm-type-grid compact">${BUTCHER_RECIPES.filter(recipe => chapterAllows('butcher', recipe.id)).map(recipe => { const locked = !recipeIsUnlocked(butcher, recipe); return `<button class="farm-type${current === recipe.id ? ' selected' : ''}${locked ? ' locked' : ''}" data-butcher-recipe="${recipe.id}" aria-pressed="${current === recipe.id}"${locked ? ' disabled aria-disabled="true"' : ''} title="${recipeDetails(recipe)}"><img src="public/art/${foodIcon(FOOD_TYPES.find(food => food.id === recipe.id))}" alt=""><b>${recipe.name}</b><small>${recipeDetails(recipe)}</small></button>`; }).join('')}</div></section>`;
+  const twoWorkers = lumberCrew(butcher).length >= 2;
+  const current2 = twoWorkers ? butcherSecondRecipe(butcher)?.id || '' : '';
+  const recipes = BUTCHER_RECIPES.filter(recipe => chapterAllows('butcher', recipe.id));
+  const btn = (recipe, selected, attr) => {
+    const locked = !recipeIsUnlocked(butcher, recipe);
+    return `<button class="farm-type${selected ? ' selected' : ''}${locked ? ' locked' : ''}" ${attr}="${recipe.id}" aria-pressed="${selected}"${locked ? ' disabled aria-disabled="true"' : ''} title="${recipeDetails(recipe)}"><img src="public/art/${foodIcon(FOOD_TYPES.find(food => food.id === recipe.id))}" alt=""><b>${recipe.name}</b><small>${recipeDetails(recipe)}</small></button>`;
+  };
+  return `<section class="inspector-section" aria-label="Receita do açougue"><h4>${twoWorkers ? 'Produção · 1º trabalhador' : 'Produção'}</h4>
+    <div class="farm-type-grid compact">${recipes.map(recipe => btn(recipe, current === recipe.id, 'data-butcher-recipe')).join('')}</div>
+    ${twoWorkers ? `<h4>2ª Produção · 2º trabalhador</h4><div class="farm-type-grid compact">${recipes.map(recipe => btn(recipe, current2 === recipe.id, 'data-butcher-recipe2')).join('')}</div>` : '<p class="pit-hint">Coloque 2 trabalhadores para escolher uma 2ª produção simultânea.</p>'}</section>`;
 }
 function taxOfficeHTML(building) {
   const level = producerLevel(building);
