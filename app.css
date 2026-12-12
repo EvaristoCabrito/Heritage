@@ -329,6 +329,10 @@ body.hide-trees .gpu-map-trees { display: none; }
 .character[data-facing="back"] .character-sprite { background-position-y: 100%; }
 .character[data-sheet="fight"][data-side="left"] .character-sprite { background-position-y: 100%; }
 .character[data-back-walk="true"] .character-sprite { width: 75%; aspect-ratio: 3 / 4; margin-inline: auto; background-size: 400% 100%; background-position-y: 0%; }
+/* MoonWarden: as folhas têm ~72% de altura útil (vs ~97% nos demais humanos) e folga extra na base.
+   Aumenta o sprite para igualar a estatura dos outros humanos sem afetar o espelhamento horizontal. */
+.character[data-art^="moonwarden-human"] .character-sprite { width: 135%; height: 135%; margin: -28% 0 0 -17.5%; }
+.character[data-art^="moonwarden-werewolf"] .character-sprite { width: 130%; height: 130%; margin: -24.5% 0 0 -15%; }
 .character-name { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); max-width: 112.5px; padding: 2px 4px; border: 1px solid rgba(220,196,147,.45); border-radius: 3px; color: #f1e7d2; background: rgba(17,20,16,.88); font-size: 10px; white-space: nowrap; opacity: 0; pointer-events: none; }
 .character.selected .character-name, .character:focus-visible .character-name { opacity: 1; }
 .character:focus-visible { outline: 2px solid #f4da9a; outline-offset: 2px; }
@@ -556,6 +560,7 @@ body { overflow: hidden; }
 .hud-stats .stat em { font-size: 9px; white-space: nowrap; }
 .hud-stats .resource-stat { flex-direction: row; align-items: center; gap: 4px; }
 .hud-icon { display: block; flex: 0 0 22px; width: 22px; height: 22px; object-fit: contain; }
+.market-material-icon { grid-area: img; width: 36px; height: 36px; object-fit: contain; }
 .resource-values { display: flex; min-width: 0; overflow: hidden; flex-direction: column; align-items: flex-start; gap: 2px; }
 .resource-values strong, .resource-values em { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .resource-values strong { font-size: 15px; font-variant-numeric: tabular-nums; }
@@ -657,8 +662,7 @@ body { overflow: hidden; }
   .hud-stats .stat:nth-child(n+6) { border-top: 1px solid rgba(206,186,137,.14); }
   .stage { grid-template-columns: 1fr; }
   .stage .map-scene { height: auto; aspect-ratio: 1199 / 1312; }
-  .panel-view { overflow: visible; }
-  .panel-view { overflow-x: clip; }
+  .panel-view { flex: 0 1 auto; max-height: min(60vh, 640px); overflow-x: hidden; overflow-y: auto; }
 }
 @media (max-width: 480px) {
   .game { padding: 6px; gap: 6px; }
@@ -699,7 +703,7 @@ body { overflow: hidden; }
 .inventory-layer { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 24px; }
 .inventory-layer[hidden] { display: none; }
 .inventory-backdrop { position: absolute; inset: 0; background: rgba(5,7,5,.82); backdrop-filter: blur(5px); }
-.inventory-dialog { position: relative; width: min(940px, 100%); max-height: min(88vh, 900px); overflow: auto; padding: 26px; border: 1px solid rgba(214,184,117,.48); border-radius: 9px; background: linear-gradient(160deg, rgba(37,39,33,.99), rgba(18,20,17,.99)); box-shadow: 0 24px 90px rgba(0,0,0,.7); scrollbar-color: #5b5240 transparent; }
+.inventory-dialog { position: relative; width: min(940px, 100%); max-height: min(88vh, 900px); overflow: auto; overflow-anchor: none; padding: 26px; border: 1px solid rgba(214,184,117,.48); border-radius: 9px; background: linear-gradient(160deg, rgba(37,39,33,.99), rgba(18,20,17,.99)); box-shadow: 0 24px 90px rgba(0,0,0,.7); scrollbar-color: #5b5240 transparent; }
 .inventory-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-bottom: 17px; border-bottom: 1px solid var(--line); }
 .inventory-head small { color: var(--gold); font-size: 10px; letter-spacing: .2em; }
 .inventory-head h2 { margin: 3px 0 2px; color: #f2e8d2; font: 34px/1.1 'Newsreader', Georgia, serif; }
@@ -819,7 +823,7 @@ button.slot-main:hover:not([disabled]), button.slot-main:focus-visible { border-
    Painel = quadro do OBJETIVO; botão = VER ECONOMIA; principal = dourado da velocidade ativa;
    títulos em Newsreader, rótulos em Figtree dourado.
    ========================================================================== */
-.menu-layer.is-title .menu-backdrop { background: linear-gradient(90deg, rgba(16,18,15,.95) 0%, rgba(16,18,15,.76) 36%, rgba(16,18,15,.22) 70%, rgba(16,18,15,.5) 100%), url('public/art/mordavia-title.webp') center 30% / cover no-repeat, #10120f; }
+.menu-layer.is-title .menu-backdrop { background: linear-gradient(90deg, rgba(16,18,15,.88) 0%, rgba(16,18,15,.55) 36%, rgba(16,18,15,.12) 70%, rgba(16,18,15,.2) 100%), url('public/art/mordavia-title-cinematic-poster-v01.png') center center / cover no-repeat, #10120f; }
 .menu-layer.is-pause .menu-backdrop { background: rgba(10,12,9,.74); backdrop-filter: blur(4px); }
 .title-screen { gap: 30px; }
 .title-logo h1 { margin: 0; color: #f0e6d0; font: 600 clamp(52px, 7vw, 92px)/.98 'Newsreader', Georgia, serif; letter-spacing: .005em; text-shadow: 0 3px 18px #000; }
@@ -1334,6 +1338,10 @@ button.slot-main:hover:not([disabled]), button.slot-main:focus-visible { border-
 
 /* Construção em ruínas: escura até ser consertada. */
 .site.ruined .building-art { filter: brightness(.82) drop-shadow(2px 7px 4px rgba(9,11,8,.72)); }
+/* Construção em chamas: escurece com a fuligem conforme perde vida (--burn de 0 a 1, posto por building-fire.js). */
+.site[data-burning] .building-art { filter: brightness(calc(1 - var(--burn, 0) * .42)) saturate(calc(1 - var(--burn, 0) * .4)) drop-shadow(2px 7px 4px rgba(9,11,8,.72)); }
+/* Fogo, fumaça e brasas em WebGL 2: acima das construções, abaixo dos personagens. */
+.building-fire { position: absolute; z-index: 4; left: 0; top: 0; pointer-events: none; }
 
 /* Aba Economia. */
 .econ-block { margin-bottom: 14px; padding: 10px 12px; border: 1px solid rgba(206,186,137,.2); border-radius: 6px; background: rgba(10,12,9,.45); }
@@ -1717,6 +1725,8 @@ body.map-editing #site-layer, body.map-editing #hero-layer, body.map-editing .ma
 /* Carta de construção sem dinheiro: diz exatamente o que falta, e a carta fica apagada. */
 .build-missing { display: block; color: #e8866a; font-size: 11px; font-style: normal; font-weight: 600; }
 .build-missing:empty { display: none; }
+.construction-warning { position: fixed; z-index: 150; top: 16px; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(560px, calc(100vw - 32px)); padding: 12px 16px; border: 1px solid #c68c69; border-radius: 5px; background: #251a16; color: #f7e5d5; box-shadow: 0 4px 18px #000b; font-size: 14px; line-height: 1.4; text-align: center; pointer-events: none; }
+.construction-warning[hidden] { display: none; }
 .build-card.short .build-preview, .build-card.short .build-copy b { opacity: .6; }
 
 /* Botão pequeno das linhas de opção (Abrir o editor de mapas no Debug), no mesmo padrão dos botões do menu. */
@@ -1737,13 +1747,13 @@ body.map-editing #site-layer, body.map-editing #hero-layer, body.map-editing .ma
 .loading-track { height: 10px; overflow: hidden; border: 1px solid rgba(214,184,117,.5); border-radius: 6px; background: rgba(0,0,0,.55); }
 
 /* Equipe dos pontos de pesca: uma lista compacta sem barras internas encaixadas. */
-.site-inspector { max-height: calc(100dvh - 112px); overflow-y: auto; }
+.site-inspector { max-height: calc(100% - 24px); overflow-x: hidden; overflow-y: auto; overflow-anchor: none; scrollbar-width: auto; scrollbar-color: #8c7852 #1b1d19; }
 .pit-crew.fishing-crew { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; max-height: none; overflow: visible; }
 .fishing-crew .pit-worker { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 2px; min-width: 0; padding: 6px 8px; text-align: left; }
 .fishing-crew .pit-worker b, .fishing-crew .pit-worker small { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .fishing-crew .pit-worker small { line-height: 1.2; }
 @media (max-height: 760px) {
-  .site-inspector { top: 6px; max-height: none; padding: 9px; }
+  .site-inspector { top: 6px; max-height: calc(100% - 12px); padding: 9px; }
   .site-inspector .inspector-id { grid-template-columns: 38px minmax(0, 1fr); gap: 7px; }
   .site-inspector .inspector-thumb { width: 38px; height: 38px; }
   .site-inspector .inspector-stats div { padding: 3px 0; }
@@ -1819,6 +1829,34 @@ body.sorting, body.sorting * { user-select: none; -webkit-user-select: none; }
 .tax-rates .tax-control small { flex: 1; letter-spacing: .02em; font-size: 11px; }
 .gold-pile img { filter: drop-shadow(0 0 6px rgba(240,200,90,.8)); }
 
+/* Pop-up pequeno de taxa por segundo, ao passar o mouse sobre um recurso do topo. */
+.rate-pop { position: fixed; z-index: 60; min-width: 150px; max-width: 230px; padding: 7px 10px 8px; border: 1px solid rgba(206,186,137,.45); border-radius: 6px; background: var(--panel-2); box-shadow: 0 10px 26px rgba(0,0,0,.55); color: #e4d7b7; font-size: 12px; pointer-events: none; }
+.rate-pop[hidden] { display: none; }
+.rate-pop b { color: var(--gold); font: 700 10px 'Figtree', sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+.rate-pop .rate-pop-amount { float: right; color: #f3ead6; font: 14px/1 'Newsreader', Georgia, serif; font-variant-numeric: tabular-nums; }
+.rate-pop .rate-pop-row { display: flex; justify-content: space-between; gap: 14px; margin-top: 4px; }
+.rate-pop .rate-pop-row em { color: #f0e3c4; font-style: normal; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rate-pop small { display: block; margin-top: 5px; color: var(--muted); font-size: 10.5px; line-height: 1.3; }
+
+/* Pop-up de recompensa: abre com o clique esquerdo num inimigo, covil ou ouro caído. */
+.bounty-popup { position: absolute; z-index: 9; width: 236px; padding: 9px 12px 11px; border: 1px solid rgba(206,186,137,.45); border-radius: 7px; background: var(--panel-2); box-shadow: 0 14px 34px rgba(0,0,0,.6); color: #e4d7b7; font-size: 12px; cursor: default; }
+.bounty-popup[hidden] { display: none; }
+.bounty-popup header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.bounty-popup header b { color: var(--gold); font: 700 10px 'Figtree', sans-serif; letter-spacing: .14em; }
+.bounty-popup .bounty-popup-close { width: 24px; height: 24px; padding: 0; border: 0; color: var(--muted); background: transparent; font: 20px/1 'Figtree', sans-serif; cursor: pointer; }
+.bounty-popup .bounty-popup-close:hover { color: #fff; }
+.bounty-popup .bp-title { margin: 0 0 8px; }
+.bounty-popup .bp-title b { display: block; color: #f0e3c4; font-size: 14px; line-height: 1.25; }
+.bounty-popup .bp-title small { color: var(--muted); font-size: 11px; }
+.bounty-popup .bounty-amount { flex-wrap: wrap; }
+.bounty-popup .bp-status { margin: 0 0 8px; color: #cdbf9d; font-size: 11px; }
+.bounty-popup .hunt-btn { width: 100%; height: 32px; padding: 0 10px; font-size: 12px; }
+
+/* Objetos soltos no chão (chifre bovino e outros materiais, restos, ouro): 50% menores no mapa.
+   Carcaças de caça e restos de Nekomata mantêm o tamanho. O nome fica embaixo sem alargar o objeto. */
+.lair-marker.remains-pile:not(.meat-pile):not(.nekomata-remains) { width: clamp(14px, 2vw, 22px); grid-template-columns: minmax(0, 100%); }
+.lair-marker.remains-pile:not(.meat-pile):not(.nekomata-remains) small { justify-self: unsafe center; }
+
 /* Progresso das obras por cima das árvores: a cópia da construção fica invisível, só o rótulo aparece. */
 .progress-layer { position: absolute; z-index: 8; inset: 0; pointer-events: none; }
 .progress-ghost, .progress-ghost * { pointer-events: none !important; animation: none !important; }
@@ -1832,6 +1870,25 @@ body.hide-trees .tree-foreground { display: none; }
 .map-tools .trees-toggle, .map-tools .map-art-cycle { min-width: 36px; height: 30px; padding: 0 8px; border: 1px solid rgba(214,184,117,.55); border-radius: 4px; color: #f4ead4; background: rgba(26,28,23,.84); font: 600 10px 'Figtree', sans-serif; letter-spacing: .08em; cursor: pointer; }
 .map-tools .trees-toggle[aria-pressed="false"] { color: #9d9583; border-style: dashed; }
 .map-tools .trees-toggle:focus-visible { outline: 2px solid #f4da9a; outline-offset: 2px; }
+
+/* Equipe das extrações: nome e situação à esquerda, a ação (Colocar/Tirar) escrita à direita. */
+.crew-box .pit-worker { align-items: center; }
+.crew-box .pit-worker > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.crew-box .pit-worker small { white-space: normal; line-height: 1.25; }
+.crew-box .pit-worker em { flex: none; padding: 3px 8px; border: 1px solid rgba(214,184,117,.45); border-radius: 3px; color: #ead6a7; font: 700 10px 'Figtree', sans-serif; font-style: normal; letter-spacing: .1em; text-transform: uppercase; }
+.crew-box .pit-worker.here em { border-color: rgba(232,134,106,.6); color: #f0b49e; }
+.crew-box .pit-worker:hover:not([disabled]) em { border-color: var(--gold); color: #fff0c8; }
+.crew-box .pit-crew + h4 { margin-top: 8px; }
+
+/* Menu do Casarão: as vagas de buscar madeira e pedra, em cima do inventário. */
+.manor-jobs { margin-bottom: 14px; }
+.manor-job { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 2px; border-bottom: 1px solid rgba(206,186,137,.1); }
+.manor-job:last-child { border-bottom: 0; }
+.manor-job > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.manor-job b { color: #e6e0d3; font-size: 13px; }
+.manor-job small { color: var(--muted); font-size: 11px; }
+.manor-job .manor-job-now { color: #e8c97a; }
+.manor-job select { flex: none; max-width: 55%; height: 32px; padding: 0 8px; border: 1px solid rgba(214,184,117,.48); border-radius: 4px; color: #f0e3c4; background: #1b1d17; font: 600 13px 'Figtree', sans-serif; }
 
 /* Um único botão de zoom alterna entre os três níveis. */
 .map-tools .zoom-control { display: block; padding: 2px; }
@@ -1850,6 +1907,15 @@ body.hide-trees .tree-foreground { display: none; }
 .map-tools { transform: scale(.75); transform-origin: top right; }
 .map-tools .spell-corner-btn { gap: 2px; }
 .map-tools .spell-corner-btn small { white-space: nowrap; line-height: 1.2; }
+
+/* Barra de MP do Monarca: sempre visível na coluna de ferramentas do canto direito, logo abaixo do botão MAGIAS. */
+.map-tools .mp-gauge { position: absolute; top: 0; right: 100%; margin-right: 6px; min-height: 36px; align-content: center; box-sizing: border-box; display: grid; gap: 2px; width: 52px; padding: 3px 3px 4px; border: 1px solid rgba(120,160,255,.45); border-radius: 6px; background: linear-gradient(180deg, #141a28, #080a10); box-shadow: 0 0 0 1px #000, 0 4px 12px rgba(0,0,0,.5); text-align: center; pointer-events: none; }
+.map-tools .mp-gauge[hidden] { display: none; }
+.map-tools .mp-gauge small { font: 700 8px/1.1 'Figtree', sans-serif; letter-spacing: .12em; color: #a9c4ff; }
+.map-tools .mp-gauge .mp-track { position: relative; height: 16px; overflow: hidden; border: 1px solid rgba(120,160,255,.35); border-radius: 3px; background: #0b0f18; }
+.map-tools .mp-gauge .mp-track i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #2b55c8, #5f8cff); transition: width .15s; }
+.map-tools .mp-gauge .mp-track em { position: absolute; top: 0; bottom: 0; right: 0; width: 0; background: repeating-linear-gradient(135deg, rgba(120,140,180,.35) 0 3px, rgba(40,48,64,.35) 3px 6px); }
+.map-tools .mp-gauge .mp-track span { position: relative; display: block; font: 700 11px/14px 'Figtree', sans-serif; color: #eef3ff; text-shadow: 0 1px 2px #000; white-space: nowrap; }
 
 /* Perfis das peças de cerco no mapa e no menu Construir. */
 [data-siege="wall"], [data-siege="gate"] { --siege-shape: polygon(0 26%, 8% 7%, 16% 26%, 24% 7%, 32% 26%, 40% 7%, 48% 26%, 56% 7%, 64% 26%, 72% 7%, 80% 26%, 88% 7%, 100% 26%, 100% 100%, 0 100%); }

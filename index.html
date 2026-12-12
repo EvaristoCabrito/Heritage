@@ -11,29 +11,30 @@
     <link rel="preload" as="image" href="public/art/healer-walk-v01.webp">
     <link rel="preload" as="image" href="public/art/peasant-walk-v01.webp">
     <link rel="preload" as="image" href="public/art/nekomata-media36-v01/nekomata-atlas-24x12-v02.png">
-    <link rel="stylesheet" href="app.css?v=426">
+    <link rel="stylesheet" href="app.css?v=432">
     <script defer src="data/scenarios/01-floresta.js"></script>
     <script defer src="data/peasant-professions.js"></script>
     <script defer src="data/military-industries.js?v=6"></script>
-    <script defer src="app.js?v=487"></script>
-    <script defer src="gpu-2d.js?v=1"></script>
+    <script defer src="app.js?v=503"></script>
+    <script defer src="gpu-2d.js?v=2"></script>
     <script defer src="renderer-2d.js?v=1"></script>
-    <script defer src="map-gpu-2d.js?v=1"></script>
+    <script defer src="map-gpu-2d.js?v=2"></script>
     <script defer src="data/monarch-spells.js?v=347"></script>
     <script defer src="spell-fx.js?v=345"></script>
     <script defer src="monarch.js?v=350"></script>
+    <script defer src="building-fire.js?v=1"></script>
   </head>
   <body>
     <div class="game">
       <header class="hud">
         <div class="hud-stats" aria-label="Situação do domínio">
-          <div class="stat resource-stat" title="Ouro. Vem dos impostos, cobrados à meia-noite (camponeses e taverna)." aria-label="Ouro"><img class="hud-icon" src="public/art/icon-coin-photo-v01.png" alt="" aria-hidden="true"><span class="resource-values"><small>OURO</small><strong id="gold">240</strong><em id="gold-rate" class="visually-hidden">+2/dia</em></span></div>
+          <div class="stat resource-stat" title="Ouro. Vem dos impostos que o cobrador entrega no Casarão. Salários saem ao meio-dia." aria-label="Ouro"><img class="hud-icon" src="public/art/icon-coin-photo-v01.png" alt="" aria-hidden="true"><span class="resource-values"><small>OURO</small><strong id="gold">240</strong><em id="gold-rate" class="visually-hidden">+2/dia</em></span></div>
           <div class="stat resource-stat" title="Comida guardada. Clique para abrir a lista de alimentos." aria-label="Comida"><img class="hud-icon" src="public/art/icon-provisions-photo-v01.png" alt="" aria-hidden="true"><span class="resource-values"><small>COMIDA</small><strong><span id="grain">58</span><i>/<span id="storage-cap">100</span></i></strong><em id="grain-rate" class="visually-hidden">+0/s</em></span></div>
           <div class="stat resource-stat" title="Madeira e quanto rende por segundo" aria-label="Madeira"><img class="hud-icon" src="public/art/icon-logs-photo-v01.png" alt="" aria-hidden="true"><span class="resource-values"><small>MADEIRA</small><strong id="timber">30</strong><em id="timber-rate">+0/s</em></span></div>
           <div class="stat resource-stat" title="Metal" aria-label="Metal"><img class="hud-icon" src="public/art/icon-metal-photo-v01.png" alt="" aria-hidden="true"><span class="resource-values"><small>METAL</small><strong id="metal">0</strong><em id="metal-rate">+0/s</em></span></div>
           <div class="stat resource-stat" title="Ember, refinado no Laboratório de Ember a partir dos Dead Remains" aria-label="Ember"><img class="hud-icon" src="public/art/icon-ember-photo-v01.png" alt="" aria-hidden="true"><span class="resource-values"><small>EMBER</small><strong id="ember">0</strong><em id="ember-rate">0 restos</em></span></div>
           <div class="stat resource-stat" title="Pedra de Construção para obras comuns" aria-label="Pedra de Construção"><img class="hud-icon" src="public/art/icon-stone-photo-v01.png" alt="" aria-hidden="true"><span class="resource-values"><small>PEDRA</small><strong id="stone">0</strong><em id="stone-rate">+0/s</em></span></div>
-          <div class="stat resource-stat" title="Mármore extraído pela pedreira nível 2 para a mansão" aria-label="Mármore"><img class="hud-icon" src="public/art/icon-stone-photo-v01.png" alt="" aria-hidden="true"><span class="resource-values"><small>MÁRMORE</small><strong id="marble">0</strong><em id="marble-rate">+0/s</em></span></div>
+          <div class="stat resource-stat" title="Mármore extraído pela pedreira nível 2 para a mansão" aria-label="Mármore"><img class="hud-icon" src="public/art/material-icons-individual-v01/marble-photo-v01.png" alt="" aria-hidden="true"><span class="resource-values"><small>MÁRMORE</small><strong id="marble">0</strong><em id="marble-rate">+0/s</em></span></div>
           <div class="stat mood resource-stat" title="Felicidade dos camponeses, de 0 a 100. Comida servida e imposto baixo aumentam; ração pequena, imposto alto e fome diminuem." aria-label="Felicidade dos camponeses"><img class="hud-icon" src="public/art/icon-happiness-photo-v01.png" alt="" aria-hidden="true"><span class="resource-values"><small>FELICIDADE</small><strong id="happiness">50</strong><em id="happiness-label" class="visually-hidden">Conformados</em></span></div>
           <div class="stat mood favor" title="Favor dos nobres, de 0 a 100. Tributos entregues no prazo aumentam; atraso diminui. Abaixo de 20, eles atacam. Clique para ver os tributos."><small>FAVOR</small><strong id="favor">50</strong><em id="favor-label">Tolerado</em></div>
           <button class="stat hud-roster-button" id="heroes-roster-btn" type="button" title="Abrir a lista de heróis" aria-label="Abrir heróis: 1 de 1"><small>HERÓIS</small><strong><span id="hero-count">1</span><i>/<span id="hero-cap">1</span></i></strong></button>
@@ -103,7 +104,7 @@
             </div>
           </div>
           <div class="spell-hotbar" id="spell-hotbar" role="toolbar" aria-label="Magias rápidas, teclas F1 a F12" hidden></div>
-          <aside class="site-inspector" id="site-inspector" aria-label="Construção selecionada" hidden></aside>
+          <aside class="site-inspector" id="site-inspector" aria-label="Construção selecionada" tabindex="0" hidden></aside>
         </section>
 
         <aside class="side-panel">
@@ -138,6 +139,7 @@
       </main>
     </div>
 
+    <div class="construction-warning" id="construction-warning" role="alert" hidden></div>
     <div class="inventory-layer" id="inventory-layer" hidden>
       <div class="inventory-backdrop" data-inventory-close aria-hidden="true"></div>
       <section class="inventory-dialog" id="inventory-content" role="dialog" aria-modal="true" aria-label="Inventário do Casarão"></section>
