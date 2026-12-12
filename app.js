@@ -645,8 +645,12 @@ function grantStartingStock(target) {
 // Começo de um jogo novo. Regra: sem construção, sem ninguém. O casarão traz um camponês e um Warrior;
 // outros heróis saem de guildas, taverna ou hotel; camponeses só chegam pelo casarão e pelos casebres.
 // Bolsas: salário diário do trabalhador e o que cada um traz ao chegar.
-const WORKER_WAGE = 5;
+const WORKER_WAGE = 3;
 const WORKER_START_PURSE = 5;
+// Primeiro bando de ladrões: meio-dia do dia 2 (minuto 1440 + 720). Depois, um a cada RAID_EVERY.
+const FIRST_RAID_AT = 1440 + 720;
+// Primeiro tributo dos nobres: 10h do dia 3 (minuto 2 × 1440 + 600).
+const FIRST_DEMAND_AT = 2 * 1440 + 600;
 const HERO_START_PURSE = 15;
 function newGameState(heir = null) {
   return {
@@ -656,10 +660,10 @@ function newGameState(heir = null) {
       { id: 'starter-quarry-pick-1', type: 'quarry', edge: 'iron', durability: 40, maxDurability: 40, assignedTo: null },
       { id: 'starter-quarry-pick-2', type: 'quarry', edge: 'iron', durability: 40, maxDurability: 40, assignedTo: null },
     ], remains: { D: 0, C: 0, B: 0, A: 0, nekomata: 0, nekomataWild: 0 }, remainsPiles: [], fishingStock: Object.fromEntries(FISHING_SPOTS.map(spot => [spot.site, FISHING_START])),
-    food: { onion: 0, onionFlatbread: 0, onionTart: 0, onionBaconPie: 0, wheat: 0, flour: 40, garlic: 18, bacon: 0, pork: 0, chicken: 0, beef: 0, boarMeat: 0, elkMeat: 0, eggs: 0, milk: 0, bread: 0, cheese: 0, quiche: 0, sausage: 0, nuggets: 0, wings: 0, hamburger: 0, steak: 0, parmesanSteak: 0, roastBoar: 0, garlicBoar: 0, roastElk: 0, elkStew: 0, potato: 0, carrot: 0, tomato: 0, fish: 0, garlicFlatbread: 0, potatoLoaf: 0, vegetablePie: 0, tomatoTart: 0, fishPie: 0, porkStew: 0, chickenStew: 0, beefStew: 0, stuffedTomatoes: 0, fishStew: 0, hunterPlatter: 0, farmersFeast: 0 }, items: [], ration: 2, diet: { onion: true, onionFlatbread: true, onionTart: true, onionBaconPie: true, wheat: false, flour: false, garlic: true, bacon: true, pork: false, chicken: false, beef: false, boarMeat: false, elkMeat: false, eggs: true, milk: true, bread: true, cheese: true, quiche: true, sausage: true, nuggets: true, wings: true, hamburger: true, steak: true, parmesanSteak: true, roastBoar: true, garlicBoar: true, roastElk: true, elkStew: true, potato: true, carrot: true, tomato: true, fish: true, garlicFlatbread: true, potatoLoaf: true, vegetablePie: true, tomatoTart: true, fishPie: true, porkStew: true, chickenStew: true, beefStew: true, stuffedTomatoes: true, fishStew: true, hunterPlatter: true, farmersFeast: true }, happiness: 50, moodTarget: 50, moodParts: null, favor: 50, demands: [], nextDemandAt: 600, lastRaidDay: -1, bounties: [], bountyAmount: 25,
+    food: { onion: 0, onionFlatbread: 0, onionTart: 0, onionBaconPie: 0, wheat: 0, flour: 40, garlic: 18, bacon: 0, pork: 0, chicken: 0, beef: 0, boarMeat: 0, elkMeat: 0, eggs: 0, milk: 0, bread: 0, cheese: 0, quiche: 0, sausage: 0, nuggets: 0, wings: 0, hamburger: 0, steak: 0, parmesanSteak: 0, roastBoar: 0, garlicBoar: 0, roastElk: 0, elkStew: 0, potato: 0, carrot: 0, tomato: 0, fish: 0, garlicFlatbread: 0, potatoLoaf: 0, vegetablePie: 0, tomatoTart: 0, fishPie: 0, porkStew: 0, chickenStew: 0, beefStew: 0, stuffedTomatoes: 0, fishStew: 0, hunterPlatter: 0, farmersFeast: 0 }, items: [], ration: 2, diet: { onion: true, onionFlatbread: true, onionTart: true, onionBaconPie: true, wheat: false, flour: false, garlic: true, bacon: true, pork: false, chicken: false, beef: false, boarMeat: false, elkMeat: false, eggs: true, milk: true, bread: true, cheese: true, quiche: true, sausage: true, nuggets: true, wings: true, hamburger: true, steak: true, parmesanSteak: true, roastBoar: true, garlicBoar: true, roastElk: true, elkStew: true, potato: true, carrot: true, tomato: true, fish: true, garlicFlatbread: true, potatoLoaf: true, vegetablePie: true, tomatoTart: true, fishPie: true, porkStew: true, chickenStew: true, beefStew: true, stuffedTomatoes: true, fishStew: true, hunterPlatter: true, farmersFeast: true }, happiness: 50, moodTarget: 50, moodParts: null, favor: 50, demands: [], nextDemandAt: FIRST_DEMAND_AT, lastRaidDay: -1, bounties: [], bountyAmount: 25,
     speed: 1, minutes: 380, ticks: 0, manorArrivalDay: 0, selectedBuild: null, selectedSite: null, selectedFarmType: 'wheat', taxPercent: 10, tavernTab: 0, nextBuildingId: 1,
     tab: 'build', won: false, goalStep: 0,
-    bandits: [], wildMeatPiles: [], wildlifeSpawnDay: -1, nextRaidAt: 720,
+    bandits: [], wildMeatPiles: [], wildlifeSpawnDay: -1, nextRaidAt: FIRST_RAID_AT,
     heir, heirLevel: 1, heirXp: 0, heirAttributePoints: 0, heirAttributes: { CHA: 0, MAG: 0, INT: 0, WIS: 0, RES: 0 }, equipment: BASIC_EQUIPMENT(), playSeconds: 0,
     buildings: [],
     mapSet: 1,
@@ -1302,7 +1306,7 @@ function trade(market, key, action, requested, instance, manual = true) {
     market.marketStock ||= [];
     if (entry) entry.qty += qty;
     else market.marketStock.push({ key, owner, instance, qty });
-    if (action === 'sell') { state.merchantGold -= sell * qty; recordSale(market, sell * qty, goodsCategory(key), good?.name || weapon?.name); state.marketSaleMade = true; }
+    if (action === 'sell') { state.merchantGold -= sell * qty; recordEstateSale(market, sell * qty, goodsCategory(key), good?.name || weapon?.name); state.marketSaleMade = true; }
   } else {
     if (!['buy', 'withdraw', 'recover'].includes(action) || !entry || entry.qty < qty) return say('Sem estoque para esta quantidade.'), false;
     if (action === 'recover') {
@@ -1364,7 +1368,7 @@ function metalTrade(id, action, lots) {
     state.metals[id] = Math.max(0, have - sold);
     if (ORE_STOCK.has(id)) consumeOreLots(id, sold);
     state.merchantGold -= deal.sell * count;
-    recordSale(market, deal.sell * count, goodsCategory(id), name);
+    recordEstateSale(market, deal.sell * count, goodsCategory(id), name);
     state.marketSaleMade = true;
     say(`Vendeu ${formatMetalAmount(id, sold)} de ${name} por ${deal.sell * count} de ouro.`);
   } else {
@@ -2124,6 +2128,9 @@ const MILITARY_GOODS = new Set(MILITARY_PRODUCTS.map(recipe => recipe.id));
 const TAX_RATE_MAX = 30;
 const COLLECTOR_CAPACITY = 300; // ouro que um cobrador carrega numa rota
 const COLLECTOR_START_HOUR = 7; // a rota do dia sai do Casarão às 7h
+// Taverna, Mercado e Arsenal: o cobrador leva também esta parte do caixa comercial ao tesouro; o resto fica no prédio.
+const COLLECTOR_CASH_SHARE = 0.8;
+const CASH_COLLECTED_TYPES = new Set(['tavern', 'market', 'armory']);
 const DEFAULT_THEFT_GOLD_CAP = 40; // teto de um roubo de ouro numa construção
 const money = value => Math.round(value * 100) / 100;
 function taxState() {
@@ -2264,6 +2271,26 @@ function recordMerchantSale(market, amount, category, label) {
     taxLog({ kind: 'venda do mercador', site: market.site, amount, tax, category, label });
   }
 }
+// Caravana do mercador: toda meia-noite repõe MERCHANT_RESTOCK de ouro na bolsa dele, até MERCHANT_GOLD_CAP.
+// Ouro que ele ganhou acima do teto vendendo no Mercado não é tirado.
+const MERCHANT_RESTOCK = 120;
+const MERCHANT_GOLD_CAP = 400;
+function merchantCaravan() {
+  const before = money(state.merchantGold || 0);
+  if (before >= MERCHANT_GOLD_CAP) return;
+  state.merchantGold = money(Math.min(MERCHANT_GOLD_CAP, before + MERCHANT_RESTOCK));
+  taxLog({ kind: 'caravana do mercador', amount: money(state.merchantGold - before) });
+}
+// Venda de mercadoria do próprio domínio (o jogador vende ao mercador, ou alguém compra o estoque do domínio
+// num Mercado): o ouro é do monarca e entra direto no tesouro, sem passar pelo caixa do Mercado.
+function recordEstateSale(market, amount, category, label) {
+  if (!(amount > 0)) return;
+  if (!TAX_CATEGORY_IDS.has(category)) category = buildingSaleCategory(market);
+  state.gold = money(state.gold + amount);
+  if (fiscalOf(market)) market.salesPeriod = money(market.salesPeriod + amount);
+  tallyCategory(market, category, amount, 0);
+  taxLog({ kind: 'venda do domínio', site: market?.site, amount, category, label });
+}
 // Uma construção paga uma compra: primeiro com o caixa comercial dela, o que faltar sai do tesouro.
 // Nunca usa o cofre fiscal. Devolve false (sem mexer em nada) se os dois juntos não dão.
 function payFromEstablishment(building, amount) {
@@ -2395,16 +2422,20 @@ function collectFrom(actor, building) {
   building.taxVault = money(building.taxVault - fromVault);
   // Dívida fiscal (imposto que foi roubado do cofre): paga com o caixa, se houver. Cobrança parcial vale.
   const fromDebt = money(Math.min(building.taxDebt, building.cash, room - fromVault));
-  if (!(fromVault + fromDebt > 0)) return;
   building.taxDebt = money(building.taxDebt - fromDebt);
   building.cash = money(building.cash - fromDebt);
-  actor.taxBag = money((actor.taxBag || 0) + fromVault + fromDebt);
+  // Taverna, Mercado e Arsenal: leva também COLLECTOR_CASH_SHARE do caixa que sobrou, até encher a bolsa.
+  const fromCash = money(Math.max(0, Math.min(cashShare(building), room - fromVault - fromDebt)));
+  building.cash = money(building.cash - fromCash);
+  if (!(fromVault + fromDebt + fromCash > 0)) return;
+  actor.taxBag = money((actor.taxBag || 0) + fromVault + fromDebt + fromCash);
   delete building.fiscalOpenedAt;
   building.lastCollectedAt = state.minutes;
   building.salesPeriod = 0;
   building.periodByCategory = {};
   taxState().debtPaid = money(state.tax.debtPaid + fromDebt);
-  taxLog({ kind: 'coleta', site: building.site, amount: money(fromVault + fromDebt), fromVault, fromDebt, debtLeft: building.taxDebt, vaultLeft: building.taxVault, collector: actor.id });
+  taxState().cashCollected = money((state.tax.cashCollected || 0) + fromCash);
+  taxLog({ kind: 'coleta', site: building.site, amount: money(fromVault + fromDebt + fromCash), fromVault, fromDebt, fromCash, debtLeft: building.taxDebt, vaultLeft: building.taxVault, collector: actor.id });
 }
 function depositTaxBag(actor) {
   const bag = money(actor.taxBag || 0);
@@ -2678,7 +2709,15 @@ function processGoldPiles() {
   if (changed) renderLairs();
 }
 const commercialBuildings = () => state.buildings.filter(building => (building.cash || 0) > 0 || (building.taxVault || 0) > 0 || (building.taxDebt || 0) > 0 || (building.salesPeriod || 0) > 0);
-const taxOwed = building => money((building.taxVault || 0) + Math.min(building.taxDebt || 0, building.cash || 0));
+// Parte do caixa comercial que o cobrador leva junto com o imposto (só Taverna, Mercado e Arsenal),
+// depois de a dívida fiscal ter sido paga com esse caixa. Menos de 1 de ouro não vale a viagem.
+function cashShare(building) {
+  if (!building || !CASH_COLLECTED_TYPES.has(building.type) || building.ruined) return 0;
+  const cash = building.cash || 0;
+  const share = money(Math.max(0, cash - Math.min(building.taxDebt || 0, cash)) * COLLECTOR_CASH_SHARE);
+  return share >= 1 ? share : 0;
+}
+const taxOwed = building => money((building.taxVault || 0) + Math.min(building.taxDebt || 0, building.cash || 0) + cashShare(building));
 const hoursSinceCollection = building => Math.max(0, (state.minutes - (fiscalOf(building).lastCollectedAt)) / 60);
 function collectionStatus(building) {
   const hours = hoursSinceCollection(building);
@@ -3009,7 +3048,7 @@ const CHAPTER1_LIMITS = {
   weapons: ['crookedStaff', 'shortBow'],
 };
 const CAMPAIGN_CHAPTERS = [
-  { title: 'A Herança da Mata', setting: 'Fronteira tropical', mapSet: 2, gold: 400, gap: () => 0, lairs: CHAPTER1_LAIRS, limits: CHAPTER1_LIMITS,
+  { title: 'A Herança da Mata', setting: 'Fronteira tropical', mapSet: 2, gold: 400, timber: 300, stone: 250, gap: () => 0, lairs: CHAPTER1_LAIRS, limits: CHAPTER1_LIMITS,
     art: 'mordavia-map02-city-v01.png', lead: 'O posto à beira da mata não foi abandonado por preguiça. Toda semana os goblins desciam dos Wilds, levavam a colheita, as galinhas e, numa noite ruim, o capataz. A família mandou você. Reerga a fazenda, alimente quem ficou e acabe com os goblins antes que eles acabem com a herança.', goals: CAMPAIGN_GOALS },
   { title: 'O Castelo da Estrada', setting: 'Vale do Luto', mapSet: 1, gold: 800, gap: () => DAYS_PER_MONTH * 1440,
     art: 'mordavia-map.webp', lead: 'A estrada da mata continua aberta. A comitiva chega ao vale para instalar um entreposto e conquistar o favor dos nobres.', goals: [
@@ -5483,7 +5522,7 @@ function tick() {
   }
   if (selectedFishingSpotId != null && !document.querySelector('#site-inspector :is(button:hover, button:focus)')) renderInspector();
   if (Math.floor(state.minutes / 1440) > Math.floor((state.minutes - state.speed) / 1440)) {
-    gainHeirXp(40); collectTaxes();
+    gainHeirXp(40); collectTaxes(); merchantCaravan();
     if (Math.floor(state.minutes / 1440) % DAYS_PER_WEEK === 0) applyWeeklyMood();
     if (Math.floor(state.minutes / 1440) % DAYS_PER_YEAR === 0) newYear();
   }
@@ -6313,6 +6352,7 @@ function completeArmoryPurchase(actor, buy) {
   // Arma vem do estoque de um Mercado; o resto do equipamento é vendido pelo Arsenal.
   const category = 'equipment';
   if (buy.entry?.owner === 'merchant') recordMerchantSale(buy.market, price, category, buy.item.name);
+  else if (buy.market && buy.entry?.owner === 'estate') recordEstateSale(buy.market, price, category, buy.item.name);
   else recordSale(buy.market || openArmory(), price, category, buy.item.name);
   state.armorySales = (state.armorySales || 0) + price;
   return true;
@@ -6560,7 +6600,7 @@ function shopAtMarket() {
       actor.purse = purseOf(actor) - good.buy;
       actor.lastMarketDay = day;
       if (entry.owner === 'merchant') recordMerchantSale(market, good.buy, goodsCategory(good.id), good.name);
-      else recordSale(market, good.buy, goodsCategory(good.id), good.name);
+      else recordEstateSale(market, good.buy, goodsCategory(good.id), good.name);
       say(`${actor.name} comprou ${good.name} no Mercado por ${good.buy} de ouro.`);
       break;
     }
@@ -7767,6 +7807,7 @@ function feedWorkers(dt) {
 // ==========================================================================
 const FAVOR_ATTACK = 20;
 const DEMAND_GRACE = 720; // minutos de atraso tolerados antes de virem buscar
+const DEMAND_GROWTH = 0.08; // alta diária do tamanho dos tributos (8% da base por dia)
 const NOBLES = [
   { id: 'grenholt', name: 'Lorde Anselm Grenholt', house: 'grenholt', title: 'Caçador-Mor das Montanhas', wants: ['bacon', 'timber', 'garlic'],
     lines: ['Diz que é pros cães. Os cães dele comem melhor que seus camponeses.', 'A lua cheia vem aí e a despensa dele esvaziou de um jeito que ninguém comenta.', 'Mandou junto um dente de lobo embrulhado num bilhete. O bilhete diz "lembrança".'],
@@ -7787,7 +7828,7 @@ const NOBLES = [
 const BARON = { id: 'baron', name: 'O Barão das Cinzas', house: null, title: 'Senhor de tudo o que já queimou', baron: true, wants: ['gold', 'flour', 'bacon', 'timber'],
   lines: ['Ninguém viu o rosto dele. Quem viu não comenta. Quem comenta não é mais visto.', 'O mensageiro chegou com o cabelo chamuscado e pediu pra não ser o próximo.', 'A carta veio selada com cera preta. Ainda estava quente.'],
   paid: 'O Barão das Cinzas aceitou o tributo. Ninguém se queimou hoje. Ainda.', late: 'Cheiro de fumaça no vento. O Barão das Cinzas não manda segundo aviso.' };
-const DEMAND_BASE = { gold: 30, timber: 15, flour: 15, garlic: 10, bacon: 6, eggs: 8, milk: 8, wheat: 15 };
+const DEMAND_BASE = { gold: 20, timber: 15, flour: 15, garlic: 10, bacon: 6, eggs: 8, milk: 8, wheat: 15 };
 // Para a cronologia dos herdeiros, um ano ficcional equivale a 360 dias de jogo.
 const GAME_YEAR_MINUTES = DAYS_PER_YEAR * 1440; // o mesmo ano do calendário do relógio
 const HEIR_PHASE_YEARS = 25;
@@ -7817,7 +7858,7 @@ function newDemand() {
   const noble = baron ? BARON : pick(NOBLES.filter(item => item.wants.some(demandResourceAvailable)));
   const res = pick(noble.wants.filter(demandResourceAvailable));
   const day = Math.floor(state.minutes / 1440);
-  const qty = Math.round(DEMAND_BASE[res] * (1 + day * 0.15) * (baron ? 2 : 1));
+  const qty = Math.round(DEMAND_BASE[res] * (1 + day * DEMAND_GROWTH) * (baron ? 2 : 1));
   const demand = { id: `demand-${Date.now()}-${Math.floor(Math.random() * 1000)}`, noble: noble.id, res, qty, line: pick(noble.lines),
     created: state.minutes, due: state.minutes + (baron ? 3240 : 4320), late: false };
   state.demands.push(demand);
@@ -7874,7 +7915,7 @@ function nobleRaid() {
 // Uma vez por hora de jogo.
 function processDemands() {
   if (!state.demands) state.demands = [];
-  if (state.demands.length < 2 && state.minutes >= (state.nextDemandAt ?? 600)) {
+  if (state.demands.length < 2 && state.minutes >= (state.nextDemandAt ?? FIRST_DEMAND_AT)) {
     newDemand();
     state.nextDemandAt = state.minutes + 1440 + Math.floor(Math.random() * 1440);
   }
@@ -9421,7 +9462,7 @@ function assignResponders() {
 // Uma vez por segundo de jogo: bandos novos, limpeza e recuperação fora de combate.
 function combatTick(minutesPassed) {
   assignResponders();
-  if (state.nextRaidAt == null) state.nextRaidAt = 720;
+  if (state.nextRaidAt == null) state.nextRaidAt = FIRST_RAID_AT;
   if (state.minutes >= state.nextRaidAt) { spawnBandits(); state.nextRaidAt += RAID_EVERY; }
   const night = Math.floor(state.minutes / 1440);
   if (state.wildlifeSpawnDay == null) state.wildlifeSpawnDay = night;
@@ -9709,6 +9750,8 @@ function campaignState(chapter, heir, previous, campaignMap = 'gptropic') {
   fresh.campaignMap = isTropicalOneMap(campaignMap) ? campaignMap : 'gptropic';
   fresh.mapSet = isTropicalOneMap(fresh.campaignMap) ? 'tropicalone' : definition.mapSet;
   fresh.gold = definition.gold;
+  if (definition.timber != null) fresh.timber = definition.timber;
+  if (definition.stone != null) fresh.stone = definition.stone;
   if (isTropicalOneMap(fresh.campaignMap)) {
     fresh.lairs = chapterLairs({ lairs: TROPICALONE_LAIRS }, fresh.minutes);
   } else if (definition.lairs) {
@@ -10046,7 +10089,7 @@ const HOWTO = [
     <p>A felicidade não muda na hora. Na meia-noite do 7º dia ela anda até <b>${MOOD_WEEKLY_STEP} pontos</b> na direção da média dos alvos da semana.</p>
     ${howTable(['Faixa', 'Humor'], [['0 a 19', 'Revoltados'], ['20 a 39', 'Infelizes'], ['40 a 59', 'Conformados'], ['60 a 79', 'Contentes'], ['80 a 100', 'Felizes']])}` },
   { title: 'Ouro', html: () => `
-    <p>Vendas pagas alimentam o caixa comercial e o cofre fiscal. Cobradores transportam o imposto até o Casarão e só então o valor entra no tesouro.</p>
+    <p>Vendas pagas alimentam o caixa comercial e o cofre fiscal. Cobradores transportam o imposto até o Casarão e só então o valor entra no tesouro. Na Taverna, no Mercado e no Arsenal o cobrador leva também ${Math.round(COLLECTOR_CASH_SHARE * 100)}% do caixa comercial; o resto fica no prédio.</p>
     <h3>Impostos e salários (meia-noite)</h3>
     ${howFormula(`Imposto salarial = salário pago × taxa de salários<br>Imposto comercial = valor pago × taxa da categoria`)}
     <p>Na aba Economia, ajuste cada taxa de 0% a ${TAX_MAX}% e contrate e dispense cobradores no Casarão. Cada trabalhador recebe <b>${WORKER_WAGE} de ouro</b> brutos. O pagamento sai do caixa comercial de quem emprega, com o tesouro cobrindo o restante quando tiver saldo.</p>
@@ -10057,7 +10100,7 @@ const HOWTO = [
     <h3>Mercado</h3>
     ${howTable(['Produto', 'Vender', 'Comprar'], [...MARKET_GOODS.map(good => [good.name, hn(good.sell), hn(good.buy)]), ...WEAPON_RECIPES.map(recipe => [recipe.name, hn(Math.floor(recipe.price / 2)), hn(recipe.price)])])}
     ${howTable(['Nível', 'Vagas', 'Ouro', 'Madeira', 'Pedra de Construção'], [[1, MARKET_CAPACITY[0], BUILDINGS.find(item => item.id === 'market').cost, BUILDINGS.find(item => item.id === 'market').wood, buildingStoneCost(BUILDINGS.find(item => item.id === 'market'))], [2, MARKET_CAPACITY[1], PRODUCER_LEVELS[1].gold, PRODUCER_LEVELS[1].wood, MARKET_STONE[1]], [3, MARKET_CAPACITY[2], PRODUCER_LEVELS[2].gold, PRODUCER_LEVELS[2].wood, MARKET_STONE[2]]])}
-    <p>Cada Mercado começa vazio. As mercadorias ocupam 1 vaga por unidade inteira. O mercador divide uma bolsa de 200 de ouro entre os Mercados da campanha.</p>
+    <p>Cada Mercado começa vazio. As mercadorias ocupam 1 vaga por unidade inteira. O mercador divide uma bolsa de 200 de ouro entre os Mercados da campanha; toda meia-noite a caravana repõe ${MERCHANT_RESTOCK}, até ${MERCHANT_GOLD_CAP}. O que você vende do domínio ao mercador, ou do estoque do domínio no Mercado, entra direto no tesouro.</p>
     <p>Use Auto para abastecer com excedentes conforme as vendas e as classes dos heróis. Em Manual, escolha cada transferência. Os prédios de produção têm seu próprio controle Auto e Manual.</p>` },
   { title: 'Madeira', html: () => `
     <p>O casarão rende 0,14 de madeira por segundo sozinho. A Cabana do Lenhador aceita de 1 a 3 camponeses escalados no painel.</p>
@@ -10126,7 +10169,7 @@ const HOWTO = [
     </ul>` },
   { title: 'Inimigos', html: () => `
     <h3>Ladrões</h3>
-    <p>O primeiro bando chega ao meio-dia do dia 1 pela estrada velha; depois, um bando a cada ${RAID_EVERY / 60} horas.</p>
+    <p>O primeiro bando chega ao meio-dia do dia 2 pela estrada velha; depois, um bando a cada ${RAID_EVERY / 60} horas.</p>
     ${howFormula(`Ladrões no bando = 1 + (dia − 1)/2, arredondado para baixo, no máximo 4<br>Nível = 1 + (dia − 1)/2, arredondado para baixo`)}
     <p>40% são besteiros, o resto salteadores. Cada um escolhe um alvo (o casarão ou uma construção), rouba e foge.</p>
     ${howFormula(`Roubo = menor valor entre o ouro do cofre e 10 + 5 × nível<br>Sem ouro: até 10 do alimento mais estocado`)}
@@ -10153,8 +10196,8 @@ const HOWTO = [
     <p>Quem cumpre embolsa o valor inteiro. Na caça, quem derruba a caveira embolsa. Cancelar, deixar vencer (${BOUNTY_DAYS} dias sem ninguém) ou a caveira sumir devolve o ouro ao cofre.</p>` },
   { title: 'Nobres', html: () => `
     <h3>Tributos</h3>
-    <p>O primeiro tributo chega às 10h do dia 1; depois, um a cada 1 ou 2 dias, com no máximo 2 abertos. Em 15% das vezes quem pede é o Barão das Cinzas.</p>
-    ${howFormula(`Quantidade = base × (1 + 0,15 × dia) × 2 se for o Barão, arredondado`)}
+    <p>O primeiro tributo chega às 10h do dia 3; depois, um a cada 1 ou 2 dias, com no máximo 2 abertos. Em 15% das vezes quem pede é o Barão das Cinzas.</p>
+    ${howFormula(`Quantidade = base × (1 + ${String(DEMAND_GROWTH).replace('.', ',')} × dia) × 2 se for o Barão, arredondado`)}
     ${howTable(['Recurso', 'Base'], Object.entries(DEMAND_BASE).map(([res, base]) => [resourceName(res).replace(/^./, c => c.toUpperCase()), base]))}
     <p>Prazo: 72 horas (Barão, 54). Entregue na aba <b>Economia</b>.</p>
     <h3>Favor</h3>
