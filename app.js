@@ -10862,17 +10862,27 @@ const HOWTO = [
 const SCREENS = {
   title() {
     const latest = latestSave();
-    return { cls: 'is-title', html: `<div class="title-screen">
-      <div class="title-logo"><h1>Wasteland Farming</h1><p class="title-sub">HERITAGE OF ASHES · A KINGDOM OF MORDAVIA FANTASY SIM</p><p class="title-epigraph">${titleLine}</p><p class="title-version">${GAME_VERSION}</p></div>
-      <nav class="menu-list" aria-label="Menu principal">
-        ${latest ? '<button type="button" class="primary" data-action="load">Continuar</button>' : ''}
-        <button type="button" class="${latest ? '' : 'primary'}" data-action="new">Novo jogo</button>
-        <button type="button" data-action="howto">Como jogar</button>
-        <button type="button" data-action="nobles">Nobres</button>
-        <button type="button" data-action="options">Opções</button>
-        <button type="button" data-action="debug">Debug</button>
-      </nav>
-      <p class="title-save">${latest ? `Slot ${latest.slot} · ${slotSummary(latest.record)}` : 'Nenhum jogo salvo ainda.'}</p>
+    const leaf = '<svg class="wf-leaf" viewBox="0 0 40 28" aria-hidden="true"><path d="M20 27V14"/><path d="M20 15C20 7 14 2 5 2c0 8 6 13 15 13z"/><path d="M20 15c0-8 6-13 15-13 0 8-6 13-15 13z"/></svg>';
+    return { cls: 'is-title', html: `<div class="title-screen wf-title">
+      <div class="title-logo wf-logo">
+        <h1 class="wf-logo-main">Wasteland Farming</h1>
+        <div class="wf-ornament" aria-hidden="true"><span></span>${leaf}<span></span></div>
+        <p class="wf-logo-sub">Heritage of Ashes</p>
+      </div>
+      <div class="wf-bottom">
+        <nav class="wf-menu" aria-label="Menu principal">
+          <button type="button" class="${latest ? '' : 'primary'}" data-action="new"><span>New Game</span></button>
+          <button type="button" class="${latest ? 'primary' : ''}" data-action="load"${latest ? ` title="Slot ${latest.slot} · ${slotSummary(latest.record)}"` : ' disabled title="Nenhum jogo salvo ainda."'}><span>Continue</span></button>
+          <button type="button" data-action="options"><span>Settings</span></button>
+          <button type="button" data-action="exit-game"><span>Exit</span></button>
+        </nav>
+        <nav class="wf-extra" aria-label="Mais opções">
+          <button type="button" data-action="howto">Como jogar</button>
+          <button type="button" data-action="nobles">Nobres</button>
+          <button type="button" data-action="debug">Debug</button>
+        </nav>
+      </div>
+      <p class="title-version wf-version">${GAME_VERSION}</p>
     </div>` };
   },
   economy() {
@@ -11335,6 +11345,11 @@ function initMenus() {
         break;
       }
       case 'load': showScreen('saves', { mode: 'load' }); break;
+      case 'exit-game': {
+        window.close();
+        setTimeout(() => { if (!window.closed) button.innerHTML = '<span>Feche a janela</span>'; }, 250);
+        break;
+      }
       case 'nobles': showScreen('nobles'); break;
       case 'howto': showScreen('howto', { section: 0 }); break;
       case 'howto-section':

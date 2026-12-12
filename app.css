@@ -1950,3 +1950,38 @@ body.hide-trees .tree-foreground { display: none; }
 .placement-preview[data-fortification-axis="vertical"] { width: 9%; aspect-ratio: 1; transform: translate(-50%, -50%); }
 .placement-preview[data-fortification-axis="vertical"]::after { top: 0; left: calc(50% - 1px); right: auto; width: 2px; height: 100%; }
 
+
+/* Tela inicial: logo "Wasteland Farming / Heritage of Ashes" e barra de menu horizontal.
+   A imagem de fundo continua a mesma; só o véu escuro passa a proteger o topo e a base. */
+.menu-layer.is-title:has(.wf-title) .menu-backdrop { background: linear-gradient(180deg, rgba(10,9,7,.62) 0%, rgba(10,9,7,.18) 34%, rgba(10,9,7,0) 55%, rgba(10,9,7,.22) 76%, rgba(10,9,7,.7) 100%), url('public/art/mordavia-title-cinematic-poster-v01.png') center center / cover no-repeat, #10120f; }
+.title-screen.wf-title { position: relative; width: 100%; max-width: none; min-height: calc(100vh - 48px); display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 24px; padding: 4vh 2vw 3vh; }
+.wf-logo { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.wf-logo .wf-logo-main { margin: 0; font: 800 clamp(44px, 6.2vw, 100px)/.95 'Newsreader', Georgia, serif; text-transform: uppercase; letter-spacing: .01em; font-variant: small-caps; color: #e96c1e; text-shadow: 0 -1px 0 rgba(255,196,120,.55), 0 2px 0 #9a3a0e, 0 4px 0 #4a1a06, 0 6px 2px rgba(20,8,2,.8), 0 10px 22px rgba(0,0,0,.85); }
+.wf-ornament { display: flex; align-items: center; gap: 10px; width: min(860px, 82vw); margin: 4px 0 2px; }
+.wf-ornament span { flex: 1; height: 2px; background: linear-gradient(90deg, transparent, #cbb995 18%, #e8dcc0 100%); box-shadow: 0 1px 3px rgba(0,0,0,.8); }
+.wf-ornament span:last-child { background: linear-gradient(270deg, transparent, #cbb995 18%, #e8dcc0 100%); }
+.wf-leaf { width: 34px; height: 24px; fill: #e8dcc0; stroke: #e8dcc0; stroke-width: 1.6; stroke-linecap: round; filter: drop-shadow(0 2px 3px rgba(0,0,0,.8)); }
+.wf-logo .wf-logo-sub { margin: 0; color: #e9dfc8; font: 600 clamp(20px, 2.6vw, 40px)/1.1 'Newsreader', Georgia, serif; text-transform: uppercase; letter-spacing: .32em; padding-left: .32em; text-shadow: 0 2px 2px #1b1209, 0 4px 14px rgba(0,0,0,.85); }
+.wf-bottom { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.wf-menu { display: flex; align-items: stretch; padding: 6px 10px; background: linear-gradient(180deg, rgba(20,15,10,.35), rgba(20,15,10,.62)); border-top: 1px solid rgba(214,184,117,.18); border-bottom: 1px solid rgba(214,184,117,.18); }
+.wf-menu button { position: relative; min-width: 150px; padding: 10px 8px; border: 0; background: transparent; color: #eadfc6; font: 600 clamp(17px, 1.6vw, 26px) 'Newsreader', Georgia, serif; text-transform: uppercase; letter-spacing: .02em; text-shadow: 0 2px 4px #000; cursor: pointer; transition: color .15s, background .15s; }
+.wf-menu button + button::before { content: ''; position: absolute; left: 0; top: 18%; bottom: 18%; width: 1px; background: rgba(233,223,198,.55); }
+.wf-menu button::after { content: ''; position: absolute; inset: 0; border: 1px solid transparent; pointer-events: none; }
+.wf-menu button.primary, .wf-menu button:hover:not([disabled]), .wf-menu button:focus-visible { color: #f5a04a; background: radial-gradient(ellipse at center, rgba(120,52,14,.55) 0%, rgba(60,24,8,.35) 70%, transparent 100%); outline: none; }
+.wf-menu button.primary::after, .wf-menu button:hover:not([disabled])::after, .wf-menu button:focus-visible::after { border-color: rgba(214,120,40,.55); box-shadow: 0 0 12px rgba(230,110,30,.35), inset 0 0 10px rgba(230,110,30,.18); }
+.wf-menu:has(button:hover:not([disabled]), button:focus-visible) button.primary:not(:hover):not(:focus-visible) { color: #eadfc6; background: transparent; }
+.wf-menu:has(button:hover:not([disabled]), button:focus-visible) button.primary:not(:hover):not(:focus-visible)::after { border-color: transparent; box-shadow: none; }
+.wf-menu button[disabled] { color: rgba(234,223,198,.38); cursor: default; }
+.wf-menu button { white-space: nowrap; }
+.wf-menu button span::before, .wf-menu button span::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 12px; vertical-align: .18em; background: #f08a3a; transform: rotate(45deg); box-shadow: 0 0 6px rgba(240,138,58,.8); opacity: 0; transition: opacity .15s; }
+.wf-menu button.primary span::before, .wf-menu button.primary span::after, .wf-menu button:hover:not([disabled]) span::before, .wf-menu button:hover:not([disabled]) span::after, .wf-menu button:focus-visible span::before, .wf-menu button:focus-visible span::after { opacity: 1; }
+.wf-menu:has(button:hover:not([disabled]), button:focus-visible) button.primary:not(:hover):not(:focus-visible) span::before, .wf-menu:has(button:hover:not([disabled]), button:focus-visible) button.primary:not(:hover):not(:focus-visible) span::after { opacity: 0; }
+.wf-extra { display: flex; gap: 18px; }
+.wf-extra button { border: 0; background: none; padding: 2px 4px; color: rgba(233,223,198,.7); font: 600 11px 'Figtree', sans-serif; letter-spacing: .16em; text-transform: uppercase; text-shadow: 0 1px 3px #000; cursor: pointer; }
+.wf-extra button:hover, .wf-extra button:focus-visible { color: #f5a04a; outline: none; }
+.wf-version { position: absolute; right: 1vw; bottom: 0; margin: 0; color: #e8d5b6; font: 600 11px 'Figtree', sans-serif; letter-spacing: .12em; opacity: .7; text-shadow: 0 2px 6px #000; }
+@media (max-width: 760px) {
+  .wf-menu { flex-wrap: wrap; justify-content: center; }
+  .wf-menu button { min-width: 0; padding: 8px 16px; }
+  .wf-menu button + button::before { display: none; }
+}
