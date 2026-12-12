@@ -358,6 +358,7 @@ const actorPortraitAsset = actor => {
     const gender = actorGender(actor) || 'm';
     const portraits = [heroPortraitPair[gender] && `hero-portraits-v02/${heroPortraitPair[gender]}`]
       .concat((HERO_CLASS_PORTRAITS_V03[portraitId]?.[gender] || []).map(file => `hero-portraits-v03/${file}`))
+      .concat((NPC_PORTRAITS_V02[NPC_PORTRAIT_POOL_FOR[portraitId]?.[0]]?.[gender] || []).map(id => `npc-portraits-v02/${id}.webp`))
       .filter(Boolean);
     const portrait = portraits[portraitHash(actor.id) % portraits.length];
     return { src: `public/art/${portrait}` };
