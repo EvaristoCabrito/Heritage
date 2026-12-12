@@ -11,7 +11,7 @@ const BUILDINGS = [
   { id: 'butcher', name: 'Açougue', glyph: 'A', cost: 40, wood: 36, detail: 'Prepara carnes, peixes e hortaliças. Melhora até o nível 3.', gold: 0, grain: 0, people: 0 },
   { id: 'hut', name: 'Casebre Pequeno', glyph: 'C', cost: 14, wood: 16, detail: 'Moradia para 2 camponeses. Amplia para Casebre Grande, com 5. Eles não tinham pra onde ir mesmo.', gold: 0, grain: 0, people: 0, housing: 2 },
   { id: 'depot', name: 'Depósito de Provisões', glyph: 'D', cost: 16, wood: 20, detail: 'Guarda mais 30 unidades de comida, armas e itens. Amplia para 45, 70 e 100. Os ratos aprovam.', gold: 0, grain: 0, people: 0 },
-  { id: 'lumber', name: 'Cabana do Lenhador', glyph: 'L', cost: 18, wood: 12, detail: 'Coloque de 1 a 3 camponeses para cortar lenha: 0,05, 0,15 ou 0,25 de madeira por segundo.', gold: 0, grain: 0, people: 0 },
+  { id: 'lumber', name: 'Cabana do Lenhador', glyph: 'L', cost: 18, wood: 12, detail: 'Coloque de 1 a 3 camponeses para cortar madeira no mapa e entregar a carga. A equipe extrai 0,05, 0,15 ou 0,25 por segundo de corte.', gold: 0, grain: 0, people: 0 },
   { id: 'quarry', name: 'Pedreira', glyph: 'P', cost: 22, wood: 20, detail: 'Dois trabalhadores cortam pedra de uma reserva finita; nível 2 amplia a equipe e o estoque.', gold: 0, grain: 0, people: 0 },
   { id: 'mine', name: 'Campo de Mineração', glyph: 'M', cost: 28, wood: 26, detail: 'Dois trabalhadores extraem rocha bruta de um veio escolhido e entregam cargas à City.', gold: 0, grain: 0, people: 0 },
   { id: 'blacksmith', name: 'Blacksmith', glyph: 'F', cost: 56, wood: 52, detail: 'Processa hematita, malaquita, galena e quartzo; nível 2 libera aço cementado.', gold: 0, grain: 0, people: 0 },
@@ -995,6 +995,7 @@ function renderCamera() {
   world.style.setProperty('--zoom', zoom);
   world.style.setProperty('--camera-x', `${slackX - bounds.x * camera.x}px`);
   world.style.setProperty('--camera-y', `${slackY - bounds.y * camera.y}px`);
+  renderScatterTrees();
 }
 
 function setZoom(index) {
@@ -1120,25 +1121,183 @@ const SCATTER_TREES = {
   },
 };
 
+const FOREST_SPECIES = {
+  'royal-palm': { tier: 1, min: 10, max: 20, days: 2, spacing: 3, width: 8 },
+  coconut: { tier: 2, min: 20, max: 40, days: 3, spacing: 4, width: 9 },
+  broadleaf: { tier: 3, min: 40, max: 70, days: 4, spacing: 5, width: 12 },
+  mangrove: { tier: 4, min: 70, max: 110, days: 5, spacing: 6, width: 12 },
+  rainforest: { tier: 5, min: 110, max: 160, days: 7, spacing: 7, width: 11 },
+  fig: { tier: 6, min: 160, max: 240, days: 10, spacing: 8, width: 13 },
+};
+const FOREST_STAGES = [0, 0.25, 0.60, 1];
+const FOREST_POLICIES = {
+  preservation: { name: 'Preservação', minStage: 3 },
+  sustainable: { name: 'Sustentável', minStage: 2 },
+  intensive: { name: 'Intensiva', minStage: 1 },
+  clearing: { name: 'Desmatamento', minStage: 0 },
+  planting: { name: 'Reflorestamento', minStage: Infinity },
+};
+const FOREST_CELL = 12;
+const FOREST_RADIUS = 50;
+const forestRegions = new Map();
+const forestSprites = new Map();
+const forestAssignments = new Map();
+let forestSequence = 0;
+
+const forestRegion = (mapId, mapSet) => forestRegions.get(mapId + ':' + mapSet);
+const forestCell = (x, y) => Math.floor(x / FOREST_CELL) + ':' + Math.floor(y / FOREST_CELL);
+const forestDistance = (a, b) => Math.hypot(a.x - b.x, (a.y - b.y) * Y_TO_X_SCALE);
+const forestStage = tree => Math.min(3, Math.max(0, Math.floor(4 * (state.minutes - tree.bornAt) / tree.growMinutes) - 1));
+const forestYield = tree => Math.floor(tree.maxWood * FOREST_STAGES[forestStage(tree)]);
+const forestPolicy = camp => FOREST_POLICIES[camp.forestPolicy] || FOREST_POLICIES.sustainable;
+
+function* forestInRect(region, left, top, right, bottom) {
+  if (!region) return;
+  for (let y = Math.floor(top / FOREST_CELL); y <= Math.floor(bottom / FOREST_CELL); y++) {
+    for (let x = Math.floor(left / FOREST_CELL); x <= Math.floor(right / FOREST_CELL); x++) {
+      yield* region.cells.get(x + ':' + y) || [];
+    }
+  }
+}
+
+function addForestTree(region, art, point, mature = false) {
+  const species = FOREST_SPECIES[art];
+  const growMinutes = species.days * 1440;
+  const maxWood = species.min + Math.floor(Math.random() * (species.max - species.min + 1));
+  const tree = {
+    id: ++forestSequence, art, x: point.x, y: point.y, width: point.w || species.width,
+    bornAt: state.minutes - (mature ? growMinutes : 0), growMinutes, maxWood,
+    resistance: 2 + species.tier, harvested: 0, reservedBy: null, pile: null,
+  };
+  const key = forestCell(tree.x, tree.y);
+  if (!region.cells.has(key)) region.cells.set(key, new Set());
+  region.cells.get(key).add(tree);
+  region.count++;
+  NAV_GRIDS.delete(region.mapId + ':' + region.mapSet);
+  return tree;
+}
+
+function removeForestEntry(region, tree) {
+  const key = forestCell(tree.x, tree.y);
+  const cell = region.cells.get(key);
+  cell.delete(tree);
+  if (!cell.size) region.cells.delete(key);
+}
+
+function spawnForestTree(region, center = null, mature = false) {
+  if (region.count >= region.cap) return false;
+  for (let attempt = 0; attempt < 24; attempt++) {
+    const x = center ? center.x + (Math.random() - 0.5) * 48 : 6 + Math.random() * 88;
+    const y = center ? center.y + (Math.random() - 0.5) * 56 : 6 + Math.random() * (region.maxY - 12);
+    if (x < 6 || x > 94 || y < 6 || y > region.maxY - 6) continue;
+    const point = { x, y };
+    if (nearWater(x, y, region.mapId, region.mapSet, 5)) continue;
+    if (region.mapId === 'wilds' && paintedProblem(x, y, region.mapSet)) continue;
+    if (PATH_NODES.some(node => node.links.some(index => {
+      const end = PATH_NODES[index];
+      const dx = end.x - node.x, dy = (end.y - node.y) * Y_TO_X_SCALE;
+      const px = x - node.x, py = (y - node.y) * Y_TO_X_SCALE;
+      const t = Math.max(0, Math.min(1, (px * dx + py * dy) / (dx * dx + dy * dy || 1)));
+      return Math.hypot(px - dx * t, py - dy * t) < 3;
+    }))) continue;
+    if (state.buildings.some(building => buildingMapId(building) === region.mapId &&
+        (isSingleMap() || (building.mapSet || 1) === region.mapSet) && forestDistance(building, point) < 8)) continue;
+    const art = pick(region.species);
+    const spacing = FOREST_SPECIES[art].spacing;
+    const dy = 8 / Y_TO_X_SCALE;
+    if ([...forestInRect(region, x - 8, y - dy, x + 8, y + dy)].some(tree => tree.pile === null &&
+        forestDistance(tree, point) < Math.max(spacing, FOREST_SPECIES[tree.art].spacing))) continue;
+    addForestTree(region, art, point, mature);
+    return true;
+  }
+  return false;
+}
+
+function initializeForest() {
+  forestRegions.clear();
+  forestAssignments.clear();
+  forestSprites.forEach(sprite => sprite.remove());
+  forestSprites.clear();
+  forestSequence = 0;
+  NAV_GRIDS.clear();
+  const mapSets = isSingleMap() ? [currentMapSet] : [1, 2];
+  for (const mapSet of mapSets) for (const mapId of isSingleMap() ? ['city'] : ['city', 'wilds']) {
+    const wilds = mapId === 'wilds';
+    const region = {
+      mapId, mapSet, cells: new Map(), count: 0, cap: wilds ? 100 : 65, lastRegeneration: Math.floor(state.minutes / 1440),
+      maxY: isSingleMap() ? 335 : 196,
+      species: wilds
+        ? ['rainforest', 'rainforest', 'fig', 'broadleaf', 'mangrove', 'royal-palm', 'coconut']
+        : ['royal-palm', 'coconut', 'coconut', 'broadleaf', 'mangrove', 'rainforest', 'fig'],
+    };
+    forestRegions.set(mapId + ':' + mapSet, region);
+    for (const spot of SCATTER_TREES[mapArt]?.[mapId] || []) addForestTree(region, spot.art, spot, true);
+    for (let i = 0; i < (wilds ? 38 : 24); i++) spawnForestTree(region, null, true);
+  }
+}
+
 function renderScatterTrees() {
-  const layer = $('#scatter-tree-layer');
-  if (!layer) return;
-  const spots = SCATTER_TREES[mapArt]?.[currentMap] || [];
-  const next = spots.map(spot => `${spot.art}:${spot.x}:${spot.y}`).join('|');
-  if (layer.dataset.spots === next) return;
-  layer.dataset.spots = next;
-  layer.replaceChildren(...spots.map(spot => {
-    const img = document.createElement('img');
-    img.className = 'scatter-tree';
-    img.alt = '';
-    img.draggable = false;
-    img.src = `public/art/scatter-trees/${spot.art}.png`;
-    img.style.left = `${spot.x}%`;
-    img.style.top = `${spot.y / WORLD_Y_UNITS * 100}%`;
-    img.style.width = `${spot.w}%`;
-    img.style.zIndex = String(Math.round(spot.y * 10));
-    return img;
-  }));
+  const layer = $('#hero-layer');
+  const world = $('#map-world');
+  const scene = $('#map-scene');
+  const region = forestRegion(currentMap, currentMapSet);
+  if (!layer || !region || !world.offsetWidth || !world.offsetHeight) return;
+  const { x, y } = cameraBounds();
+  const zoom = ZOOM_LEVELS[camera.zoom];
+  const left = x * camera.x / (world.offsetWidth * zoom) * 100;
+  const top = y * camera.y / (world.offsetHeight * zoom) * WORLD_Y_UNITS;
+  const right = left + scene.clientWidth / (world.offsetWidth * zoom) * 100;
+  const bottom = top + scene.clientHeight / (world.offsetHeight * zoom) * WORLD_Y_UNITS;
+  const visible = new Set();
+  for (const tree of forestInRect(region, left - 8, top, right + 8, bottom + 42)) {
+    if (tree.x < left - 8 || tree.x > right + 8 || tree.y < top || tree.y > bottom + 42) continue;
+    visible.add(tree.id);
+    let sprite = forestSprites.get(tree.id);
+    if (!sprite || sprite.parentElement !== layer) {
+      sprite = document.createElement('img');
+      sprite.className = 'scatter-tree';
+      sprite.alt = '';
+      sprite.draggable = false;
+      sprite.style.left = tree.x + '%';
+      sprite.style.top = tree.y / WORLD_Y_UNITS * 100 + '%';
+      sprite.style.zIndex = String(Math.round(tree.y * 10));
+      layer.append(sprite);
+      forestSprites.set(tree.id, sprite);
+    }
+    const pile = tree.pile !== null;
+    const source = pile ? 'icon-logs-photo-v01.png' : 'scatter-trees/' + tree.art + '.png';
+    if (sprite.dataset.source !== source) {
+      sprite.dataset.source = source;
+      sprite.src = 'public/art/' + source;
+      sprite.style.width = (pile ? 2.5 : tree.width) + '%';
+      sprite.classList.toggle('forest-logs', pile);
+    }
+    sprite.title = pile ? format(tree.pile) + ' de madeira no chão' : (forestStage(tree) + 1) * 25 + '% de crescimento · ' + format(Math.max(0, forestYield(tree) - tree.harvested)) + ' de madeira disponível';
+  }
+  for (const [id, sprite] of forestSprites) if (!visible.has(id)) {
+    sprite.remove();
+    forestSprites.delete(id);
+  }
+}
+
+function forestTrunkAt(x, y, mapId, mapSet, radius = 0.8) {
+  const dy = radius / Y_TO_X_SCALE;
+  for (const tree of forestInRect(forestRegion(mapId, mapSet), x - radius, y - dy, x + radius, y + dy)) {
+    if (tree.pile === null && forestDistance(tree, { x, y }) < radius) return true;
+  }
+  return false;
+}
+
+function movementBlockedByTerrain(actor, x1, y1, x2, y2) {
+  const mapId = actor.mapId || 'city', mapSet = actor.mapSet || 1;
+  if (movementBlockedByWater(actor, x1, y1, x2, y2)) return true;
+  const distance = forestDistance({ x: x1, y: y1 }, { x: x2, y: y2 });
+  const steps = Math.max(1, Math.ceil(distance / 0.6));
+  if (forestTrunkAt(x1, y1, mapId, mapSet)) return false;
+  for (let i = 1; i <= steps; i++) {
+    if (forestTrunkAt(x1 + (x2 - x1) * i / steps, y1 + (y2 - y1) * i / steps, mapId, mapSet)) return true;
+  }
+  return false;
 }
 
 function focusActorOnMap(actorId) {
@@ -2220,6 +2379,7 @@ function setLumberCrew(site, change) {
 function lumberBoxHTML(camp) {
   const groves = buildingMapId(camp) === 'wilds' && (camp.mapSet || 1) === WILDLIFE_MAP_SET ? state.groves : [];
   return `${crewListHTML(camp, 3, worker => `Lenha nv ${Math.floor(worker.skills?.woodcutting || 0)}`)}
+    <section class="inspector-section"><h4>Silvicultura</h4><label>Política <select data-forest-policy="${camp.site}">${Object.entries(FOREST_POLICIES).map(([id, policy]) => `<option value="${id}" ${forestPolicy(camp) === policy ? 'selected' : ''}>${policy.name}</option>`).join('')}</select></label><p>O lenhador carrega a madeira durante o corte e entrega a carga no depósito.</p></section>
     ${groves.length ? `<section class="inspector-section"><h4>Fonte da madeira</h4><label>Fonte <select data-lumber-grove="${camp.site}"><option value="">Madeira comum</option>${groves.map(grove => `<option value="${grove.id}" ${camp.grove === grove.id ? 'selected' : ''}>${grove.name} · ${formatMass(grove.logs)} toras</option>`).join('')}</select></label></section>` : ''}`;
 }
 
@@ -2241,7 +2401,7 @@ function rates() {
     else sum.stone += pitRate(pit);
   });
   state.workers.filter(worker => worker.alive && worker.profession === 'fisher').forEach(worker => { sum.grain += FISHING_RATE * (1 + skillOf(worker, 'fishing') / 100); });
-  sum.timber += manorGatherRate('wood') + state.buildings.filter(building => building.type === 'lumber' && isDone(building) && !building.grove && !productionPaused(building)).reduce((total, camp) => total + lumberRateOf(camp), 0);
+  sum.timber += manorGatherRate('wood');
   sum.stone += manorGatherRate('stone');
   // Farinha: o moinho só mói o trigo que existe; sem estoque, fica limitado ao que as fazendas colhem.
   sum.grain += (state.food.wheat || 0) > 0.5 ? millCapacity() : Math.min(millCapacity(), foodProduction().wheat);
@@ -3791,7 +3951,7 @@ function movementBlockedByWater(actor, x1, y1, x2, y2) {
 
 const NAV_CELL_SIZE = 2;
 const NAV_COLS = 51;
-const NAV_ROWS = 101;
+const NAV_ROWS = 171;
 const NAV_GRIDS = new Map();
 const navIndex = (col, row) => row * NAV_COLS + col;
 const navPoint = index => ({ x: index % NAV_COLS * NAV_CELL_SIZE, y: Math.floor(index / NAV_COLS) * NAV_CELL_SIZE });
@@ -3800,9 +3960,10 @@ function terrainGridFor(actor) {
   const key = `${mapId}:${mapSet}`;
   if (NAV_GRIDS.has(key)) return NAV_GRIDS.get(key);
   const grid = new Uint8Array(NAV_COLS * NAV_ROWS);
-  for (let row = 1; row < NAV_ROWS - 1; row++) for (let col = 1; col < NAV_COLS - 1; col++) {
+  const rows = isSingleMap() ? NAV_ROWS : 101;
+  for (let row = 1; row < rows - 1; row++) for (let col = 1; col < NAV_COLS - 1; col++) {
     const { x, y } = navPoint(navIndex(col, row));
-    const blocked = nearWater(x, y, mapId, mapSet, 3.4)
+    const blocked = forestTrunkAt(x, y, mapId, mapSet) || nearWater(x, y, mapId, mapSet, 3.4)
       && !onMapBridge(x, y, mapId, mapSet);
     if (!blocked) grid[navIndex(col, row)] = 1;
   }
@@ -3875,7 +4036,7 @@ function terrainPath(actor, target) {
       if (!grid[next] || closed[next]) continue;
       if (dc && dr && (!grid[navIndex(col + dc, row)] || !grid[navIndex(col, row + dr)])) continue;
       const fromPoint = navPoint(index), toPoint = navPoint(next);
-      if (movementBlockedByWater(actor, fromPoint.x, fromPoint.y, toPoint.x, toPoint.y)) continue;
+      if (movementBlockedByTerrain(actor, fromPoint.x, fromPoint.y, toPoint.x, toPoint.y)) continue;
       const distance = Math.hypot(dc * NAV_CELL_SIZE, dr * NAV_CELL_SIZE * Y_TO_X_SCALE);
       const nextScore = score[index] + distance;
       if (nextScore >= score[next]) continue;
@@ -4015,6 +4176,7 @@ function placementProblem(x, y, ignoreSite = null) {
       ? fortificationsOverlap({ x, y, fortificationAxis }, building)
       : Math.hypot(building.x - x, (building.y - y) * Y_TO_X_SCALE) < siegePlacementSpacing(type, building)));
   if (crowded) return 'Encostado demais em outra construção.';
+  if (forestTrunkAt(x, y, currentMap, currentMapSet, 4)) return 'Há um tronco na área da construção.';
   return null;
 }
 
@@ -4093,7 +4255,7 @@ function renderHeroes() {
   // Build the lookup once per render, instead of scanning every DOM child for every actor.
   const tokensByActor = new Map();
   for (const node of layer.children) {
-    if (!tokensByActor.has(node.dataset.actor)) tokensByActor.set(node.dataset.actor, node);
+    if (node.dataset.actor && !tokensByActor.has(node.dataset.actor)) tokensByActor.set(node.dataset.actor, node);
   }
   const heroIds = new Set(state.heroes.map(hero => hero.id));
   [...state.heroes, ...state.workers, ...(state.bandits || []), ...(window.Monarch?.summons() || []), ...nekomataDeaths].filter(actor => (actor.alive || actor.nekoDeathClock != null) && !workerIsWorkingIndoors(actor) && (isSingleMap() || ((actor.mapId || 'city') === currentMap && (actor.mapSet || 1) === currentMapSet))).forEach(actor => {
@@ -4191,7 +4353,7 @@ function renderHeroes() {
       if (tag.textContent !== String(wanted.reward)) tag.textContent = String(wanted.reward);
     } else if (tag) tag.remove();
   });
-  [...layer.children].filter(node => !active.has(node.dataset.actor)).forEach(node => node.remove());
+  [...tokensByActor.values()].filter(node => !active.has(node.dataset.actor)).forEach(node => node.remove());
 }
 
 function heroCard(hero) {
@@ -4368,12 +4530,28 @@ function bindPanel(host) {
     pit.productionMode = 'manual'; pit.quarryOrder = order.id; renderPanel(); renderSites();
   }));
   $$('[data-pit-upgrade]', host).forEach(button => button.addEventListener('click', () => upgradePit(Number(button.dataset.pitUpgrade))));
+  $$('[data-forest-policy]', host).forEach(select => select.addEventListener('change', () => {
+    const camp = state.buildings.find(item => item.type === 'lumber' && item.site === Number(select.dataset.forestPolicy));
+    if (!camp) return;
+    camp.forestPolicy = select.value;
+    if (camp.forestPolicy) camp.grove = '';
+    lumberCrew(camp).forEach(worker => {
+      dispatchForestLoad(worker);
+      worker.forestCamp = null;
+      worker.route = [];
+      worker.finalPoint = null;
+      worker.wait = 0;
+      worker.actionTime = 0;
+    });
+    renderPanel(); updateHud();
+  }));
   $$('[data-lumber-grove]', host).forEach(select => select.addEventListener('change', () => {
     const camp = state.buildings.find(item => item.site === Number(select.dataset.lumberGrove));
     if (camp?.type === 'lumber') {
       camp.productionMode = 'manual';
       camp.grove = select.value;
-      lumberCrew(camp).forEach(worker => { worker.lumberTarget = null; });
+      if (camp.grove) camp.forestPolicy = '';
+      lumberCrew(camp).forEach(worker => { dispatchForestLoad(worker); worker.lumberTarget = null; });
       renderPanel();
     }
   }));
@@ -4629,7 +4807,7 @@ function buildingInfoHTML(building, actions = '') {
   } else if (building.type === 'lumber') {
     const crew = workingCrew(building);
     const grove = state.groves.find(item => item.id === building.grove);
-    lines.push(['Produz', grove ? `${workshopName(grove.id)} · ${grove.logs} toras no bosque` : `${rateNumber(lumberRateOf(building))} de madeira por segundo`]);
+    lines.push(['Produz', grove ? `${workshopName(grove.id)} · ${grove.logs} toras no bosque` : `Silvicultura · ${forestPolicy(building).name}`]);
     // A lista mostra todo mundo escalado na cabana, estando ou não no posto naquele instante.
     const assigned = lumberCrew(building);
     lines.push(['Lenhadores', `${assigned.length} de 3: ${names(assigned)}`]);
@@ -5588,17 +5766,7 @@ function nextActorGoal(actor) {
     if (job && job.type === 'butcher' && isDone(job)) { butcherRoutine(actor, job); return; }
     if (job && job.type === 'emberLab' && isDone(job)) { labRoutine(actor, job); return; }
     if (job && isPit(job) && isDone(job)) { pitRoutine(actor, job); return; }
-    if (job && job.type === 'lumber' && isDone(job)) {
-      actor.workTrip = false;
-      // Lenhador escalado vai à cabana e fica lá cortando; a madeira só rende com ele no posto.
-      if (travelToMap(actor, job.mapId || 'city', job.mapSet || actor.mapSet || 1)) { actor.task = 'Indo trabalhar na Cabana do Lenhador'; actor.headingToWork = true; return; }
-      if (!isAt(actor, job)) { actor.task = 'Indo trabalhar na Cabana do Lenhador'; actor.headingToWork = true; walkTo(actor, job); return; }
-      actor.task = 'Cortando lenha na Cabana do Lenhador';
-      actor.headingToWork = false;
-      gainTrade(actor, 'lumber');
-      actor.wait = 3 / taskSpeed(actor, job); actor.actionTime = actor.wait; actor.actionClock = 0;
-      return;
-    }
+    if (job?.type === 'lumber' && isDone(job)) { forestryRoutine(actor, job); return; }
     if (job && ['farm', 'mill'].includes(job.type) && isDone(job)) { haulRoutine(actor, job); return; }
     const home = homeOf(actor) || (buildingMapId(job) === 'wilds' ? MANOR() : null);
     const workplace = actor.workTrip ? null : workplaceOf(actor);
@@ -5722,7 +5890,7 @@ function animateActors(now) {
       const step = Math.min(distance, remaining);
       const nextX = actor.x + dx / distance * step;
       const nextY = actor.y + dy / distance * step;
-      if (movementBlockedByWater(actor, actor.x, actor.y, nextX, nextY)) {
+      if (movementBlockedByTerrain(actor, actor.x, actor.y, nextX, nextY)) {
         const detour = terrainPath(actor, routeTarget);
         if (detour.length > 1) {
           actor.terrainRoute = detour;
@@ -5753,7 +5921,6 @@ function animateActors(now) {
         if (!actor.route.length && !actor.finalPoint) {
           // Quem trabalha tem ritmo fixo; quem só anda para um tempo diferente a cada vez, para ninguém andar em fila sincronizada.
           actor.wait = actor.className === 'Peasant' ? (actor.headingToWork ? 2.3 / taskSpeed(actor, workplaceOf(actor)) : 1.8 + Math.random() * 3) : 1.2;
-          if (actor.className === 'Peasant' && actor.headingToWork && workplaceOf(actor)?.type === 'lumber') gainTrade(actor, 'lumber');
           if (actor.className === 'Peasant' && actor.headingToWork && isPit(workplaceOf(actor))) gainTrade(actor, workplaceOf(actor).type);
           if (actor.className === 'Peasant' && actor.headingToWork) { actor.actionTime = actor.wait; actor.actionClock = 0; gainActorXp(actor, 13); actor.headingToWork = false; }
           actor.goal = null;
@@ -5831,6 +5998,7 @@ function tick() {
   accrueTavern(state.speed);
   if (state.minutes % 60 < state.speed) { shopAtArmory(); shopAtMarket(); processDemands(); processBounties(); flushTavernSales(); ensureCollector(); syncTaxOffices(); }
   state.minutes += state.speed;
+  advanceForests();
   const prevHour = Math.floor((state.minutes - state.speed) / 60);
   const currentHour = Math.floor(state.minutes / 60);
   const elapsedHours = currentHour - prevHour;
@@ -7552,10 +7720,177 @@ function fishingRoutine(actor, spot) {
   actor.action = 'work'; actor.frame = 0;
   actor.wait = 3; actor.actionTime = 3; actor.actionClock = 0;
 }
+function releaseForestAssignment(actorId) {
+  const assignment = forestAssignments.get(actorId);
+  if (assignment) assignment.tree.reservedBy = null;
+  forestAssignments.delete(actorId);
+}
+
+function dispatchForestLoad(actor) {
+  releaseForestAssignment(actor.id);
+  if (!(actor.forestWood > 0)) return;
+  actor.carrying = { materials: { timber: actor.forestWood } };
+  actor.forestWood = 0;
+  actor.wait = 0;
+  actor.actionTime = 0;
+  actor.route = [];
+  actor.finalPoint = null;
+}
+
+function creditForestCut(actor, assignment) {
+  const { camp, point, tree } = assignment;
+  if (!assignment.swing || actor.action !== 'work' || actor.carrying || actor.drinkUntil > state.minutes || actor.route?.length || actor.finalPoint ||
+      forestDistance(actor, point) > 0.9) return;
+
+  const available = Math.max(0, forestYield(tree) - tree.harvested);
+  const capacity = Math.max(1, Math.floor(carryLoad(actor)));
+  const crew = lumberCrew(camp).filter(worker => worker.buildSite == null);
+  const rate = lumberRateOf(camp) / Math.max(1, crew.length);
+  const qty = Math.min(available, Math.max(0, capacity - (actor.forestWood || 0)), rate * state.speed);
+  actor.forestWood = (actor.forestWood || 0) + qty;
+  tree.harvested += qty;
+  if (qty > 0) tree.resistance *= Math.max(0, 1 - qty / available);
+  else if (available === 0) tree.resistance -= state.speed;
+
+  if (tree.resistance <= 1e-8) {
+    const region = forestRegion(buildingMapId(camp), isSingleMap() ? currentMapSet : (camp.mapSet || 1));
+    tree.pile = Math.max(0, forestYield(tree) - tree.harvested);
+    region.count--;
+    if (tree.pile <= 1e-8) removeForestEntry(region, tree);
+    NAV_GRIDS.delete(region.mapId + ':' + region.mapSet);
+    gainTrade(actor, 'lumber');
+    dispatchForestLoad(actor);
+    renderScatterTrees();
+  } else if (actor.forestWood >= capacity - 1e-8) {
+    dispatchForestLoad(actor);
+  }
+}
+
+function advanceForests() {
+  for (const [actorId, assignment] of forestAssignments) {
+    const actor = findActor(actorId);
+    const camp = assignment.camp;
+    if (!actor?.alive) { releaseForestAssignment(actorId); continue; }
+    if (actor.buildSite != null || workplaceOf(actor) !== camp || !state.buildings.includes(camp) ||
+        camp.grove || productionPaused(camp) || (assignment.tree.pile === null && forestStage(assignment.tree) < forestPolicy(camp).minStage)) {
+      dispatchForestLoad(actor);
+      continue;
+    }
+    if (assignment.tree.pile === null) creditForestCut(actor, assignment);
+  }
+  const day = Math.floor(state.minutes / 1440);
+  let changed = false;
+  for (const region of forestRegions.values()) {
+    if (region.lastRegeneration === day) continue;
+    region.lastRegeneration = day;
+    for (let i = 0; i < (region.mapId === 'wilds' ? 3 : 2); i++) spawnForestTree(region);
+    changed = true;
+  }
+  if (changed) renderScatterTrees();
+}
+
+function forestryRoutine(actor, camp) {
+  const mapId = buildingMapId(camp);
+  const mapSet = isSingleMap() ? currentMapSet : (camp.mapSet || 1);
+  const region = forestRegion(mapId, mapSet);
+  const policy = forestPolicy(camp);
+  actor.headingToWork = false;
+  if (productionPaused(camp) || !region) {
+    releaseForestAssignment(actor.id);
+    actor.task = 'Silvicultura em pausa';
+    actor.wait = 3;
+    return;
+  }
+  if (travelToMap(actor, mapId, mapSet)) return;
+  if (!isSingleMap()) actor.mapSet = mapSet;
+  if (actor.forestCamp !== camp.site) {
+    if (!isAt(actor, camp)) { actor.task = 'Indo à Cabana do Lenhador'; walkTo(actor, camp); return; }
+    actor.forestCamp = camp.site;
+  }
+  if (policy.minStage === Infinity) {
+    releaseForestAssignment(actor.id);
+    if (!isAt(actor, camp)) { walkTo(actor, camp); return; }
+    const day = Math.floor(state.minutes / 1440);
+    if (camp.lastForestPlanting !== day && spawnForestTree(region, camp)) {
+      camp.lastForestPlanting = day;
+      renderScatterTrees();
+    }
+    actor.task = 'Reflorestando a área da cabana';
+    actor.wait = 5;
+    return;
+  }
+  let assignment = forestAssignments.get(actor.id);
+  if (assignment?.camp !== camp) {
+    releaseForestAssignment(actor.id);
+    assignment = null;
+  }
+  if (assignment?.approaching && forestDistance(actor, assignment.point) > 0.9) {
+    actor.forestUnreachable ||= {};
+    actor.forestUnreachable[assignment.tree.id] = state.minutes + 30;
+    releaseForestAssignment(actor.id);
+    assignment = null;
+  }
+  if (!assignment) {
+    const dy = FOREST_RADIUS / Y_TO_X_SCALE;
+    const candidates = [...forestInRect(region, camp.x - FOREST_RADIUS, camp.y - dy, camp.x + FOREST_RADIUS, camp.y + dy)]
+      .filter(tree => tree.reservedBy == null && forestDistance(camp, tree) <= FOREST_RADIUS &&
+        (tree.pile !== null || forestStage(tree) >= policy.minStage) &&
+        !(actor.forestUnreachable?.[tree.id] > state.minutes));
+    candidates.sort((a, b) => Number(a.pile === null) - Number(b.pile === null) || forestDistance(actor, a) - forestDistance(actor, b));
+    for (const tree of candidates) {
+      const offsets = [[0, 1.6], [1.6, 0], [-1.6, 0], [0, -1.6]];
+      const point = offsets.map(([x, y]) => ({ x: tree.x + x, y: tree.y + y / Y_TO_X_SCALE }))
+        .find(spot => !nearWater(spot.x, spot.y, mapId, mapSet, 3.4) && !forestTrunkAt(spot.x, spot.y, mapId, mapSet));
+      if (!point) continue;
+      tree.reservedBy = actor.id;
+      assignment = { camp, tree, point, approaching: false };
+      forestAssignments.set(actor.id, assignment);
+      break;
+    }
+  }
+  if (!assignment) {
+    if (actor.forestWood > 0) { dispatchForestLoad(actor); return; }
+    actor.task = 'Procurando árvores disponíveis';
+    actor.wait = 3;
+    return;
+  }
+  const { tree, point } = assignment;
+  if (forestDistance(actor, point) > 0.9) {
+    actor.task = tree.pile === null ? 'Indo ao tronco' : 'Indo recolher madeira';
+    assignment.approaching = true;
+    actor.route = [];
+    actor.finalPoint = point;
+    return;
+  }
+  assignment.approaching = false;
+  if (tree.pile !== null) {
+    const free = Math.max(0, Math.floor(carryLoad(actor)) - (actor.forestWood || 0));
+    const qty = Math.min(tree.pile, free);
+    tree.pile -= qty;
+    actor.forestWood = (actor.forestWood || 0) + qty;
+    if (!tree.pile) removeForestEntry(region, tree);
+    dispatchForestLoad(actor);
+    renderScatterTrees();
+    actor.task = qty ? 'Recolhendo madeira para o depósito' : 'Limpando o terreno';
+    actor.pickupAnim = qty > 0;
+    actor.wait = 0.65;
+  } else {
+    assignment.swing = true;
+    actor.task = 'Cortando o tronco · ' + format(actor.forestWood || 0) + ' de madeira na carga';
+    actor.side = actor.x > tree.x ? 'left' : 'right';
+    actor.wait = 2 / taskSpeed(actor, camp);
+  }
+  actor.actionTime = actor.wait;
+  actor.actionClock = 0;
+}
+
 function lumberDeliveryRoutine(actor, camp) {
   if (actor.carrying?.materials) {
     if (travelToMap(actor, 'city', actor.mapSet || 1)) return;
     const store = nearestStorage(actor);
+    actor.task = actor.carrying.materials.timber > 0
+      ? 'Levando ' + format(actor.carrying.materials.timber) + ' de madeira ao depósito'
+      : 'Levando a carga ao depósito';
     if (!isAt(actor, store)) { walkTo(actor, store); return; }
     deliverLoad(actor);
     if (actor.carrying) { actor.task = 'Esperando espaço para entregar a carga'; actor.wait = 2; }
@@ -7946,7 +8281,8 @@ function pitRoutine(actor, pit) {
 }
 const workshopLootName = materials => Object.entries(materials).map(([id, qty]) => `${qty} ${workshopName(id)}`).join(' · ');
 function depositWorkshopLoad(materials) {
-  if (storedUnits() + Object.values(materials).reduce((sum, qty) => sum + qty, 0) > storageCap() + 1e-6) return false;
+  const space = Object.entries(materials).reduce((sum, [id, qty]) => sum + (id === 'timber' ? 0 : qty), 0);
+  if (space > 0 && storedUnits() + space > storageCap() + 1e-6) return false;
   releaseWeaponMaterials(materials);
   return true;
 }
@@ -8025,7 +8361,7 @@ function walkTo(actor, point) {
     actor.finalPoint = { x: point.x, y: Math.min(198, point.y + 1.2) };
   }
 }
-const isAt = (actor, point) => Math.hypot(actor.x - point.x, actor.y - Math.min(198, point.y + 1.2)) < 1.5;
+const isAt = (actor, point) => Math.hypot(actor.x - point.x, actor.y - Math.min(isSingleMap() ? 335 : 198, point.y + 1.2)) < 1.5;
 const actorAtPost = (actor, building) =>
   (actor.mapId || 'city') === (building.mapId || 'city') &&
   (actor.mapSet || 1) === (building.mapSet || 1) && isAt(actor, building);
@@ -8874,7 +9210,7 @@ function economyPanelHTML() {
   produced.fish += fishers.reduce((sum, worker) => sum + FISHING_RATE * (1 + skillOf(worker, 'fishing') / 100), 0);
   const milling = mills.reduce((sum, mill) => sum + millRate(mill) * (1 + crewWork(mill)), 0);
   const woodRates = camps.map(camp => camp.grove || productionPaused(camp) ? 0 : lumberRateOf(camp));
-  const wood = woodRates.reduce((a, b) => a + b, 0);
+
   const taxes = dailyTaxEstimate();
   const wages = dailyWages();
   const waiting = [...farms, ...mills, ...bakeries, ...butchers].reduce((sum, building) => sum + (building.stock || 0) + (building.secondaryStock || 0), 0);
@@ -8896,9 +9232,9 @@ function economyPanelHTML() {
     </dl></div>
     ${kingdomTaxHTML()}
     <div class="econ-block"><div class="food-label">MADEIRA POR SEGUNDO</div><dl class="econ-lines">
-      ${camps.map((camp, i) => row(`Cabana do Lenhador ${camps.length > 1 ? i + 1 : ''}`, per(woodRates[i]), `${lumberCrew(camp).length} de 3 lenhadores escalados`)).join('')}
+      ${camps.map((camp, i) => row(`Cabana do Lenhador ${camps.length > 1 ? i + 1 : ''}`, per(woodRates[i]), `${lumberCrew(camp).length} de 3 lenhadores escalados · potencial durante o corte`)).join('')}
       ${row('Casarão · madeira', per(manorGatherRate('wood')), manorJobWorker('wood') ? `${manorJobWorker('wood').name} · base ${fineRate(MANOR_BASE_RATE)}/s + bônus` : `base ${fineRate(MANOR_BASE_RATE)}/s · ninguém escalado`)}
-      ${row('<b>Total</b>', `<b>${per(wood + manorGatherRate('wood'))}</b>`, `${format(state.timber)} no estoque`)}
+      ${row('<b>Crédito contínuo do Casarão</b>', `<b>${per(manorGatherRate('wood'))}</b>`, `${format(state.timber)} no estoque`)}
     </dl></div>
     <div class="econ-block"><div class="food-label">PEDRA E EXTRAÇÃO POR SEGUNDO</div><dl class="econ-lines">
       ${pits.map(pit => row(buildingName(pit), `${fineRate(pitRate(pit, assignedCrew(pit)))}/s ${pit.type === 'mine' ? 'kg de rocha' : `kg de ${pit.quarryOrder === 'marble' ? 'Mármore' : 'Pedra de Construção'}`}`, `${pit.type === 'mine' ? `${selectedSeam(pit) ? oreName(selectedSeam(pit).mineral) : 'sem veio'} · ` : ''}${lumberCrew(pit).length} de ${workerLimitForPit(pit)} camponeses`)).join('')}
@@ -9235,7 +9571,7 @@ function moveToward(actor, target, step) {
   const detourKey = `${actor.mapId || 'city'}:${actor.mapSet || 1}:${Math.round(target.x / NAV_CELL_SIZE)}:${Math.round(target.y / NAV_CELL_SIZE)}`;
   if (actor.navMoveKey === detourKey) while (actor.navMoveRoute?.length && Math.hypot(actor.navMoveRoute[0].x - actor.x, actor.navMoveRoute[0].y - actor.y) < 0.45) actor.navMoveRoute.shift();
   const followingDetour = actor.navMoveKey === detourKey && actor.navMoveRoute?.length > 0;
-  if (followingDetour || movementBlockedByWater(actor, actor.x, actor.y, nextX, nextY)) {
+  if (followingDetour || movementBlockedByTerrain(actor, actor.x, actor.y, nextX, nextY)) {
     const key = detourKey;
     if (actor.navMoveKey !== key) {
       actor.navMoveKey = key;
@@ -9249,7 +9585,7 @@ function moveToward(actor, target, step) {
     const detourStep = Math.min(distance, move);
     nextX = actor.x + dx / distance * detourStep;
     nextY = actor.y + dy / distance * detourStep;
-    if (movementBlockedByWater(actor, actor.x, actor.y, nextX, nextY)) return 0;
+    if (movementBlockedByTerrain(actor, actor.x, actor.y, nextX, nextY)) return 0;
   } else {
     actor.navMoveKey = null;
     actor.navMoveRoute = null;
@@ -9397,6 +9733,11 @@ function killActor(victim, killer) {
     if (victim.kind === 'skeleton') dropWorkshopLoot(victim, { recoveredSkull: 1, recoveredBone: 1 });
     say(`${killer ? killer.name : 'Alguém'} desmontou ${victim.name}. Os ossos voltaram a ser só ossos.${payHuntBounty(victim, killer)}`, `${victim.name} não sobe mais a estrada.`);
   } else if (victim.className === 'Peasant') {
+    if (victim.forestWood > 0) {
+      dropWorkshopLoot(victim, { timber: victim.forestWood });
+      victim.forestWood = 0;
+    }
+    releaseForestAssignment(victim.id);
     if (victim.carrying?.materials && !victim.carrying.food) {
       dropWorkshopLoot(victim, victim.carrying.materials);
       victim.carrying = null;
@@ -10329,6 +10670,7 @@ function startGame(newState, slot) {
   applyMapDimensions();
   worldScenario = loadScenario(state.scenario || 1);
   migrateLegacyExtractionSites();
+  initializeForest();
   state.buildings.filter(building => building.type === 'mine' && building.resourcePlaceId).forEach(building => {
     const deposit = depositForPit(building);
     if (!building.selectedSeamId) building.selectedSeamId = deposit?.seams.find(seam => seam.mineral === 'iron' && seam.access === 'shallow')?.id || deposit?.seams[0]?.id || null;
@@ -10575,7 +10917,7 @@ function economySnapshot(source) {
   });
   const ration = RATIONS[source.ration ?? 2] || RATIONS[2];
   const consumption = workers.length * WORKER_UPKEEP * ration.mult;
-  const woodRate = buildings.filter(building => building.type === 'lumber').reduce((sum, camp) => {
+  const woodRate = buildings.filter(building => building.type === 'lumber' && !building.grove).reduce((sum, camp) => {
     const crew = workers.filter(worker => worker.buildSite == null && (worker.workplace?.site ?? worker.workplace) === camp.site).length;
     return sum + LUMBER_RATE[Math.min(3, crew)];
   }, 0);
@@ -10733,8 +11075,8 @@ const HOWTO = [
     <p>Cada Mercado começa vazio. As mercadorias ocupam 1 vaga por unidade inteira. O mercador divide uma bolsa de 200 de ouro entre os Mercados da campanha.</p>
     <p>Use Auto para abastecer com excedentes conforme as vendas e as classes dos heróis. Em Manual, escolha cada transferência. Os prédios de produção têm seu próprio controle Auto e Manual.</p>` },
   { title: 'Madeira', html: () => `
-    <p>O casarão rende 0,14 de madeira por segundo sozinho. A Cabana do Lenhador aceita de 1 a 3 camponeses escalados no painel.</p>
-    ${howTable(['Lenhadores', '1', '2', '3'], [['Madeira por segundo', ...LUMBER_RATE.slice(1).map(hn)]])}
+    <p>A Cabana do Lenhador aceita de 1 a 3 camponeses escalados no painel. As taxas abaixo valem durante o corte. A madeira chega ao estoque quando a carga é entregue.</p>
+    ${howTable(['Lenhadores', '1', '2', '3'], [['Madeira por segundo de corte', ...LUMBER_RATE.slice(1).map(hn)]])}
     <p>Pedreira e Campo de Mineração aceitam dois camponeses no nível 1 e quatro no nível 2. A equipe corta reservas finitas e leva as cargas à City.</p>
     ${howFormula(`Produção = valor base × (1 + bônus da equipe)`)}
     <p>Quem está escalado numa cabana, pedreira ou mina trabalha lá em vez da fazenda.</p>` },
@@ -10884,7 +11226,7 @@ const SCREENS = {
     const costs = BUILDINGS.map(building => `<tr><th>${building.name}</th><td>${building.cost} ouro</td><td>${building.wood} madeira</td></tr>`).join('');
     return { cls: menuMode(), html: `<section class="menu-card economy-card wide">
       <header class="menu-card-head"><span class="eyebrow">${game.slot ? `DIA ${Math.floor(source.minutes / 1440) + 1}` : latest ? 'ÚLTIMO SAVE' : 'REGRAS DO INÍCIO'}</span><h2>Economia do domínio</h2><p>${game.slot ? 'Valores atuais do jogo pausado.' : latest ? 'Valores gravados no save mais recente.' : 'Sem save: mostrando o início da partida. Produção e taxas mudam com as construções e moradores.'}</p></header>
-      <div class="economy-metrics"><div><small>OURO DISPONÍVEL</small><b>${format(source.gold || 0)}</b></div><div><small>MADEIRA</small><b>${format(source.timber || 0)}</b><em>+${economyRate(e.woodRate)}/s</em></div><div><small>PROVISÕES EM ESTOQUE</small><b>${format(e.stock)} / ${e.capacity}</b></div><div><small>IMPOSTO CONFIGURADO</small><b>${source.taxPercent ?? 5}%</b></div></div>
+      <div class="economy-metrics"><div><small>OURO DISPONÍVEL</small><b>${format(source.gold || 0)}</b></div><div><small>MADEIRA</small><b>${format(source.timber || 0)}</b><em>${economyRate(e.woodRate)}/s durante o corte</em></div><div><small>PROVISÕES EM ESTOQUE</small><b>${format(e.stock)} / ${e.capacity}</b></div><div><small>IMPOSTO CONFIGURADO</small><b>${source.taxPercent ?? 5}%</b></div></div>
       <div class="economy-columns"><section><h3>Provisões por segundo</h3><dl class="economy-list">${foodRows}${demandRow}<div class="economy-net"><dt>Saldo líquido atual</dt><dd>${e.edible - e.consumption >= 0 ? '+' : '−'}${economyRate(Math.abs(e.edible - e.consumption))} /s</dd></div></dl></section>
         <section><h3>Próxima folha de pagamento</h3><dl class="economy-list"><div><dt>Camponeses · ${e.workers} × ${economyRate(wageTax(source.taxPercent ?? 5))} por dia</dt><dd>+${economyRate(e.workerTax)}</dd></div><div><dt>Salários · ${e.workers} × ${WORKER_WAGE}</dt><dd>−${economyRate(e.wages)}</dd></div><div class="economy-net"><dt>Salários líquidos estimados</dt><dd>${economyRate(e.wages - e.workerTax)} ouro</dd></div></dl><p class="economy-note">O imposto salarial fica reservado no cofre fiscal do empregador à meia-noite. A arrecadação chega ao tesouro quando o cobrador entrega a carga.</p></section></div>
       <section class="economy-costs"><h3>Gasto para construir</h3><div class="economy-table-wrap"><table><thead><tr><th>Construção</th><th>Ouro</th><th>Madeira</th></tr></thead><tbody>${costs}</tbody></table></div><p class="economy-note">Esses são custos únicos de construção. Melhorias têm custo próprio; comida é o consumo contínuo. Construções não geram ouro.</p></section>
