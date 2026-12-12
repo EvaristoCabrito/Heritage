@@ -1,0 +1,475 @@
+[
+  {
+    "file": "archer-01.webp",
+    "pool": "archer",
+    "gender": "f",
+    "source": "Archers/Gemini_Generated_Image_2fj3bf2fj3bf2fj3 (1).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 53554
+  },
+  {
+    "file": "archer-02.webp",
+    "pool": "archer",
+    "gender": "m",
+    "source": "Archers/Gemini_Generated_Image_2fj3bf2fj3bf2fj3.jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 49604
+  },
+  {
+    "file": "archer-03.webp",
+    "pool": "archer",
+    "gender": "f",
+    "source": "Archers/Gemini_Generated_Image_a98p6aa98p6aa98p (1).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 48004
+  },
+  {
+    "file": "archer-04.webp",
+    "pool": "archer",
+    "gender": "m",
+    "source": "Archers/Gemini_Generated_Image_a98p6aa98p6aa98p (2).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 51068
+  },
+  {
+    "file": "archer-05.webp",
+    "pool": "archer",
+    "gender": "f",
+    "source": "Archers/Gemini_Generated_Image_a98p6aa98p6aa98p (3).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 42552
+  },
+  {
+    "file": "archer-06.webp",
+    "pool": "archer",
+    "gender": "m",
+    "source": "Archers/Gemini_Generated_Image_a98p6aa98p6aa98p.jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 45344
+  },
+  {
+    "file": "archer-07.webp",
+    "pool": "archer",
+    "gender": "f",
+    "source": "Archers/Gemini_Generated_Image_s5khsks5khsks5kh (3).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 42446
+  },
+  {
+    "file": "archer-08.webp",
+    "pool": "archer",
+    "gender": "m",
+    "source": "Archers/Gemini_Generated_Image_xz4llwxz4llwxz4l.jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 43096
+  },
+  {
+    "file": "assassin-01.webp",
+    "pool": "assassin",
+    "gender": "f",
+    "source": "Assassin/Gemini_Generated_Image_j98wnrj98wnrj98w (1).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 41218
+  },
+  {
+    "file": "assassin-02.webp",
+    "pool": "assassin",
+    "gender": "m",
+    "source": "Assassin/Gemini_Generated_Image_j98wnrj98wnrj98w (2).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 41242
+  },
+  {
+    "file": "assassin-03.webp",
+    "pool": "assassin",
+    "gender": "f",
+    "source": "Assassin/Gemini_Generated_Image_j98wnrj98wnrj98w (3).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 36828
+  },
+  {
+    "file": "assassin-04.webp",
+    "pool": "assassin",
+    "gender": "m",
+    "source": "Assassin/Gemini_Generated_Image_j98wnrj98wnrj98w.jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 39716
+  },
+  {
+    "file": "lancer-01.webp",
+    "pool": "lancer",
+    "gender": "m",
+    "source": "Lancer/Gemini_Generated_Image_2fj3bf2fj3bf2fj3 (2).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 58732
+  },
+  {
+    "file": "lancer-02.webp",
+    "pool": "lancer",
+    "gender": "f",
+    "source": "Lancer/Gemini_Generated_Image_2fj3bf2fj3bf2fj3 (3).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 47918
+  },
+  {
+    "file": "lancer-03.webp",
+    "pool": "lancer",
+    "gender": "m",
+    "source": "Lancer/Gemini_Generated_Image_8coyuv8coyuv8coy (1).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 49612
+  },
+  {
+    "file": "lancer-04.webp",
+    "pool": "lancer",
+    "gender": "f",
+    "source": "Lancer/Gemini_Generated_Image_8coyuv8coyuv8coy (2).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 52512
+  },
+  {
+    "file": "lancer-05.webp",
+    "pool": "lancer",
+    "gender": "m",
+    "source": "Lancer/Gemini_Generated_Image_8coyuv8coyuv8coy (3).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 50016
+  },
+  {
+    "file": "lancer-06.webp",
+    "pool": "lancer",
+    "gender": "m",
+    "source": "Lancer/Gemini_Generated_Image_8coyuv8coyuv8coy.jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 51780
+  },
+  {
+    "file": "lancer-07.webp",
+    "pool": "lancer",
+    "gender": "m",
+    "source": "Lancer/Gemini_Generated_Image_s5khsks5khsks5kh.jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 47330
+  },
+  {
+    "file": "lancer-08.webp",
+    "pool": "lancer",
+    "gender": "f",
+    "source": "Lancer/Guerreira Nobre em Armadura Desgastada.png",
+    "size": [
+      512,
+      477
+    ],
+    "bytes": 35456
+  },
+  {
+    "file": "mage-01.webp",
+    "pool": "mage",
+    "gender": "m",
+    "source": "Mages/Feiticeiro Sombrio com Broche de Ametista-1.png",
+    "size": [
+      512,
+      512
+    ],
+    "bytes": 29036
+  },
+  {
+    "file": "mage-02.webp",
+    "pool": "mage",
+    "gender": "m",
+    "source": "Mages/Gemini_Generated_Image_c5uhsbc5uhsbc5uh (1).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 47784
+  },
+  {
+    "file": "mage-03.webp",
+    "pool": "mage",
+    "gender": "f",
+    "source": "Mages/Gemini_Generated_Image_c5uhsbc5uhsbc5uh (2).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 49928
+  },
+  {
+    "file": "mage-04.webp",
+    "pool": "mage",
+    "gender": "m",
+    "source": "Mages/Gemini_Generated_Image_c5uhsbc5uhsbc5uh.jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 48402
+  },
+  {
+    "file": "mage-05.webp",
+    "pool": "mage",
+    "gender": "f",
+    "source": "Mages/Gemini_Generated_Image_iw3h8aiw3h8aiw3h (1).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 38438
+  },
+  {
+    "file": "mage-06.webp",
+    "pool": "mage",
+    "gender": "m",
+    "source": "Mages/Gemini_Generated_Image_iw3h8aiw3h8aiw3h (2).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 44536
+  },
+  {
+    "file": "mage-07.webp",
+    "pool": "mage",
+    "gender": "f",
+    "source": "Mages/Gemini_Generated_Image_iw3h8aiw3h8aiw3h (3).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 39490
+  },
+  {
+    "file": "mage-08.webp",
+    "pool": "mage",
+    "gender": "m",
+    "source": "Mages/Gemini_Generated_Image_iw3h8aiw3h8aiw3h.jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 44260
+  },
+  {
+    "file": "mage-09.webp",
+    "pool": "mage",
+    "gender": "f",
+    "source": "Mages/Maga do Manto Púrpura-2.png",
+    "size": [
+      512,
+      512
+    ],
+    "bytes": 29302
+  },
+  {
+    "file": "peasant-01.webp",
+    "pool": "peasant",
+    "gender": "f",
+    "source": "Peasants/Camponesa ao Crepúsculo no Campo.png",
+    "size": [
+      512,
+      560
+    ],
+    "bytes": 40462
+  },
+  {
+    "file": "peasant-02.webp",
+    "pool": "peasant",
+    "gender": "f",
+    "source": "Peasants/Gemini_Generated_Image_qc8xuoqc8xuoqc8x (1).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 58894
+  },
+  {
+    "file": "peasant-03.webp",
+    "pool": "peasant",
+    "gender": "m",
+    "source": "Peasants/Gemini_Generated_Image_qc8xuoqc8xuoqc8x (2).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 54426
+  },
+  {
+    "file": "peasant-04.webp",
+    "pool": "peasant",
+    "gender": "f",
+    "source": "Peasants/Gemini_Generated_Image_qc8xuoqc8xuoqc8x.jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 57014
+  },
+  {
+    "file": "peasant-05.webp",
+    "pool": "peasant",
+    "gender": "m",
+    "source": "Peasants/Homem com Forcado em Paisagem Sombria.png",
+    "size": [
+      512,
+      560
+    ],
+    "bytes": 35072
+  },
+  {
+    "file": "ranger-01.webp",
+    "pool": "ranger",
+    "gender": "m",
+    "source": "Ranger/Gemini_Generated_Image_xz4llwxz4llwxz4l.jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 58412
+  },
+  {
+    "file": "vanguard-01.webp",
+    "pool": "vanguard",
+    "gender": "m",
+    "source": "Vanguard/Gemini_Generated_Image_s5khsks5khsks5kh (2).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 42476
+  },
+  {
+    "file": "vanguard-02.webp",
+    "pool": "vanguard",
+    "gender": "f",
+    "source": "Vanguard/Gemini_Generated_Image_ziik01ziik01ziik (1).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 50802
+  },
+  {
+    "file": "vanguard-03.webp",
+    "pool": "vanguard",
+    "gender": "m",
+    "source": "Vanguard/Gemini_Generated_Image_ziik01ziik01ziik (2).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 52140
+  },
+  {
+    "file": "vanguard-04.webp",
+    "pool": "vanguard",
+    "gender": "f",
+    "source": "Vanguard/Gemini_Generated_Image_ziik01ziik01ziik (3).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 46720
+  },
+  {
+    "file": "vanguard-05.webp",
+    "pool": "vanguard",
+    "gender": "m",
+    "source": "Vanguard/Gemini_Generated_Image_ziik01ziik01ziik.jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 47212
+  },
+  {
+    "file": "warrior-01.webp",
+    "pool": "warrior",
+    "gender": "f",
+    "source": "Warriors/Gemini_Generated_Image_s5khsks5khsks5kh (1).jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 44202
+  },
+  {
+    "file": "warrior-02.webp",
+    "pool": "warrior",
+    "gender": "m",
+    "source": "Warriors/Gemini_Generated_Image_s5khsks5khsks5kh.jpeg",
+    "size": [
+      512,
+      768
+    ],
+    "bytes": 48064
+  },
+  {
+    "file": "warrior-03.webp",
+    "pool": "warrior",
+    "gender": "m",
+    "source": "Warriors/Retrato de Guerreiro em Armadura Envelhecida.png",
+    "size": [
+      512,
+      512
+    ],
+    "bytes": 34464
+  }
+]

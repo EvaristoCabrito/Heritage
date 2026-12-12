@@ -47,13 +47,138 @@ button { color: inherit; font: inherit; touch-action: manipulation; -webkit-tap-
 .map-toolbar > div:first-child { display: flex; align-items: center; gap: 10px; }
 .map-toolbar > div:first-child .eyebrow { font-size: 8px; }
 .map-toolbar > div:first-child strong { font: 16px 'Newsreader', Georgia, serif; }
-.world-clock { margin-left: auto; display: grid; grid-template-columns: 8px auto; align-items: center; column-gap: 6px; font: 16px 'Newsreader', Georgia, serif; font-variant-numeric: tabular-nums; }
+.world-clock {
+  margin-left: auto;
+  display: grid;
+  grid-template-columns: 8px auto;
+  align-items: center;
+  column-gap: 6px;
+  font: 16px 'Newsreader', Georgia, serif;
+  font-variant-numeric: tabular-nums;
+  position: relative;
+  cursor: pointer;
+  padding: 3px 6px;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  user-select: none;
+  transition: background .15s ease, border-color .15s ease;
+}
+.world-clock:hover {
+  background: rgba(206,186,137,.08);
+  border-color: rgba(206,186,137,.25);
+}
+.world-clock:focus-visible {
+  outline: 2px solid rgba(206,186,137,.6);
+  outline-offset: 1px;
+}
+.world-clock.menu-open {
+  background: rgba(206,186,137,.14);
+  border-color: rgba(206,186,137,.45);
+}
+.clock-time-row {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.clock-speed-tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 4px;
+  border-radius: 3px;
+  font: 700 9px/1 'Figtree', sans-serif;
+  letter-spacing: .05em;
+  background: rgba(214,184,117,.16);
+  color: var(--gold);
+  border: 1px solid rgba(214,184,117,.32);
+}
 .world-clock small { grid-column: 2; color: var(--muted); font: 8px 'Figtree', sans-serif; letter-spacing: .13em; }
+.clock-speed-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  min-width: 136px;
+  padding: 7px;
+  border: 1px solid rgba(206,186,137,.35);
+  border-radius: 6px;
+  background: #171914;
+  box-shadow: 0 12px 28px rgba(0,0,0,.75), 0 0 0 1px rgba(0,0,0,.5);
+  z-index: 120;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: default;
+}
+.clock-speed-menu[hidden] {
+  display: none !important;
+}
+.clock-speed-title {
+  padding: 1px 3px;
+  font: 700 8.5px 'Figtree', sans-serif;
+  letter-spacing: .12em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.clock-speed-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.speed-opt {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid rgba(206,186,137,.16);
+  border-radius: 4px;
+  background: rgba(255,255,255,.03);
+  color: #ded4bc;
+  font-family: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background .12s, border-color .12s, color .12s;
+}
+.speed-opt b {
+  font: 700 13px 'Newsreader', Georgia, serif;
+  color: #fff;
+}
+.speed-opt span {
+  font: 500 10px 'Figtree', sans-serif;
+  color: #a8a08c;
+}
+.speed-opt:hover {
+  background: rgba(206,186,137,.18);
+  border-color: rgba(206,186,137,.5);
+  color: #fff;
+}
+.speed-opt:hover span {
+  color: #f0e6d0;
+}
+.speed-opt.active {
+  background: var(--gold);
+  border-color: var(--gold);
+  color: #211f18;
+}
+.speed-opt.active b,
+.speed-opt.active span {
+  color: #211f18;
+  font-weight: 700;
+}
 .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #a5b38c; box-shadow: 0 0 9px #92a77f; }
 .map-scene { isolation: isolate; position: relative; width: 100%; max-width: 100%; margin: 0 auto; overflow: hidden; aspect-ratio: 1199 / 1312; min-height: 0; border: 1px solid rgba(202,184,141,.26); border-radius: 8px; background: #24291f; box-shadow: 0 18px 45px rgba(0,0,0,.38), inset 0 0 0 1px rgba(255,255,255,.04); cursor: grab; touch-action: none; }
 .map-scene.dragging { cursor: grabbing; }
 .renderer-diagnostics { position: absolute; z-index: 1000; left: 8px; bottom: 8px; max-width: min(440px, calc(100% - 16px)); padding: 9px 11px; border: 1px solid rgba(202,184,141,.4); border-radius: 5px; background: rgba(16,18,15,.92); color: #e8dfc9; font: 11px/1.5 ui-monospace,Consolas,monospace; white-space: pre-line; pointer-events: none; }
-.map-world { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1199 / 2624; transform-origin: top left; transform: translate3d(var(--camera-x, 0px), var(--camera-y, 0px), 0) scale(var(--zoom, 1)); will-change: transform; }
+.map-world { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 1199 / 2624; transform-origin: top left; transform: translate3d(var(--camera-x, 0px), var(--camera-y, 0px), 0) scale(var(--zoom, 1)); }
+#map-world[data-map-set="tropicalone"],
+#map-world[data-single-map="true"] { aspect-ratio: 1199 / 4263; }
+#map-world[data-map-set="tropicalone"] .manor-inventory-trigger,
+#map-world[data-single-map="true"] .manor-inventory-trigger { left: 45%; top: 3.5%; width: 40%; height: 8%; }
+#map-world[data-map-set="tropicalone"] .map-atmosphere,
+#map-world[data-single-map="true"] .map-atmosphere { display: none; }
+.map-scene:has(#map-world[data-single-map="true"]) .camera-wilds,
+#map-world[data-single-map="true"] ~ .map-tools .camera-wilds { display: none !important; }
 .map-region { position: absolute; left: 0; width: 100%; height: 100%; }
 .manor-region { top: 0; }
 .road-region { top: 50%; }
@@ -73,6 +198,8 @@ body.hide-trees .gpu-map-trees { display: none; }
 .map-atmosphere .smoke-d { left: 36.8%; width: 5%; --smoke-duration: 8.7s; --wind-a: 1px; --wind-b: 5px; --wind-c: 9px; animation-delay: -7.3s; }
 @keyframes manor-smoke-rise { 0% { opacity: 0; transform: translate(-50%,0) scale(.24,.42); } 9% { opacity: .09; } 32% { opacity: .23; transform: translate(calc(-50% + var(--wind-a, -2px)),-32%) scale(.62,.78); } 67% { opacity: .14; transform: translate(calc(-50% + var(--wind-b, -6px)),-82%) scale(.96,1.12); } 100% { opacity: 0; transform: translate(calc(-50% + var(--wind-c, -11px)),-142%) scale(1.2,1.34); } }
 .map-vignette { position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(180deg, rgba(10,13,10,.61) 0%, transparent 19%, transparent 69%, rgba(9,12,9,.49) 100%), linear-gradient(90deg, rgba(11,14,11,.12), transparent 24%, transparent 76%, rgba(11,14,11,.12)); }
+.map-scene:has(#map-world[data-single-map="true"]) .map-vignette,
+.map-scene:has(#map-world[data-map-set="tropicalone"]) .map-vignette { opacity: .25; }
 .map-title { position: absolute; z-index: 2; left: 18px; top: 15px; display: flex; flex-direction: column; gap: 3px; text-shadow: 0 2px 8px #000; }
 .map-title span { font: 17px 'Newsreader', Georgia, serif; letter-spacing: .11em; }
 .map-title small { color: #d4c9ae; font-size: 8px; letter-spacing: .16em; }
@@ -110,24 +237,21 @@ body.hide-trees .gpu-map-trees { display: none; }
 .lair-marker.remains-pile { width: clamp(28px, 4vw, 44px); transform: translate(-50%,-85%); }
 .lair-marker.remains-pile.nekomata-remains { width: clamp(33px, 4.8vw, 54px); grid-template-columns: minmax(0, 100%); }
 .lair-marker.remains-pile.nekomata-remains small { justify-self: unsafe center; }
-.lair-marker.remains-pile.meat-pile { width: clamp(33px, 4.8vw, 54px); grid-template-columns: minmax(0, 100%); transform: translate(-50%, -50%); }
-.lair-marker.remains-pile.meat-pile small { justify-self: unsafe center; }
 .lair-marker.wild-herb-marker { width: clamp(22px, 3.4vw, 38px); transform: translate(-50%, -50%); filter: drop-shadow(1px 2px 2px rgba(0,0,0,.72)); }
 .lair-marker.wild-herb-marker img { width: 100%; max-height: none; object-fit: contain; }
 .lair-marker.wild-herb-marker small { margin-top: -3px; font-size: 7.5px; }
 .lair-marker:focus-visible { outline: 2px solid #f4da9a; outline-offset: 2px; }
 .lair-marker.selected small { border-color: #f4da9a; color: #f4da9a; }
 /* Personagens ficam sempre por cima de construções e árvores, inteiros e opacos. */
+.scatter-tree-layer { position: absolute; z-index: 5; inset: 0; pointer-events: none; }
+.scatter-tree { position: absolute; height: auto; transform: translate(-50%, -100%); pointer-events: none; user-select: none; filter: drop-shadow(3px 8px 4px rgba(0,0,0,.35)); }
 .hero-layer { position: absolute; z-index: 6; inset: 0; pointer-events: none; }
-.manor-inventory-trigger { position: absolute; z-index: 3; left: 4%; top: 5.5%; width: 44%; height: 13%; padding: 0; border: 0; outline: none; background: transparent; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
+.manor-inventory-trigger { position: absolute; z-index: 5; left: 4%; top: 5.5%; width: 44%; height: 13%; padding: 0; border: 0; outline: none; background: transparent; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
 #map-world[data-map-set="2"] .manor-inventory-trigger { left: 3%; top: 5%; width: 36%; height: 11%; }
 .manor-inventory-trigger:hover, .manor-inventory-trigger:focus-visible { border: 0; outline: none; background: transparent; box-shadow: none; }
 .manor-inventory-trigger[hidden] { display: none; }
 .cancel-construction { display: block; width: 100%; margin-top: 10px; padding: 9px 11px; border: 1px solid rgba(194,116,91,.65); border-radius: 4px; color: #f0c7b7; background: rgba(98,43,33,.42); font: 600 10px 'Figtree',sans-serif; letter-spacing: .08em; cursor: pointer; }
 .cancel-construction:hover, .cancel-construction:focus-visible { border-color: #d8957d; background: rgba(125,52,39,.62); outline: 2px solid rgba(216,149,125,.35); }
-.construction-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 10px 0; }
-.construction-actions .move-site-btn, .construction-actions .cancel-construction { width: 100%; height: auto; min-height: 36px; margin: 0; }
-.construction-actions small, .construction-actions span { grid-column: 1 / -1; }
 .site { position: absolute; left: var(--x); top: var(--y); display: flex; flex-direction: column; align-items: center; gap: 4px; transform: translate(-50%,-50%); min-width: 66px; padding: 0; border: 0; background: transparent; color: #e4d7b7; cursor: pointer; pointer-events: auto; text-shadow: 0 1px 6px #12120f, 0 1px 2px #000; transition: transform .18s, filter .18s; }
 .site:hover, .site:focus-visible { transform: translate(-50%,-54%) scale(1.06); filter: brightness(1.25); outline: none; }
 .site-ring { width: 30px; height: 30px; display: grid; place-items: center; border: 1px solid rgba(214,184,117,.8); border-radius: 50%; color: #f4da9a; background: rgba(27,31,24,.66); box-shadow: 0 0 0 5px rgba(214,184,117,.12), 0 4px 12px #10110e; font: 18px 'Figtree', sans-serif; }
@@ -432,21 +556,13 @@ body { overflow: hidden; }
 .hud-stats .stat em { font-size: 9px; white-space: nowrap; }
 .hud-stats .resource-stat { flex-direction: row; align-items: center; gap: 4px; }
 .hud-icon { display: block; flex: 0 0 22px; width: 22px; height: 22px; object-fit: contain; }
+.market-material-icon { grid-area: img; width: 36px; height: 36px; object-fit: contain; }
 .resource-values { display: flex; min-width: 0; overflow: hidden; flex-direction: column; align-items: flex-start; gap: 2px; }
 .resource-values strong, .resource-values em { display: block; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .resource-values strong { font-size: 15px; font-variant-numeric: tabular-nums; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .hud-time { display: flex; align-items: center; gap: 8px; padding: 0 10px 0 12px; }
-.clock-speed-control { position: relative; display: flex; align-items: center; }
-.hud-time .world-clock { margin: 0; padding: 0; border: 0; display: grid; grid-template-columns: 8px auto; align-items: center; column-gap: 6px; color: inherit; background: transparent; font: 20px 'Newsreader', Georgia, serif; font-variant-numeric: tabular-nums; text-align: left; cursor: pointer; }
-.hud-time .world-clock:hover #clock { color: var(--gold); }
-.hud-time .world-clock:focus-visible { outline: 2px solid rgba(206,186,137,.8); outline-offset: 3px; border-radius: 3px; }
-.hud-time .world-clock small { grid-column: 2; color: var(--muted); font: 8px 'Figtree', sans-serif; letter-spacing: .13em; white-space: nowrap; }
-.clock-speed-menu { position: absolute; z-index: 30; top: calc(100% + 7px); left: 0; display: grid; grid-template-columns: repeat(3, 1fr); align-items: center; gap: 5px; min-width: 142px; padding: 8px; border: 1px solid var(--line); border-radius: 6px; background: #1b1d18; box-shadow: 0 8px 22px rgba(0,0,0,.42); }
-.clock-speed-menu[hidden] { display: none; }
-.clock-speed-menu > span { grid-column: 1 / -1; color: var(--muted); font: 700 8px 'Figtree', sans-serif; letter-spacing: .12em; }
-.clock-speed-menu button { min-width: 0; height: 28px; border: 1px solid rgba(214,184,117,.3); border-radius: 4px; color: #e9dfc7; background: rgba(17,19,16,.75); font: 700 11px 'Figtree', sans-serif; cursor: pointer; }
-.clock-speed-menu button[aria-pressed="true"] { border-color: var(--gold); color: #211f18; background: var(--gold); }
+.hud-time .world-clock { margin: 0; font-size: 20px; }
 
 /* Palco: mapa + painel */
 .stage { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) clamp(340px, 26vw, 420px); gap: 8px; }
@@ -542,8 +658,7 @@ body { overflow: hidden; }
   .hud-stats .stat:nth-child(n+6) { border-top: 1px solid rgba(206,186,137,.14); }
   .stage { grid-template-columns: 1fr; }
   .stage .map-scene { height: auto; aspect-ratio: 1199 / 1312; }
-  .panel-view { overflow: visible; }
-  .panel-view { overflow-x: clip; }
+  .panel-view { flex: 0 1 auto; max-height: min(60vh, 640px); overflow-x: hidden; overflow-y: auto; }
 }
 @media (max-width: 480px) {
   .game { padding: 6px; gap: 6px; }
@@ -584,7 +699,7 @@ body { overflow: hidden; }
 .inventory-layer { position: fixed; inset: 0; z-index: 120; display: grid; place-items: center; padding: 24px; }
 .inventory-layer[hidden] { display: none; }
 .inventory-backdrop { position: absolute; inset: 0; background: rgba(5,7,5,.82); backdrop-filter: blur(5px); }
-.inventory-dialog { position: relative; width: min(940px, 100%); max-height: min(88vh, 900px); overflow: auto; padding: 26px; border: 1px solid rgba(214,184,117,.48); border-radius: 9px; background: linear-gradient(160deg, rgba(37,39,33,.99), rgba(18,20,17,.99)); box-shadow: 0 24px 90px rgba(0,0,0,.7); scrollbar-color: #5b5240 transparent; }
+.inventory-dialog { position: relative; width: min(940px, 100%); max-height: min(88vh, 900px); overflow: auto; overflow-anchor: none; padding: 26px; border: 1px solid rgba(214,184,117,.48); border-radius: 9px; background: linear-gradient(160deg, rgba(37,39,33,.99), rgba(18,20,17,.99)); box-shadow: 0 24px 90px rgba(0,0,0,.7); scrollbar-color: #5b5240 transparent; }
 .inventory-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding-bottom: 17px; border-bottom: 1px solid var(--line); }
 .inventory-head small { color: var(--gold); font-size: 10px; letter-spacing: .2em; }
 .inventory-head h2 { margin: 3px 0 2px; color: #f2e8d2; font: 34px/1.1 'Newsreader', Georgia, serif; }
@@ -704,7 +819,7 @@ button.slot-main:hover:not([disabled]), button.slot-main:focus-visible { border-
    Painel = quadro do OBJETIVO; botão = VER ECONOMIA; principal = dourado da velocidade ativa;
    títulos em Newsreader, rótulos em Figtree dourado.
    ========================================================================== */
-.menu-layer.is-title .menu-backdrop { background: linear-gradient(90deg, rgba(16,18,15,.95) 0%, rgba(16,18,15,.76) 36%, rgba(16,18,15,.22) 70%, rgba(16,18,15,.5) 100%), url('public/art/mordavia-title.webp') center 30% / cover no-repeat, #10120f; }
+.menu-layer.is-title .menu-backdrop { background: linear-gradient(90deg, rgba(16,18,15,.88) 0%, rgba(16,18,15,.55) 36%, rgba(16,18,15,.12) 70%, rgba(16,18,15,.2) 100%), url('public/art/mordavia-title-cinematic-poster-v01.png') center center / cover no-repeat, #10120f; }
 .menu-layer.is-pause .menu-backdrop { background: rgba(10,12,9,.74); backdrop-filter: blur(4px); }
 .title-screen { gap: 30px; }
 .title-logo h1 { margin: 0; color: #f0e6d0; font: 600 clamp(52px, 7vw, 92px)/.98 'Newsreader', Georgia, serif; letter-spacing: .005em; text-shadow: 0 3px 18px #000; }
@@ -1179,20 +1294,6 @@ button.slot-main:hover:not([disabled]), button.slot-main:focus-visible { border-
 .fishing-mode-status { display: grid; gap: 3px; margin: 8px 0 0; padding: 8px 10px; border-left: 3px solid #d9b85f; color: #d9d0bc; background: rgba(217,184,95,.1); font-size: 12px; }
 .fishing-mode-status b { color: #f2d27d; font: 700 11px 'Figtree',sans-serif; letter-spacing: .1em; }
 .fishing-mode-status span { line-height: 1.4; }
-/* O modo ativo precisa ser reconhecível mesmo sem perceber mudanças sutis de borda. */
-.inspector .fishing-mode-control button[data-fishing-mode][aria-pressed="true"],
-.inspector button[data-production-mode][aria-pressed="true"],
-.hero-card button[data-hunt-mode][aria-pressed="true"] {
-  color: #19160f;
-  background: #e8ca82;
-  border: 2px solid #fff2bf;
-  box-shadow: 0 0 0 2px #80622d, 0 0 12px rgba(232,202,130,.45);
-}
-.inspector .fishing-mode-control button[data-fishing-mode][aria-pressed="true"]:hover,
-.inspector button[data-production-mode][aria-pressed="true"]:hover,
-.hero-card button[data-hunt-mode][aria-pressed="true"]:hover { color: #19160f; background: #f7dfa0; }
-.inspector button[data-production-mode][aria-pressed="true"]::before,
-.hero-card button[data-hunt-mode][aria-pressed="true"]::before { content: '✓ '; }
 .inspector .guild-branches { gap: 6px; }
 .farm-type-grid.compact { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px; }
 .farm-type-grid.compact .farm-type { display: flex; flex-direction: column; align-items: center; gap: 2px; min-height: 0; padding: 4px 2px; }
@@ -1200,9 +1301,6 @@ button.slot-main:hover:not([disabled]), button.slot-main:focus-visible { border-
 .farm-type-grid.compact .farm-type b { font-size: 10px; }
 .farm-type-grid.compact .farm-type:last-child:nth-child(odd) { grid-column: auto; }
 .inspector-foot { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 4px; padding-top: 10px; border-top: 1px solid var(--line); }
-.inspector-foot.building-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 10px 0; }
-.building-actions .move-site-btn, .building-actions .demolish-btn { width: 100%; min-height: 36px; }
-.building-actions span { grid-column: 1 / -1; }
 .inspector-foot span { margin-right: auto; color: var(--muted); font-size: 10px; }
 .move-site-btn { flex: none; height: 22px; padding: 0 8px; border: 1px solid rgba(220,196,147,.25); border-radius: 3px; color: #a49d8c; background: transparent; font: 10px 'Figtree', sans-serif; letter-spacing: .03em; cursor: pointer; }
 .move-site-btn:hover, .move-site-btn:focus-visible { color: #f1e7d2; border-color: rgba(220,196,147,.6); outline: none; }
@@ -1236,6 +1334,10 @@ button.slot-main:hover:not([disabled]), button.slot-main:focus-visible { border-
 
 /* Construção em ruínas: escura até ser consertada. */
 .site.ruined .building-art { filter: brightness(.82) drop-shadow(2px 7px 4px rgba(9,11,8,.72)); }
+/* Construção em chamas: escurece com a fuligem conforme perde vida (--burn de 0 a 1, posto por building-fire.js). */
+.site[data-burning] .building-art { filter: brightness(calc(1 - var(--burn, 0) * .42)) saturate(calc(1 - var(--burn, 0) * .4)) drop-shadow(2px 7px 4px rgba(9,11,8,.72)); }
+/* Fogo, fumaça e brasas em WebGL 2: acima das construções, abaixo dos personagens. */
+.building-fire { position: absolute; z-index: 4; left: 0; top: 0; pointer-events: none; }
 
 /* Aba Economia. */
 .econ-block { margin-bottom: 14px; padding: 10px 12px; border: 1px solid rgba(206,186,137,.2); border-radius: 6px; background: rgba(10,12,9,.45); }
@@ -1604,24 +1706,12 @@ body.map-editing #site-layer, body.map-editing #hero-layer, body.map-editing .ma
 .nekomata-preview img { display: block; width: 100%; height: 120px; object-fit: contain; }
 
 
-/* Recursos em duas linhas; os valores permanecem completos. */
-.hud-stats { grid-template-columns: repeat(6, minmax(0, 1fr)); grid-template-rows: repeat(2, auto); justify-content: stretch; overflow: visible; }
-.hud-stats .stat { min-width: 0; padding: 4px 6px; overflow: visible; }
-.hud-stats .stat:nth-child(6) { border-left: 1px solid rgba(206,186,137,.14); }
-.hud-stats .stat:nth-child(7) { border-left: 0; }
-.hud-stats .stat:nth-child(n+6) { border-top: 0; }
-.hud-stats .stat:nth-child(n+7) { border-top: 1px solid rgba(206,186,137,.14); }
-.hud-stats .stat small, .hud-stats .resource-stat small { max-width: 100%; overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; letter-spacing: .04em; }
-.hud-stats .resource-values { min-width: 0; overflow: visible; }
-.hud-stats .resource-values strong, .hud-stats .resource-values em { max-width: 100%; overflow: visible; text-overflow: clip; white-space: normal; overflow-wrap: anywhere; }
-.hud-stats .stat strong { font-size: 15px; line-height: 1.05; }
-.hud-stats .stat em { font-size: 9px; line-height: 1.1; }
-@media (max-width: 600px) {
-  .hud-stats .stat { padding: 3px 2px; }
-  .hud-stats .stat small { font-size: 8px; letter-spacing: 0; }
-  .hud-stats .stat strong { font-size: 12px; }
-  .hud-icon { width: 16px; height: 16px; flex-basis: 16px; }
-}
+/* Barra do topo: cada número com um rótulo curto e inteiro, sem reticências; as colunas
+   acompanham o tamanho do conteúdo em vez de onze fatias iguais. */
+@media (min-width: 901px) { .hud-stats { grid-template-columns: repeat(11, auto); justify-content: space-between; } }
+.hud-stats .stat { padding: 5px 8px; }
+.hud-stats .stat small, .hud-stats .resource-stat small { overflow: visible; text-overflow: clip; letter-spacing: .06em; }
+.hud-stats .resource-values { overflow: visible; }
 
 /* Abas do painel: letra maior e mais clara, aba ativa bem marcada. */
 .tab { padding: 12px 2px 10px; color: #b1aa98; font-size: 11.5px; font-weight: 600; letter-spacing: .03em; }
@@ -1631,6 +1721,8 @@ body.map-editing #site-layer, body.map-editing #hero-layer, body.map-editing .ma
 /* Carta de construção sem dinheiro: diz exatamente o que falta, e a carta fica apagada. */
 .build-missing { display: block; color: #e8866a; font-size: 11px; font-style: normal; font-weight: 600; }
 .build-missing:empty { display: none; }
+.construction-warning { position: fixed; z-index: 150; top: 16px; left: 50%; transform: translateX(-50%); width: max-content; max-width: min(560px, calc(100vw - 32px)); padding: 12px 16px; border: 1px solid #c68c69; border-radius: 5px; background: #251a16; color: #f7e5d5; box-shadow: 0 4px 18px #000b; font-size: 14px; line-height: 1.4; text-align: center; pointer-events: none; }
+.construction-warning[hidden] { display: none; }
 .build-card.short .build-preview, .build-card.short .build-copy b { opacity: .6; }
 
 /* Botão pequeno das linhas de opção (Abrir o editor de mapas no Debug), no mesmo padrão dos botões do menu. */
@@ -1651,10 +1743,7 @@ body.map-editing #site-layer, body.map-editing #hero-layer, body.map-editing .ma
 .loading-track { height: 10px; overflow: hidden; border: 1px solid rgba(214,184,117,.5); border-radius: 6px; background: rgba(0,0,0,.55); }
 
 /* Equipe dos pontos de pesca: uma lista compacta sem barras internas encaixadas. */
-.site-inspector { max-height: calc(100% - 24px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #b89b5e #24251e; }
-.site-inspector::-webkit-scrollbar, .site-inspector .pit-crew::-webkit-scrollbar { width: 8px; }
-.site-inspector::-webkit-scrollbar-track, .site-inspector .pit-crew::-webkit-scrollbar-track { background: #24251e; }
-.site-inspector::-webkit-scrollbar-thumb, .site-inspector .pit-crew::-webkit-scrollbar-thumb { background: #b89b5e; border-radius: 8px; }
+.site-inspector { max-height: calc(100% - 24px); overflow-x: hidden; overflow-y: auto; overflow-anchor: none; scrollbar-width: auto; scrollbar-color: #8c7852 #1b1d19; }
 .pit-crew.fishing-crew { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; max-height: none; overflow: visible; }
 .fishing-crew .pit-worker { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 2px; min-width: 0; padding: 6px 8px; text-align: left; }
 .fishing-crew .pit-worker b, .fishing-crew .pit-worker small { min-width: 0; white-space: normal; overflow-wrap: anywhere; }
@@ -1736,6 +1825,34 @@ body.sorting, body.sorting * { user-select: none; -webkit-user-select: none; }
 .tax-rates .tax-control small { flex: 1; letter-spacing: .02em; font-size: 11px; }
 .gold-pile img { filter: drop-shadow(0 0 6px rgba(240,200,90,.8)); }
 
+/* Pop-up pequeno de taxa por segundo, ao passar o mouse sobre um recurso do topo. */
+.rate-pop { position: fixed; z-index: 60; min-width: 150px; max-width: 230px; padding: 7px 10px 8px; border: 1px solid rgba(206,186,137,.45); border-radius: 6px; background: var(--panel-2); box-shadow: 0 10px 26px rgba(0,0,0,.55); color: #e4d7b7; font-size: 12px; pointer-events: none; }
+.rate-pop[hidden] { display: none; }
+.rate-pop b { color: var(--gold); font: 700 10px 'Figtree', sans-serif; letter-spacing: .12em; text-transform: uppercase; }
+.rate-pop .rate-pop-amount { float: right; color: #f3ead6; font: 14px/1 'Newsreader', Georgia, serif; font-variant-numeric: tabular-nums; }
+.rate-pop .rate-pop-row { display: flex; justify-content: space-between; gap: 14px; margin-top: 4px; }
+.rate-pop .rate-pop-row em { color: #f0e3c4; font-style: normal; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rate-pop small { display: block; margin-top: 5px; color: var(--muted); font-size: 10.5px; line-height: 1.3; }
+
+/* Pop-up de recompensa: abre com o clique esquerdo num inimigo, covil ou ouro caído. */
+.bounty-popup { position: absolute; z-index: 9; width: 236px; padding: 9px 12px 11px; border: 1px solid rgba(206,186,137,.45); border-radius: 7px; background: var(--panel-2); box-shadow: 0 14px 34px rgba(0,0,0,.6); color: #e4d7b7; font-size: 12px; cursor: default; }
+.bounty-popup[hidden] { display: none; }
+.bounty-popup header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.bounty-popup header b { color: var(--gold); font: 700 10px 'Figtree', sans-serif; letter-spacing: .14em; }
+.bounty-popup .bounty-popup-close { width: 24px; height: 24px; padding: 0; border: 0; color: var(--muted); background: transparent; font: 20px/1 'Figtree', sans-serif; cursor: pointer; }
+.bounty-popup .bounty-popup-close:hover { color: #fff; }
+.bounty-popup .bp-title { margin: 0 0 8px; }
+.bounty-popup .bp-title b { display: block; color: #f0e3c4; font-size: 14px; line-height: 1.25; }
+.bounty-popup .bp-title small { color: var(--muted); font-size: 11px; }
+.bounty-popup .bounty-amount { flex-wrap: wrap; }
+.bounty-popup .bp-status { margin: 0 0 8px; color: #cdbf9d; font-size: 11px; }
+.bounty-popup .hunt-btn { width: 100%; height: 32px; padding: 0 10px; font-size: 12px; }
+
+/* Objetos soltos no chão (chifre bovino e outros materiais, restos, ouro): 50% menores no mapa.
+   Carcaças de caça e restos de Nekomata mantêm o tamanho. O nome fica embaixo sem alargar o objeto. */
+.lair-marker.remains-pile:not(.meat-pile):not(.nekomata-remains) { width: clamp(14px, 2vw, 22px); grid-template-columns: minmax(0, 100%); }
+.lair-marker.remains-pile:not(.meat-pile):not(.nekomata-remains) small { justify-self: unsafe center; }
+
 /* Progresso das obras por cima das árvores: a cópia da construção fica invisível, só o rótulo aparece. */
 .progress-layer { position: absolute; z-index: 8; inset: 0; pointer-events: none; }
 .progress-ghost, .progress-ghost * { pointer-events: none !important; animation: none !important; }
@@ -1744,16 +1861,36 @@ body.sorting, body.sorting * { user-select: none; -webkit-user-select: none; }
 #site-layer .site.constructing .build-progress { visibility: hidden; }
 
 /* Botão ÁRVORES: esconde a camada de árvores da frente do mapa. Mesmo visual do botão WILDS. */
+#map-world.art-pale .map-atmosphere { display: none; }
 body.hide-trees .tree-foreground { display: none; }
-.map-tools .trees-toggle { min-width: 36px; height: 30px; padding: 0 8px; border: 1px solid rgba(214,184,117,.55); border-radius: 4px; color: #f4ead4; background: rgba(26,28,23,.84); font: 600 10px 'Figtree', sans-serif; letter-spacing: .08em; cursor: pointer; }
+.map-tools .trees-toggle, .map-tools .map-art-cycle { min-width: 36px; height: 30px; padding: 0 8px; border: 1px solid rgba(214,184,117,.55); border-radius: 4px; color: #f4ead4; background: rgba(26,28,23,.84); font: 600 10px 'Figtree', sans-serif; letter-spacing: .08em; cursor: pointer; }
 .map-tools .trees-toggle[aria-pressed="false"] { color: #9d9583; border-style: dashed; }
 .map-tools .trees-toggle:focus-visible { outline: 2px solid #f4da9a; outline-offset: 2px; }
+
+/* Equipe das extrações: nome e situação à esquerda, a ação (Colocar/Tirar) escrita à direita. */
+.crew-box .pit-worker { align-items: center; }
+.crew-box .pit-worker > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.crew-box .pit-worker small { white-space: normal; line-height: 1.25; }
+.crew-box .pit-worker em { flex: none; padding: 3px 8px; border: 1px solid rgba(214,184,117,.45); border-radius: 3px; color: #ead6a7; font: 700 10px 'Figtree', sans-serif; font-style: normal; letter-spacing: .1em; text-transform: uppercase; }
+.crew-box .pit-worker.here em { border-color: rgba(232,134,106,.6); color: #f0b49e; }
+.crew-box .pit-worker:hover:not([disabled]) em { border-color: var(--gold); color: #fff0c8; }
+.crew-box .pit-crew + h4 { margin-top: 8px; }
+
+/* Menu do Casarão: as vagas de buscar madeira e pedra, em cima do inventário. */
+.manor-jobs { margin-bottom: 14px; }
+.manor-job { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 2px; border-bottom: 1px solid rgba(206,186,137,.1); }
+.manor-job:last-child { border-bottom: 0; }
+.manor-job > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.manor-job b { color: #e6e0d3; font-size: 13px; }
+.manor-job small { color: var(--muted); font-size: 11px; }
+.manor-job .manor-job-now { color: #e8c97a; }
+.manor-job select { flex: none; max-width: 55%; height: 32px; padding: 0 8px; border: 1px solid rgba(214,184,117,.48); border-radius: 4px; color: #f0e3c4; background: #1b1d17; font: 600 13px 'Figtree', sans-serif; }
 
 /* Um único botão de zoom alterna entre os três níveis. */
 .map-tools .zoom-control { display: block; padding: 2px; }
 .map-tools .zoom-btn:not(.active) { display: none; }
 .map-tools .zoom-btn.active { color: #f4ead4; background: transparent; }
-.map-tools .camera-wilds, .map-tools .trees-toggle, .map-tools .spell-corner-btn {
+.map-tools .camera-wilds, .map-tools .trees-toggle, .map-tools .map-art-cycle, .map-tools .spell-corner-btn {
   box-sizing: border-box;
   width: max-content;
   min-width: max-content;
@@ -1766,6 +1903,15 @@ body.hide-trees .tree-foreground { display: none; }
 .map-tools { transform: scale(.75); transform-origin: top right; }
 .map-tools .spell-corner-btn { gap: 2px; }
 .map-tools .spell-corner-btn small { white-space: nowrap; line-height: 1.2; }
+
+/* Barra de MP do Monarca: sempre visível na coluna de ferramentas do canto direito, logo abaixo do botão MAGIAS. */
+.map-tools .mp-gauge { position: absolute; top: 0; right: 100%; margin-right: 6px; min-height: 36px; align-content: center; box-sizing: border-box; display: grid; gap: 2px; width: 52px; padding: 3px 3px 4px; border: 1px solid rgba(120,160,255,.45); border-radius: 6px; background: linear-gradient(180deg, #141a28, #080a10); box-shadow: 0 0 0 1px #000, 0 4px 12px rgba(0,0,0,.5); text-align: center; pointer-events: none; }
+.map-tools .mp-gauge[hidden] { display: none; }
+.map-tools .mp-gauge small { font: 700 8px/1.1 'Figtree', sans-serif; letter-spacing: .12em; color: #a9c4ff; }
+.map-tools .mp-gauge .mp-track { position: relative; height: 16px; overflow: hidden; border: 1px solid rgba(120,160,255,.35); border-radius: 3px; background: #0b0f18; }
+.map-tools .mp-gauge .mp-track i { position: absolute; inset: 0 auto 0 0; width: 0; background: linear-gradient(90deg, #2b55c8, #5f8cff); transition: width .15s; }
+.map-tools .mp-gauge .mp-track em { position: absolute; top: 0; bottom: 0; right: 0; width: 0; background: repeating-linear-gradient(135deg, rgba(120,140,180,.35) 0 3px, rgba(40,48,64,.35) 3px 6px); }
+.map-tools .mp-gauge .mp-track span { position: relative; display: block; font: 700 11px/14px 'Figtree', sans-serif; color: #eef3ff; text-shadow: 0 1px 2px #000; white-space: nowrap; }
 
 /* Perfis das peças de cerco no mapa e no menu Construir. */
 [data-siege="wall"], [data-siege="gate"] { --siege-shape: polygon(0 26%, 8% 7%, 16% 26%, 24% 7%, 32% 26%, 40% 7%, 48% 26%, 56% 7%, 64% 26%, 72% 7%, 80% 26%, 88% 7%, 100% 26%, 100% 100%, 0 100%); }

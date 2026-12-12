@@ -2000,7 +2000,7 @@ const Monarch = (() => {
     renderToken();
     drawFrame(dt, reducedMotion);
     rt.barClock -= dt;
-    if (rt.barClock <= 0) { rt.barClock = 0.1; renderBar(false); }
+    if (rt.barClock <= 0) { rt.barClock = 0.1; renderBar(false); renderMpGauge(); }
     rt.panelClock -= dt;
     if (rt.panelClock <= 0) { rt.panelClock = 0.15; renderPanel(false); renderHotbar(false); }
   }
@@ -2169,6 +2169,7 @@ const Monarch = (() => {
   }
   function hideUi() {
     if (bar) bar.hidden = true;
+    if (mpGauge) mpGauge.hidden = true;
     if (token) token.hidden = true;
   }
   const spellTitle = spell => {
@@ -2240,6 +2241,7 @@ const Monarch = (() => {
     m.mp = Math.min(mpCap(), Math.max(0, Number(m.mp) || 0));
     renderPanel(false);
     renderBar(false);
+    renderMpGauge();
     renderHotbar(false);
   }
   function refreshCursor() {
@@ -2283,6 +2285,29 @@ const Monarch = (() => {
     rt.hoverSpell = null;
     refreshCursor();
     renderHotbar(true);
+  }
+
+  // Barra de MP sempre visível, pequena, na coluna de ferramentas do canto direito do mapa (abaixo de MAGIAS).
+  let mpGauge = null;
+  function renderMpGauge() {
+    if (!mpGauge) {
+      const tools = document.querySelector('#map-scene .map-tools');
+      if (!tools) return;
+      mpGauge = document.createElement('div');
+      mpGauge.className = 'mp-gauge';
+      mpGauge.hidden = true;
+      mpGauge.innerHTML = '<small>MP</small><div class="mp-track"><i></i><em></em><span></span></div>';
+      tools.append(mpGauge);
+    }
+    if (!active()) { mpGauge.hidden = true; return; }
+    const m = ms();
+    const cap = mpCap(), max = maxMp();
+    mpGauge.hidden = false;
+    mpGauge.querySelector('i').style.width = `${Math.round(mpBarPercent(m.mp, cap))}%`;
+    mpGauge.querySelector('em').style.width = `${Math.round(reservedMp() / Math.max(1, max) * 100)}%`;
+    mpGauge.querySelector('span').textContent = `${Math.floor(m.mp)}/${Math.floor(cap)}`;
+    mpGauge.title = `MP ${Math.floor(m.mp)} de ${Math.floor(cap)}`;
+    mpGauge.setAttribute('aria-label', mpGauge.title);
   }
 
   // Sem Monarca no mapa: nada de estandarte nem barra. As magias ficam no painel do botão MAGIAS, no canto do mapa.
