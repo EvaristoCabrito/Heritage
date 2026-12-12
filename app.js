@@ -7699,6 +7699,7 @@ function bakeRoutine(actor, bakery) {
 // Os dois mapas da City têm a mata em cima do Casarão e as rochas perto das ruínas, nos mesmos pontos.
 // ==========================================================================
 const MANOR_BASE_RATE = 0.01;
+const MANOR_WORKER_BASE = 0.02;
 const MANOR_GATHER = {
   wood: { label: 'Buscar madeira', doing: 'Buscando madeira na mata', resource: 'timber', load: 3, minutes: 60, unit: 'de madeira', spot: { x: 56, y: 12 } },
   stone: { label: 'Buscar pedra', doing: 'Buscando pedra nas rochas', resource: 'stone', load: 6, minutes: 60, unit: 'kg de Pedra de Construção', spot: { x: 73, y: 21 } },
@@ -7713,7 +7714,11 @@ const manorWorkerBonus = (worker, kind) => {
   const hook = kind === 'wood' ? 'lumber' : 'quarry';
   return gearBonus(worker, 'work') + skillOf(worker, skill) / 100 + tradeWorkBonus(worker, hook) / 2;
 };
-const manorGatherRate = kind => MANOR_BASE_RATE * (1 + manorWorkerBonus(manorJobWorker(kind), kind));
+const manorGatherRate = kind => {
+  const worker = manorJobWorker(kind);
+  if (!worker || worker.buildSite != null) return MANOR_BASE_RATE;
+  return (MANOR_BASE_RATE + MANOR_WORKER_BASE) * (1 + manorWorkerBonus(worker, kind));
+};
 function clearManorJob(worker) {
   if (!worker) return;
   if (state.manorJobs?.[worker.manorJob] != null && String(state.manorJobs[worker.manorJob]) === String(worker.id)) state.manorJobs[worker.manorJob] = null;
