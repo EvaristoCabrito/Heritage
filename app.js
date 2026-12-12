@@ -2214,7 +2214,8 @@ function rates() {
     else sum.stone += pitRate(pit);
   });
   state.workers.filter(worker => worker.alive && worker.profession === 'fisher').forEach(worker => { sum.grain += FISHING_RATE * (1 + skillOf(worker, 'fishing') / 100); });
-  sum.timber = Math.max(0.01, sum.timber + state.buildings.filter(building => building.type === 'lumber' && isDone(building) && !building.grove && !productionPaused(building)).reduce((total, camp) => total + lumberRateOf(camp), 0));
+  sum.timber += manorGatherRate('wood') + state.buildings.filter(building => building.type === 'lumber' && isDone(building) && !building.grove && !productionPaused(building)).reduce((total, camp) => total + lumberRateOf(camp), 0);
+  sum.stone += manorGatherRate('stone');
   // Farinha: o moinho só mói o trigo que existe; sem estoque, fica limitado ao que as fazendas colhem.
   sum.grain += (state.food.wheat || 0) > 0.5 ? millCapacity() : Math.min(millCapacity(), foodProduction().wheat);
   sum.grain -= foodDemand();
@@ -3060,14 +3061,10 @@ function toggleClockSpeedMenu(force) {
 
 // Taxas por segundo mostradas no topo (e no pop-up de cada recurso): as mesmas contas, em um lugar só.
 function hudRates() {
-  const r = { ...rates(), stone: 0, marble: 0, metal: 0 };
+  const r = { ...rates(), stone: manorGatherRate('stone'), marble: 0, metal: 0 };
   state.buildings.filter(building => isPit(building) && isDone(building)).forEach(pit => {
     const shown = pitRate(pit, assignedCrew(pit));
     if (pit.type === 'mine') r.metal += shown; else if (pit.quarryOrder === 'marble') r.marble += shown; else r.stone += shown;
-  });
-  Object.entries(MANOR_GATHER).forEach(([kind, job]) => {
-    if (!manorJobWorker(kind)) return;
-    r[job.resource] = (r[job.resource] || 0) + job.load / job.minutes;
   });
   return r;
 }
@@ -7701,6 +7698,7 @@ function bakeRoutine(actor, bakery) {
 // estoque do Casarão. Rende menos que a Cabana do Lenhador e a Pedreira, que continuam sendo o caminho maior.
 // Os dois mapas da City têm a mata em cima do Casarão e as rochas perto das ruínas, nos mesmos pontos.
 // ==========================================================================
+const MANOR_BASE_RATE = 0.01;
 const MANOR_GATHER = {
   wood: { label: 'Buscar madeira', doing: 'Buscando madeira na mata', resource: 'timber', load: 3, minutes: 60, unit: 'de madeira', spot: { x: 56, y: 12 } },
   stone: { label: 'Buscar pedra', doing: 'Buscando pedra nas rochas', resource: 'stone', load: 6, minutes: 60, unit: 'kg de Pedra de Construção', spot: { x: 73, y: 21 } },
@@ -7709,6 +7707,13 @@ const manorJobWorker = kind => {
   const worker = state.workers.find(item => item.alive && String(item.id) === String(state.manorJobs?.[kind]));
   return worker && worker.manorJob === kind && worker.workplace?.type === 'manor' ? worker : null;
 };
+const manorWorkerBonus = (worker, kind) => {
+  if (!worker || worker.buildSite != null) return 0;
+  const skill = kind === 'wood' ? 'woodcutting' : 'mining';
+  const hook = kind === 'wood' ? 'lumber' : 'quarry';
+  return gearBonus(worker, 'work') + skillOf(worker, skill) / 100 + tradeWorkBonus(worker, hook) / 2;
+};
+const manorGatherRate = kind => MANOR_BASE_RATE * (1 + manorWorkerBonus(manorJobWorker(kind), kind));
 function clearManorJob(worker) {
   if (!worker) return;
   if (state.manorJobs?.[worker.manorJob] != null && String(state.manorJobs[worker.manorJob]) === String(worker.id)) state.manorJobs[worker.manorJob] = null;
@@ -7746,11 +7751,11 @@ function manorGatherRoutine(actor) {
   if ((actor.mapId || 'city') !== 'city') { travelToMap(actor, 'city', state.mapSet || 1); return; }
   if (actor.gatherLoad > 0) {
     if (Math.hypot(actor.x - MANOR_DOOR.x, actor.y - MANOR_DOOR.y) > 1.5) { actor.task = `Levando ${format(actor.gatherLoad)} ${job.unit} ao Casarão`; routeToPoint(actor, MANOR_DOOR); return; }
-    if (job.resource === 'timber') state.timber += actor.gatherLoad; else state.stone = (state.stone || 0) + actor.gatherLoad;
-    actor.task = `Entregou ${format(actor.gatherLoad)} ${job.unit} no Casarão`;
+    actor.task = `Entregou ${job.unit} no Casarão`;
     actor.gatherLoad = 0;
     actor.wait = 1;
     gainSkill(actor, job.resource === 'timber' ? 'woodcutting' : 'mining', 0.3);
+    gainTrade(actor, job.resource === 'timber' ? 'lumber' : 'quarry');
     updateHud();
     return;
   }
@@ -7767,7 +7772,7 @@ function manorJobsHTML() {
   const people = state.workers.filter(worker => worker.alive && worker.profession !== 'collector').sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
   const rows = Object.entries(MANOR_GATHER).map(([kind, job]) => {
     const current = manorJobWorker(kind);
-    return `<div class="manor-job"><div><b>${job.label}</b><small>1 vaga · nível 1 · ${job.load} ${job.unit} por hora de coleta</small><small class="manor-job-now">${current ? `${current.name} · ${current.task || 'a caminho'}` : 'Ninguém nesta vaga'}</small></div>
+    return `<div class="manor-job"><div><b>${job.label}</b><small>1 vaga · nível 1 · ${fineRate(manorGatherRate(kind))}/s (base ${fineRate(MANOR_BASE_RATE)}/s + bônus do trabalhador)</small><small class="manor-job-now">${current ? `${current.name} · ${current.task || 'a caminho'}` : 'Ninguém nesta vaga'}</small></div>
       <select data-manor-job="${kind}" aria-label="${job.label}"><option value="">Ninguém</option>${people.map(worker => `<option value="${worker.id}"${current === worker ? ' selected' : ''}>${worker.name}${worker.manorJob && worker.manorJob !== kind && manorJobWorker(worker.manorJob) === worker ? ` · ${MANOR_GATHER[worker.manorJob].label.toLowerCase()}` : worker.workplace && worker.workplace.type !== 'manor' ? ` · ${workPlaceName(worker.workplace).replace(/^(na|no|em) /, '')}` : ''}</option>`).join('')}</select></div>`;
   }).join('');
   return `<section class="inventory-section manor-jobs"><h3>Trabalhos do Casarão</h3>${rows}</section>`;
@@ -8777,16 +8782,16 @@ function economyPanelHTML() {
     ${kingdomTaxHTML()}
     <div class="econ-block"><div class="food-label">MADEIRA POR SEGUNDO</div><dl class="econ-lines">
       ${camps.map((camp, i) => row(`Cabana do Lenhador ${camps.length > 1 ? i + 1 : ''}`, per(woodRates[i]), `${lumberCrew(camp).length} de 3 lenhadores escalados`)).join('')}
-      ${manorJobWorker('wood') ? row('Casarão · madeira', per(MANOR_GATHER.wood.load / MANOR_GATHER.wood.minutes), `${manorJobWorker('wood').name} · ${MANOR_GATHER.wood.load} ${MANOR_GATHER.wood.unit} por hora de coleta`) : ''}
-      ${row('<b>Total</b>', `<b>${per(Math.max(0.01, wood) + (manorJobWorker('wood') ? MANOR_GATHER.wood.load / MANOR_GATHER.wood.minutes : 0))}</b>`, `${format(state.timber)} no estoque`)}
+      ${row('Casarão · madeira', per(manorGatherRate('wood')), manorJobWorker('wood') ? `${manorJobWorker('wood').name} · base ${fineRate(MANOR_BASE_RATE)}/s + bônus` : `base ${fineRate(MANOR_BASE_RATE)}/s · ninguém escalado`)}
+      ${row('<b>Total</b>', `<b>${per(wood + manorGatherRate('wood'))}</b>`, `${format(state.timber)} no estoque`)}
     </dl></div>
-    ${(pits.length || manorJobWorker('stone')) ? `<div class="econ-block"><div class="food-label">PEDRA E EXTRAÇÃO POR SEGUNDO</div><dl class="econ-lines">
+    <div class="econ-block"><div class="food-label">PEDRA E EXTRAÇÃO POR SEGUNDO</div><dl class="econ-lines">
       ${pits.map(pit => row(buildingName(pit), `${fineRate(pitRate(pit, assignedCrew(pit)))}/s ${pit.type === 'mine' ? 'kg de rocha' : `kg de ${pit.quarryOrder === 'marble' ? 'Mármore' : 'Pedra de Construção'}`}`, `${pit.type === 'mine' ? `${selectedSeam(pit) ? oreName(selectedSeam(pit).mineral) : 'sem veio'} · ` : ''}${lumberCrew(pit).length} de ${workerLimitForPit(pit)} camponeses`)).join('')}
-      ${manorJobWorker('stone') ? row('Casarão · pedra', `${fineRate(MANOR_GATHER.stone.load / MANOR_GATHER.stone.minutes)}/s`, `${manorJobWorker('stone').name} · ${MANOR_GATHER.stone.load} ${MANOR_GATHER.stone.unit} por hora de coleta`) : ''}
+      ${row('Casarão · pedra', `${fineRate(manorGatherRate('stone'))}/s`, manorJobWorker('stone') ? `${manorJobWorker('stone').name} · base ${fineRate(MANOR_BASE_RATE)}/s + bônus` : `base ${fineRate(MANOR_BASE_RATE)}/s · ninguém escalado`)}
       ${row('<b>Pedra de Construção</b>', `<b>${fineRate(hudRates().stone)}/s</b>`, `${formatMass(state.stone || 0)} kg no estoque`)}
       ${row('<b>Mármore</b>', `<b>${fineRate(rates().marble)}/s</b>`, `${formatMass(state.marble || 0)} kg no estoque · usado na mansão`)}
       ${METAL_STOCK.map(id => row(`<b>${METAL_NAMES[id]}</b>`, id.endsWith('Ore') ? 'rocha bruta entregue pelo posto' : id === 'steel' ? 'estoque de corte cementado' : 'produção do Blacksmith', `${formatMetalAmount(id, state.metals[id] || 0)} no estoque`)).join('')}
-    </dl></div>` : ''}
+    </dl></div>
     ${state.buildings.some(building => building.type === 'blacksmith' && isDone(building)) ? `<div class="econ-block"><div class="food-label">BLACKSMITH</div><dl class="econ-lines">${state.buildings.filter(building => building.type === 'blacksmith' && isDone(building)).map(building => row(siteLabel(building), `${blacksmithRecipe(building).name} · ${rateNumber(blacksmithRate(building) * (1 + crewWork(building)))}/s`, `nível ${producerLevel(building) + 1} de 2 · receita selecionada`)).join('')}</dl></div>` : ''}
     <div class="econ-block"><div class="food-label">COMIDA POR SEGUNDO</div><dl class="econ-lines">
       ${FOOD_TYPES.filter(food => food.id !== 'flour').map(food => row(food.name, produced[food.id] ? `${food.baked ? 'até ' : ''}+${per(produced[food.id])}` : '—', `${format(state.food[food.id] || 0)} no depósito${food.raw ? ' · vai pro moinho' : food.baked ? ' · da padaria' : ''} · alimenta ${food.feeds}×`)).join('')}

@@ -329,6 +329,10 @@ body.hide-trees .gpu-map-trees { display: none; }
 .character[data-facing="back"] .character-sprite { background-position-y: 100%; }
 .character[data-sheet="fight"][data-side="left"] .character-sprite { background-position-y: 100%; }
 .character[data-back-walk="true"] .character-sprite { width: 75%; aspect-ratio: 3 / 4; margin-inline: auto; background-size: 400% 100%; background-position-y: 0%; }
+/* MoonWarden: as folhas têm ~72% de altura útil (vs ~97% nos demais humanos) e folga extra na base.
+   Aumenta o sprite para igualar a estatura dos outros humanos sem afetar o espelhamento horizontal. */
+.character[data-art^="moonwarden-human"] .character-sprite { width: 135%; height: 135%; margin: -28% 0 0 -17.5%; }
+.character[data-art^="moonwarden-werewolf"] .character-sprite { width: 130%; height: 130%; margin: -24.5% 0 0 -15%; }
 .character-name { position: absolute; left: 50%; top: 100%; transform: translateX(-50%); max-width: 112.5px; padding: 2px 4px; border: 1px solid rgba(220,196,147,.45); border-radius: 3px; color: #f1e7d2; background: rgba(17,20,16,.88); font-size: 10px; white-space: nowrap; opacity: 0; pointer-events: none; }
 .character.selected .character-name, .character:focus-visible .character-name { opacity: 1; }
 .character:focus-visible { outline: 2px solid #f4da9a; outline-offset: 2px; }
