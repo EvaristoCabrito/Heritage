@@ -187,7 +187,8 @@ button { color: inherit; font: inherit; touch-action: manipulation; -webkit-tap-
 .tree-foreground { position: absolute; z-index: 20; top: 0; left: 0; width: 100%; height: 100%; object-fit: fill; pointer-events: none; user-select: none; }
 .gpu-map-ground, .gpu-map-trees { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; }
 .gpu-map-trees { z-index: 20; }
-body.hide-trees .gpu-map-trees { display: none; }
+body.hide-trees .gpu-map-trees,
+body:not(.map-editing) .individual-forest :is(.tree-foreground, .gpu-map-trees) { display: none; }
 #map-world[data-map="wilds"] .tree-foreground { top: 0; }
 .manor-trees { top: 0; }
 .road-trees { top: 46.5%; }
@@ -244,8 +245,35 @@ body.hide-trees .gpu-map-trees { display: none; }
 .lair-marker.selected small { border-color: #f4da9a; color: #f4da9a; }
 /* Personagens ficam sempre por cima de construções e árvores, inteiros e opacos. */
 .scatter-tree-layer { position: absolute; z-index: 5; inset: 0; pointer-events: none; }
-.scatter-tree { position: absolute; height: auto; transform: translate(-50%, -100%); pointer-events: none; user-select: none; filter: drop-shadow(3px 8px 4px rgba(0,0,0,.35)); }
+.scatter-tree { transform-origin: 50% 100%; }
+.forest-falling { animation: forest-fall 820ms cubic-bezier(.63,.06,.84,.56) both; }
+.forest-impact-dust {
+  position: absolute;
+  transform: translate(-50%, -77%);
+  pointer-events: none;
+  user-select: none;
+  animation: forest-impact-dust 980ms 630ms ease-out both;
+}
+@keyframes forest-fall {
+  0% { rotate: 0deg; opacity: 1; }
+  78% { rotate: var(--forest-fall-angle); opacity: 1; }
+  100% { rotate: var(--forest-fall-angle); opacity: 0; }
+}
+@keyframes forest-impact-dust {
+  0% { opacity: 0; scale: .54; }
+  25% { opacity: .72; }
+  100% { opacity: 0; scale: 1.35; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .forest-falling { animation: forest-soft-fade 180ms both; }
+  .forest-impact-dust { animation: forest-soft-fade 220ms both reverse; visibility: hidden; }
+}
+@keyframes forest-soft-fade { from { opacity: 1; } to { opacity: 0; } }
+.scatter-tree { position: absolute; height: auto; translate: -50% -100%; pointer-events: none; user-select: none; filter: drop-shadow(3px 8px 4px rgba(0,0,0,.35)); }
+.scatter-tree.winter-tree:not(.forest-logs) { filter: brightness(.74) contrast(1.22) drop-shadow(1px 2px 1px rgba(24, 31, 33, .6)) drop-shadow(3px 6px 4px rgba(33, 43, 48, .35)); }
 .hero-layer { position: absolute; z-index: 6; inset: 0; pointer-events: none; }
+/* Personagens na metade de cima de uma construção: desenhados por trás dela (abaixo da camada das construções, z 4). */
+.hero-layer.hero-layer-behind { z-index: 3; }
 .manor-inventory-trigger { position: absolute; z-index: 5; left: 4%; top: 5.5%; width: 44%; height: 13%; padding: 0; border: 0; outline: none; background: transparent; cursor: pointer; pointer-events: auto; touch-action: manipulation; }
 #map-world[data-map-set="2"] .manor-inventory-trigger { left: 3%; top: 5%; width: 36%; height: 11%; }
 .manor-inventory-trigger:hover, .manor-inventory-trigger:focus-visible { border: 0; outline: none; background: transparent; box-shadow: none; }
@@ -307,6 +335,8 @@ body.hide-trees .gpu-map-trees { display: none; }
 .site.selected .site-ring { outline: 2px solid #f4da9a; outline-offset: 3px; }
 .character { position: absolute; display: block; width: clamp(30px, 5vw, 52px); aspect-ratio: 1; padding: 0; border: 0; background: transparent; transform: translate(-50%,-96%); cursor: pointer; pointer-events: auto; filter: drop-shadow(0 3px 2px rgba(8,10,8,.8)); }
 .character.worker { width: clamp(27px, 4.4vw, 46px); }
+.character.giant-spider { width: clamp(55px, 8.5vw, 89px); }
+.character.spider-webbed .character-sprite::after { content: ''; position: absolute; left: -10%; bottom: 0; width: 120%; height: 52%; background: url('public/art/giant-spider-web-v01.png') center bottom / contain no-repeat; pointer-events: none; }
 /* Quadro do lobo: 543x724, o bicho só ocupa a faixa do meio. A caixa recorta 360px de altura
    sem esticar (400% auto) e põe as patas no chão: andar nas linhas 135-495, ataque em 189-549. */
 .character.wolf { aspect-ratio: 543 / 360; }
@@ -323,6 +353,10 @@ body.hide-trees .gpu-map-trees { display: none; }
 .character.wildlife .character-sprite { width: 100%; aspect-ratio: 1; background-size: 400% 200%; background-position: var(--frame-x, 0%) 0%; }
 .character.wildlife.wild-boar .character-sprite { width: 75%; margin: 25% auto 0; }
 .character.wildlife[data-facing="back"] .character-sprite { background-position-y: 100%; }
+.character.wildlife.elk[data-elk-view="side"] { aspect-ratio: 1; }
+.character.wildlife.elk[data-elk-view="side"] .character-sprite { width: 100%; height: 100%; aspect-ratio: 1; background-size: 400% 100%; background-position: var(--frame-x, 0%) 0% !important; }
+.character.wildlife.elk[data-elk-view="back"] { aspect-ratio: 541 / 727; }
+.character.wildlife.elk[data-elk-view="back"] .character-sprite { width: 100%; height: 100%; aspect-ratio: 541 / 727; background-size: 400% 100%; background-position: var(--frame-x, 0%) 0% !important; }
 .character::before { content: ''; position: absolute; left: 25%; bottom: 1%; width: 50%; height: 9%; border-radius: 50%; background: rgba(10,12,10,.42); filter: blur(3px); }
 .character-sprite { position: relative; display: block; width: 100%; aspect-ratio: 1; background-repeat: no-repeat; background-size: 400% 200%; background-position: var(--frame-x, 0%) 0%; transform: scaleX(var(--sprite-scale-x, 1)); }
 .character.fisher[data-sheet="fishing"] .character-sprite { width: 87.5%; height: 100%; margin-left: 6.25%; aspect-ratio: 7 / 8; background-size: 400% 200%; }
@@ -729,10 +763,126 @@ body { overflow: hidden; }
 .inventory-row.empty strong { color: #858273; }
 .inventory-row.empty small { color: #777466; }
 .inventory-empty { margin: 0; color: var(--muted); font-size: 13px; }
+.manor-window-tabs, .manor-room-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin: 14px 0; }
+.manor-window-tabs { padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.manor-window-tabs button, .manor-room-tab, .manor-room-build, .manor-stash-item { border: 1px solid rgba(206,186,137,.28); border-radius: 4px; color: #dfd3b8; background: rgba(10,12,10,.48); cursor: pointer; }
+.manor-window-tabs button { padding: 7px 13px; }
+.manor-window-tabs button.active, .manor-room-tab.active { color: #211f18; background: var(--gold); }
+.manor-room-tab { padding: 7px 10px; font-size: 12px; }
+.manor-layout { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(250px, .75fr); gap: 16px; align-items: start; }
+.manor-room-panel, .manor-catalog { min-width: 0; padding: 14px; border: 1px solid rgba(206,186,137,.2); border-radius: 6px; background: rgba(10,12,10,.35); }
+.manor-room-heading { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+.manor-room-heading h3, .manor-catalog h3 { margin: 0; color: #e6d4a9; font: 21px/1.15 'Newsreader', Georgia, serif; }
+.manor-room-heading p, .manor-catalog > p { margin: 5px 0 11px; color: var(--muted); font-size: 11px; }
+.manor-room-heading label { flex: none; color: #d5c9ad; font-size: 11px; }
+.manor-floor {
+  position: relative;
+  min-height: calc(var(--manor-height, 100) * 3.1px);
+  isolation: isolate;
+  overflow: hidden;
+  border: 10px solid #37291d;
+  border-radius: 4px;
+  background: #655039 url('public/art/manor-furniture-v01/oak-floor.jpg') repeat;
+  background-size: 390px auto;
+  touch-action: none;
+}
+.manor-floor::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 10px 20px #110c08b0;
+  pointer-events: none;
+}
+.manor-floor::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 44%;
+  width: 12%;
+  height: 7px;
+  border: 1px solid #a98c64;
+  background: #4e3a29;
+  pointer-events: none;
+}
+.manor-floor.manor-grid::before {
+  background-image: linear-gradient(#f1e3b21f 1px, transparent 1px), linear-gradient(90deg, #f1e3b21f 1px, transparent 1px);
+  background-size: 5% var(--manor-grid-row, 5%);
+}
+.manor-placed-object {
+  position: absolute;
+  left: var(--object-x);
+  top: var(--object-y);
+  width: var(--object-width);
+  min-width: 0;
+  padding: 0;
+  translate: -50% -84%;
+  rotate: var(--object-rotation, 0deg);
+  transform-origin: 50% 84%;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+}
+.manor-placed-object img { display: block; width: 100%; pointer-events: none; user-select: none; }
+.manor-placed-object img { filter: drop-shadow(0 4px 3px #180e09aa); }
+.manor-placed-object:has([data-manor-rotate]) { translate: -50% -50%; transform-origin: center; }
+.manor-finish-1 { filter: saturate(1.04) brightness(1.03) !important; }
+.manor-finish-2 { filter: contrast(1.12) saturate(1.09) !important; }
+.manor-finish-3 { filter: sepia(.15) contrast(1.12) !important; }
+.manor-finish-4 { filter: sepia(.26) saturate(1.15) brightness(1.08) !important; }
+.manor-finish-5 { filter: sepia(.32) saturate(1.24) contrast(1.22) !important; }
+.manor-placed-object i {
+  position: absolute;
+  top: 0;
+  display: none;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border: 1px solid #d5bd80;
+  border-radius: 50%;
+  color: #231e14;
+  background: #ddc27f;
+  font: normal 14px Arial;
+  cursor: pointer;
+}
+.manor-placed-object:is(:hover,:focus,:focus-within) i { display: grid; }
+@media (pointer: coarse) { .manor-placed-object i { display: grid; } }
+.manor-placed-object i[data-manor-rotate] { right: 17px; }
+.manor-placed-object i[data-manor-remove] { right: -7px; }
+.manor-preview { opacity: .68; pointer-events: none; }
+.manor-preview[hidden] { display: none; }
+.manor-invalid { opacity: .45; outline: 1px dashed #e98f72; }
+.manor-catalog-card > img { width: 42px; height: 46px; object-fit: contain; }
+.manor-stash-item img { float: left; width: 30px; height: 34px; object-fit: contain; margin-right: 6px; }
+.manor-order-queue { min-height: 1.2em; margin: 8px 0; color: #efdbab; }
+.manor-room-occupants { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 7px; }
+.manor-room-occupants img { width: 28px; height: 30px; object-fit: cover; }
+.manor-storage-summary { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; margin-top: 11px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 4px; }
+.manor-storage-summary b { color: #ddd2bc; font-size: 12px; }
+.manor-storage-summary strong { color: var(--gold); }
+.manor-storage-summary small { grid-column: 1 / -1; color: var(--muted); font-size: 10px; }
+.manor-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 10px 0; }
+.manor-stats span { display: flex; justify-content: space-between; gap: 5px; padding: 6px; border-radius: 3px; color: #cfc4ad; background: rgba(255,255,255,.04); font-size: 10px; }
+.manor-stats b { color: #e3c982; }
+.manor-subtitle { margin: 12px 0 7px; color: #e4d5b4; font-size: 12px; }
+.manor-stash, .manor-room-build-list { display: grid; gap: 5px; }
+.manor-stash-item { display: flex; justify-content: space-between; gap: 8px; padding: 7px; text-align: left; font-size: 11px; }
+.manor-stash-item small, .manor-room-build small { color: var(--muted); font-size: 10px; }
+.manor-room-build { display: grid; gap: 4px; padding: 7px; text-align: left; }
+.manor-catalog { max-height: 65vh; overflow: auto; }
+.manor-catalog-card { display: grid; grid-template-columns: 42px minmax(0,1fr) auto; gap: 8px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(206,186,137,.12); }
+.manor-catalog-card > div { display: grid; gap: 3px; }
+.manor-catalog-card b { color: #e6e0d3; font-size: 12px; }
+.manor-catalog-card small { color: var(--muted); font-size: 10px; }
+.manor-catalog-card button { max-width: 140px; padding: 6px 8px; border: 1px solid rgba(206,186,137,.4); border-radius: 4px; color: #f0dfb4; background: rgba(40,36,26,.9); cursor: pointer; font-size: 11px; }
+.manor-catalog-card button small { color: #c0b18f; }
 @media (max-width: 650px) {
   .inventory-layer { padding: 10px; }
   .inventory-dialog { max-height: 94vh; padding: 17px; }
   .inventory-grid { grid-template-columns: 1fr; gap: 9px; }
+  .manor-layout { grid-template-columns: 1fr; }
+  .manor-catalog { max-height: 32vh; }
+  .manor-floor { min-height: calc(var(--manor-height, 100) * 2.5px); }
 }
 
 /* Tela de entrada */
@@ -1600,7 +1750,7 @@ input[type="number"], input[type="text"], textarea {
 
 /* Editor de mapas: o mapa ocupa a tela e o painel lateral vira a paleta. */
 body.map-editing .hud, body.map-editing .objective-card, body.map-editing .command-card, body.map-editing .event-card,
-body.map-editing #site-layer, body.map-editing #hero-layer, body.map-editing .map-footer { display: none; }
+body.map-editing #site-layer, body.map-editing #hero-layer, body.map-editing #hero-layer-behind, body.map-editing .map-footer { display: none; }
 .editor-card { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 12px 13px; border: 1px solid var(--line); border-radius: 7px; background: var(--panel); }
 .editor-card[hidden] { display: none; }
 .editor-card > * { flex-shrink: 0; }
@@ -1867,7 +2017,9 @@ body.sorting, body.sorting * { user-select: none; -webkit-user-select: none; }
 /* Botão ÁRVORES: esconde a camada de árvores da frente do mapa. Mesmo visual do botão WILDS. */
 #map-world.art-pale .map-atmosphere { display: none; }
 body.hide-trees .tree-foreground,
-body.hide-trees .scatter-tree:not(.forest-logs) { display: none; }
+body.hide-trees .scatter-tree:not(.forest-logs, .forest-falling) { display: none; }
+body.hide-trees .forest-falling,
+body.hide-trees .forest-impact-dust { visibility: hidden; }
 .map-tools .trees-toggle, .map-tools .map-art-cycle { min-width: 36px; height: 30px; padding: 0 8px; border: 1px solid rgba(214,184,117,.55); border-radius: 4px; color: #f4ead4; background: rgba(26,28,23,.84); font: 600 10px 'Figtree', sans-serif; letter-spacing: .08em; cursor: pointer; }
 .map-tools .trees-toggle[aria-pressed="false"] { color: #9d9583; border-style: dashed; }
 .map-tools .trees-toggle:focus-visible { outline: 2px solid #f4da9a; outline-offset: 2px; }
@@ -1951,3 +2103,41 @@ body.hide-trees .scatter-tree:not(.forest-logs) { display: none; }
 .placement-preview[data-fortification-axis="vertical"] { width: 9%; aspect-ratio: 1; transform: translate(-50%, -50%); }
 .placement-preview[data-fortification-axis="vertical"]::after { top: 0; left: calc(50% - 1px); right: auto; width: 2px; height: 100%; }
 
+
+/* Tela inicial: logo "Wasteland Farming / Heritage of Ashes" e barra de menu horizontal.
+   A imagem de fundo continua a mesma; só o véu escuro passa a proteger o topo e a base. */
+.menu-layer.is-title:has(.wf-title) .menu-backdrop { background: linear-gradient(180deg, rgba(10,9,7,.62) 0%, rgba(10,9,7,.18) 34%, rgba(10,9,7,0) 55%, rgba(10,9,7,.22) 76%, rgba(10,9,7,.7) 100%), url('public/art/mordavia-title-cinematic-poster-v01.png') center center / cover no-repeat, #10120f; }
+.title-screen.wf-title { position: relative; width: 100%; max-width: none; min-height: calc(100vh - 48px); display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 24px; padding: 4vh 2vw 3vh; }
+.wf-logo { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.wf-logo .wf-logo-main { margin: 0; font: 800 clamp(44px, 6.2vw, 100px)/.95 'Newsreader', Georgia, serif; text-transform: uppercase; letter-spacing: .01em; font-variant: small-caps; color: #e96c1e; text-shadow: 0 -1px 0 rgba(255,196,120,.55), 0 2px 0 #9a3a0e, 0 4px 0 #4a1a06, 0 6px 2px rgba(20,8,2,.8), 0 10px 22px rgba(0,0,0,.85); }
+.wf-ornament { display: flex; align-items: center; gap: 10px; width: min(860px, 82vw); margin: 4px 0 2px; }
+.wf-ornament span { flex: 1; height: 2px; background: linear-gradient(90deg, transparent, #cbb995 18%, #e8dcc0 100%); box-shadow: 0 1px 3px rgba(0,0,0,.8); }
+.wf-ornament span:last-child { background: linear-gradient(270deg, transparent, #cbb995 18%, #e8dcc0 100%); }
+.wf-leaf { width: 34px; height: 24px; fill: #e8dcc0; stroke: #e8dcc0; stroke-width: 1.6; stroke-linecap: round; filter: drop-shadow(0 2px 3px rgba(0,0,0,.8)); }
+.wf-logo .wf-logo-sub { margin: 0; color: #e9dfc8; font: 600 clamp(20px, 2.6vw, 40px)/1.1 'Newsreader', Georgia, serif; text-transform: uppercase; letter-spacing: .32em; padding-left: .32em; text-shadow: 0 2px 2px #1b1209, 0 4px 14px rgba(0,0,0,.85); }
+.wf-bottom { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.wf-menu { display: flex; align-items: stretch; padding: 6px 10px; background: linear-gradient(180deg, rgba(20,15,10,.35), rgba(20,15,10,.62)); border-top: 1px solid rgba(214,184,117,.18); border-bottom: 1px solid rgba(214,184,117,.18); }
+.wf-menu button { position: relative; min-width: 150px; padding: 10px 8px; border: 0; background: transparent; color: #eadfc6; font: 600 clamp(17px, 1.6vw, 26px) 'Newsreader', Georgia, serif; text-transform: uppercase; letter-spacing: .02em; text-shadow: 0 2px 4px #000; cursor: pointer; transition: color .15s, background .15s; }
+.wf-menu button + button::before { content: ''; position: absolute; left: 0; top: 18%; bottom: 18%; width: 1px; background: rgba(233,223,198,.55); }
+.wf-menu button::after { content: ''; position: absolute; inset: 0; border: 1px solid transparent; pointer-events: none; }
+.wf-menu button.primary, .wf-menu button:hover:not([disabled]), .wf-menu button:focus-visible { color: #f5a04a; background: radial-gradient(ellipse at center, rgba(120,52,14,.55) 0%, rgba(60,24,8,.35) 70%, transparent 100%); outline: none; }
+.wf-menu button.primary::after, .wf-menu button:hover:not([disabled])::after, .wf-menu button:focus-visible::after { border-color: rgba(214,120,40,.55); box-shadow: 0 0 12px rgba(230,110,30,.35), inset 0 0 10px rgba(230,110,30,.18); }
+.wf-menu:has(button:hover:not([disabled]), button:focus-visible) button.primary:not(:hover):not(:focus-visible) { color: #eadfc6; background: transparent; }
+.wf-menu:has(button:hover:not([disabled]), button:focus-visible) button.primary:not(:hover):not(:focus-visible)::after { border-color: transparent; box-shadow: none; }
+.wf-menu button[disabled] { color: rgba(234,223,198,.38); cursor: default; }
+.wf-menu button { white-space: nowrap; }
+.wf-menu button span::before, .wf-menu button span::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 12px; vertical-align: .18em; background: #f08a3a; transform: rotate(45deg); box-shadow: 0 0 6px rgba(240,138,58,.8); opacity: 0; transition: opacity .15s; }
+.wf-menu button.primary span::before, .wf-menu button.primary span::after, .wf-menu button:hover:not([disabled]) span::before, .wf-menu button:hover:not([disabled]) span::after, .wf-menu button:focus-visible span::before, .wf-menu button:focus-visible span::after { opacity: 1; }
+.wf-menu:has(button:hover:not([disabled]), button:focus-visible) button.primary:not(:hover):not(:focus-visible) span::before, .wf-menu:has(button:hover:not([disabled]), button:focus-visible) button.primary:not(:hover):not(:focus-visible) span::after { opacity: 0; }
+.wf-extra { display: flex; gap: 18px; }
+.wf-extra button { border: 0; background: none; padding: 2px 4px; color: rgba(233,223,198,.7); font: 600 11px 'Figtree', sans-serif; letter-spacing: .16em; text-transform: uppercase; text-shadow: 0 1px 3px #000; cursor: pointer; }
+.wf-extra button:hover, .wf-extra button:focus-visible { color: #f5a04a; outline: none; }
+.wf-version { position: absolute; right: 1vw; bottom: 0; margin: 0; color: #e8d5b6; font: 600 11px 'Figtree', sans-serif; letter-spacing: .12em; opacity: .7; text-shadow: 0 2px 6px #000; }
+@media (max-width: 760px) {
+  .wf-menu { flex-wrap: wrap; justify-content: center; }
+  .wf-menu button { min-width: 0; padding: 8px 16px; }
+  .wf-menu button + button::before { display: none; }
+}
+/* Logo da tela inicial: arte recortada da imagem de referência (idêntica ao modelo). */
+.wf-logo .wf-logo-img { margin: 0; line-height: 0; }
+.wf-logo .wf-logo-img img { display: block; width: min(61vw, 1180px); height: auto; filter: drop-shadow(0 6px 14px rgba(0,0,0,.55)); user-select: none; pointer-events: none; }

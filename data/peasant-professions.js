@@ -1333,7 +1333,7 @@ window.PEASANT_PROFESSIONS = {
     {
       "id": 4,
       "key": "provisioner",
-      "name": "Provisor de Carne",
+      "name": "Caça e Pesca",
       "area": "Caça e pescaria",
       "attributes": [
         "dex",

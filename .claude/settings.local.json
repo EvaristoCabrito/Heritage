@@ -1,5 +1,6 @@
 {
   "permissions": {
+    "defaultMode": "default",
     "allow": [
       "PowerShell(try { \\(Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8765/index.html -TimeoutSec 10\\).StatusCode } catch { \"ERR: $\\($_.Exception.Message\\)\" }; Get-CimInstance Win32_Process | Where-Object { $_.CommandLine -match 'serve-local-game' } | Select-Object ProcessId)",
       "PowerShell(Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','C:\\\\Heritage-main\\\\tools\\\\serve-local-game.ps1','-Port','8765'; Start-Sleep -Seconds 3; \\(Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8765/index.html -TimeoutSec 10\\).StatusCode)",

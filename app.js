@@ -11,9 +11,9 @@ const BUILDINGS = [
   { id: 'butcher', name: 'Açougue', glyph: 'A', cost: 40, wood: 36, detail: 'Prepara carnes, peixes e hortaliças. Melhora até o nível 3.', gold: 0, grain: 0, people: 0 },
   { id: 'hut', name: 'Casebre Pequeno', glyph: 'C', cost: 14, wood: 16, detail: 'Moradia para 2 camponeses. Amplia para Casebre Grande, com 5. Eles não tinham pra onde ir mesmo.', gold: 0, grain: 0, people: 0, housing: 2 },
   { id: 'depot', name: 'Depósito de Provisões', glyph: 'D', cost: 16, wood: 20, detail: 'Guarda mais 30 unidades de comida, armas e itens. Amplia para 45, 70 e 100. Os ratos aprovam.', gold: 0, grain: 0, people: 0 },
-  { id: 'lumber', name: 'Cabana do Lenhador', glyph: 'L', cost: 18, wood: 12, detail: 'Coloque de 1 a 3 camponeses para cortar madeira no mapa e entregar a carga. A equipe extrai 0,05, 0,15 ou 0,25 por segundo de corte.', gold: 0, grain: 0, people: 0 },
-  { id: 'quarry', name: 'Pedreira', glyph: 'P', cost: 22, wood: 20, detail: 'Dois trabalhadores cortam pedra de uma reserva finita; nível 2 amplia a equipe e o estoque.', gold: 0, grain: 0, people: 0 },
-  { id: 'mine', name: 'Campo de Mineração', glyph: 'M', cost: 28, wood: 26, detail: 'Dois trabalhadores extraem rocha bruta de um veio escolhido e entregam cargas à City.', gold: 0, grain: 0, people: 0 },
+  { id: 'lumber', name: 'Cabana do Lenhador', glyph: 'L', cost: 18, wood: 12, detail: 'Coloque de 1 a 3 camponeses para produzir madeira continuamente: 0,05, 0,10 ou 0,15 por segundo, mais os bônus de trabalho. A caminhada e a entrega são apenas visuais.', gold: 0, grain: 0, people: 0 },
+  { id: 'quarry', name: 'Pedreira', glyph: 'P', cost: 22, wood: 20, detail: 'Cada trabalhador extrai pedra ou mármore por segundo enquanto houver ferramenta e reserva; levar cargas à City é visual.', gold: 0, grain: 0, people: 0 },
+  { id: 'mine', name: 'Campo de Mineração', glyph: 'M', cost: 28, wood: 26, detail: 'Cada trabalhador extrai minério por segundo enquanto houver ferramenta e reserva; levar cargas à City é visual.', gold: 0, grain: 0, people: 0 },
   { id: 'blacksmith', name: 'Blacksmith', glyph: 'F', cost: 56, wood: 52, detail: 'Processa hematita, malaquita, galena e quartzo; nível 2 libera aço cementado.', gold: 0, grain: 0, people: 0 },
   { id: 'market', name: 'Mercado', glyph: 'M', cost: 24, wood: 20, detail: 'Estoque local de mercadorias e armas. Capacidade de 100, 150 ou 200 vagas.', gold: 0, grain: 0, people: 0 },
   { id: 'tavern', name: 'Taverna', glyph: 'T', cost: 34, wood: 28, detail: 'Uma cama para um herói. Também recebe visitantes e serve bebida, que rende imposto.', gold: 1.15, grain: 0, people: 0 },
@@ -87,6 +87,8 @@ const FISHING_SPOTS = [
   { site: 'city-stream-bridge-map02', type: 'fishing', name: 'Riacho da cidade · ponte', mapId: 'city', mapSet: 2, x: 32, y: 166, stock: 0 },
   { site: 'tropicalone-pool-waterfall', type: 'fishing', name: 'Poço da cachoeira', mapId: 'city', mapSet: 'tropicalone', x: 32, y: 118, stock: 0 },
   { site: 'tropicalone-lower-rapids', type: 'fishing', name: 'Corredeiras do sul', mapId: 'city', mapSet: 'tropicalone', x: 82, y: 280, stock: 0 },
+  { site: 'tundra-wilds-bridge-map06', type: 'fishing', name: 'Riacho da tundra · ponte', mapId: 'wilds', mapSet: 7, x: 52.5, y: 122.5, stock: 0 },
+  { site: 'tundra-city-bridge-map06', type: 'fishing', name: 'Riacho da cidade · tundra', mapId: 'city', mapSet: 7, x: 64.5, y: 102.0, stock: 0 },
 ];
 const fishingStock = spot => state.fishingStock?.[spot.site] || 0;
 const WILDLIFE_SPAWN_MAX = 5; // até cinco animais novos por dia; pode sair zero
@@ -96,8 +98,12 @@ const WILDLIFE_STATS = { boar: { hp: 40, atk: 5, mag: 0, def: 2, dex: 3 }, elk: 
 const WILDLIFE_MEAT = { boar: 'boarMeat', elk: 'elkMeat' };
 const WILDLIFE_NAMES = { boar: 'Javali', elk: 'Alce' };
 const WILDLIFE_ART = { boar: 'wild-boar', elk: 'elk' };
+const WILDLIFE_SPRITE_SHEETS = {
+  boar: { idle: 'wild-boar-idle-v03.png', walk: 'wild-boar-walk-v02.png', action: 'wild-boar-action-v02.png' },
+  elk: { idle: 'elk-walk-side-approved-v01.png', walk: 'elk-walk-side-approved-v01.png', action: 'elk-combat-approved-v01.png' },
+};
 const HUNTING_SKILL_BONUS = 0.5; // cada ponto dá 0,5% mais dano ao caçar
-const HUNT_MEAT_DROP = { boar: [2, 4], elk: [3, 5] }; // mínimo e máximo de carne por caça
+const HUNT_MEAT_DROP = { boar: [30, 30], elk: [30, 30] }; // cada presa deixa 30 unidades; a carga exige viagens repetidas
 // A colheita fica na fazenda (até FARM_STOCK_CAP) até um camponês carregar CARRY_LOAD por viagem para o depósito.
 const CARRY_LOAD = 5;
 const FARM_STOCK_CAP = 10;
@@ -137,6 +143,7 @@ const BAKERY_RECIPES = [
   { id: 'onionTart', name: 'Torta de cebola e queijo', needs: { flour: 1, onion: 2, eggs: 1, cheese: 1 }, yield: 1, level: 2, art: 'quiche' },
   { id: 'onionBaconPie', name: 'Torta de cebola e bacon', needs: { flour: 1, onion: 2, bacon: 1, milk: 1 }, yield: 1, level: 3, art: 'quiche' },
   { id: 'fishPie', name: 'Torta de truta', needs: { flour: 1, eggs: 1, fish: 1, milk: 1 }, yield: 1, feeds: 4, mood: 4, level: 3, art: 'quiche' },
+  { id: 'elkPie', name: 'Torta Rústica de Alce', needs: { flour: 1, elkMeat: 1, eggs: 1, onion: 1 }, yield: 1, feeds: 5, mood: 4, level: 3, art: 'quiche', icon: 'elk-pie-icon-v01.png' },
 ];
 const BAKE_RATE = [0.15, 0.2, 0.27]; // fornadas por segundo, por nível
 const BUTCHER_RATE = [0.12, 0.16, 0.22]; // lotes processados por segundo nos níveis 1, 2 e 3
@@ -153,6 +160,7 @@ const BUTCHER_RECIPES = [
   { id: 'garlicBoar', name: 'Javali ao Alho', needs: ['boarMeat', 'garlic'], feeds: 4, art: 'garlic-boar', icon: 'garlic-boar-v01.png' },
   { id: 'roastElk', name: 'Alce Assado', needs: ['elkMeat'], feeds: 2, art: 'roast-elk', icon: 'roast-elk-v01.png' },
   { id: 'elkStew', name: 'Ensopado de Alce', needs: ['elkMeat', 'milk', 'potato'], feeds: 4, art: 'elk-stew', icon: 'elk-stew-v01.png' },
+  { id: 'elkGarlic', name: 'Alce ao Alho', needs: { elkMeat: 1, garlic: 1 }, yield: 1, feeds: 4, mood: 3, level: 2, art: 'garlic-boar', icon: 'elk-garlic-roast-icon-v01.png' },
   { id: 'porkStew', name: 'Ensopado de porco', needs: { pork: 1, potato: 2, carrot: 1 }, yield: 1, feeds: 4, mood: 3, level: 1, art: 'elk-stew' },
   { id: 'chickenStew', name: 'Ensopado de frango', needs: { chicken: 1, potato: 1, carrot: 1, milk: 1 }, yield: 1, feeds: 4, mood: 3, level: 1, art: 'elk-stew' },
   { id: 'beefStew', name: 'Ensopado de carne', needs: { beef: 1, potato: 2, tomato: 1, garlic: 1 }, yield: 1, feeds: 5, mood: 4, level: 2, art: 'elk-stew' },
@@ -183,6 +191,7 @@ const LAB_RATE = [0.025, 0.035, 0.05];
 const labRate = building => LAB_RATE[producerLevel(building)];
 const BLACKSMITH_RATE = [0.025, 0.05]; // lotes refinados por segundo, níveis 1 e 2
 const WORKSHOP_NAMES = {
+  menderleaf: 'Menderleaf',
   ashLog: 'Tora de freixo', yewLog: 'Tora de teixo', ebonyLog: 'Tora de ébano',
   ashBlank: 'Peça de freixo', yewStave: 'Peça de teixo', ebonyBlank: 'Peça de ébano',
   rawHide: 'Couro cru', sinew: 'Tendão', cattleHorn: 'Chifre bovino', recoveredSkull: 'Caveira recuperada',
@@ -390,8 +399,8 @@ const actorPortraitAsset = actor => {
   }
   if (portraitId) return { src: npcPortraitSrc(actor, portraitId) };
   if (actor.className === 'Wildlife') {
-    if (actor.kind === 'elk') return { src: 'public/art/elk-v01.webp', contain: true };
-    if (actor.kind === 'boar') return { src: 'public/art/wild-boar-v01.webp', contain: true };
+    if (actor.kind === 'elk') return { src: 'public/art/elk-idle-v03.png', sprite: true, backgroundSize: '400% 200%', backgroundPosition: '0 0' };
+    if (actor.kind === 'boar') return { src: 'public/art/wild-boar-idle-v03.png', sprite: true, backgroundSize: '400% 200%', backgroundPosition: '0 0' };
   }
   if (actor.className === 'Bandit') {
     const sprite = actor.spriteId === 'bandit-crossbow' ? 'bandit-crossbow' : 'bandit-sword';
@@ -404,6 +413,8 @@ const actorPortraitAsset = actor => {
       goblin: { file: 'mordavian-goblin-v01-walk-v01.png', backgroundSize: '400% 200%' },
       troll: { file: 'mordavian-troll-v01-walk-v01.png', backgroundSize: '400% 100%' },
       zombie: { file: 'zombie-v01-walk-v01.png', backgroundSize: '400% 200%' },
+      'corrosive-slime': { file: 'mordavian-corrosive-slime-v01-walk-v01.png', backgroundSize: '400% 200%' },
+      'giant-spider': { file: 'mordavian-giant-spider-v01-walk-v01.png', backgroundSize: '400% 200%' },
     };
     if (actor.kind === 'nekomata') return { src: 'public/art/nekomata-media36-v01/base-media36-v01/base-1.png', contain: true };
     const sprite = sprites[actor.kind];
@@ -423,6 +434,7 @@ function actorPortraitHTML(actor, className, locate = false) {
   return `<img class="${classes}" ${roleAttrs}${locateAttrs} src="${asset.src}" alt="Retrato de ${safeName}">`;
 }
 const actorSheet = actor => {
+  if (actor.action === 'web') return 'web';
   if (actor.action === 'build') return 'build';
   if (actor.action === 'idle') return 'idle';
   if (actor.className === 'Peasant' && actor.profession === 'fisher' && actor.action === 'work') return 'fishing';
@@ -805,14 +817,14 @@ const WORKER_START_PURSE = 5;
 const HERO_START_PURSE = 15;
 function newGameState(heir = null) {
   return {
-  gold: 240, merchantGold: 200, workshopStock: {}, nextWeaponId: 0, groves: STARTER_GROVES.map(grove => ({ ...grove, logs: 30 })), grain: 58, timber: 200, stone: 200, marble: 0, stoneDeposits: {}, quarryMaterials: { wallingKg: 0, lintels: [], dimensionBlocks: [], aggregateKg: 0, settsKg: 0, roofingSlateKg: 0, roofingSlatesKg: 0, millstones: [], quicklimeKg: 0, limePuttyKg: 0, mortarKg: 0, plasterKg: 0 }, metal: 0, charcoal: 0, metals: Object.fromEntries(METAL_STOCK.map(id => [id, 0])), craftedWeapons: [], oreLots: [], oreGrades: {}, mineralDeposits: {}, residues: {}, extractionTools: [
+  gold: 240, merchantGold: 1000, workshopStock: {}, nextWeaponId: 0, groves: STARTER_GROVES.map(grove => ({ ...grove, logs: 30 })), grain: 58, timber: 200, stone: 200, marble: 0, stoneDeposits: {}, quarryMaterials: { wallingKg: 0, lintels: [], dimensionBlocks: [], aggregateKg: 0, settsKg: 0, roofingSlateKg: 0, roofingSlatesKg: 0, millstones: [], quicklimeKg: 0, limePuttyKg: 0, mortarKg: 0, plasterKg: 0 }, metal: 0, charcoal: 0, metals: Object.fromEntries(METAL_STOCK.map(id => [id, 0])), craftedWeapons: [], oreLots: [], oreGrades: {}, mineralDeposits: {}, residues: {}, extractionTools: [
       { id: 'starter-iron-pick-1', type: 'mine', edge: 'iron', durability: 40, maxDurability: 40, assignedTo: null },
       { id: 'starter-iron-pick-2', type: 'mine', edge: 'iron', durability: 40, maxDurability: 40, assignedTo: null },
       { id: 'starter-quarry-pick-1', type: 'quarry', edge: 'iron', durability: 40, maxDurability: 40, assignedTo: null },
       { id: 'starter-quarry-pick-2', type: 'quarry', edge: 'iron', durability: 40, maxDurability: 40, assignedTo: null },
     ], remains: { D: 0, C: 0, B: 0, A: 0, nekomata: 0, nekomataWild: 0 }, remainsPiles: [], fishingStock: Object.fromEntries(FISHING_SPOTS.map(spot => [spot.site, FISHING_START])),
-    food: { onion: 0, onionFlatbread: 0, onionTart: 0, onionBaconPie: 0, wheat: 0, flour: 40, garlic: 18, bacon: 0, pork: 0, chicken: 0, beef: 0, boarMeat: 0, elkMeat: 0, eggs: 0, milk: 0, bread: 0, cheese: 0, quiche: 0, sausage: 0, nuggets: 0, wings: 0, hamburger: 0, steak: 0, parmesanSteak: 0, roastBoar: 0, garlicBoar: 0, roastElk: 0, elkStew: 0, potato: 0, carrot: 0, tomato: 0, fish: 0, garlicFlatbread: 0, potatoLoaf: 0, vegetablePie: 0, tomatoTart: 0, fishPie: 0, porkStew: 0, chickenStew: 0, beefStew: 0, stuffedTomatoes: 0, fishStew: 0, hunterPlatter: 0, farmersFeast: 0 }, items: [], ration: 2, diet: { onion: true, onionFlatbread: true, onionTart: true, onionBaconPie: true, wheat: false, flour: false, garlic: true, bacon: true, pork: false, chicken: false, beef: false, boarMeat: false, elkMeat: false, eggs: true, milk: true, bread: true, cheese: true, quiche: true, sausage: true, nuggets: true, wings: true, hamburger: true, steak: true, parmesanSteak: true, roastBoar: true, garlicBoar: true, roastElk: true, elkStew: true, potato: true, carrot: true, tomato: true, fish: true, garlicFlatbread: true, potatoLoaf: true, vegetablePie: true, tomatoTart: true, fishPie: true, porkStew: true, chickenStew: true, beefStew: true, stuffedTomatoes: true, fishStew: true, hunterPlatter: true, farmersFeast: true }, happiness: 50, moodTarget: 50, moodParts: null, favor: 50, demands: [], nextDemandAt: 600, lastRaidDay: -1, bounties: [], bountyAmount: 25,
-    speed: 1, minutes: 380, ticks: 0, manorArrivalDay: 0, selectedBuild: null, selectedSite: null, selectedFarmType: 'wheat', taxPercent: 10, tavernTab: 0, nextBuildingId: 1,
+    food: { onion: 0, onionFlatbread: 0, onionTart: 0, onionBaconPie: 0, wheat: 0, flour: 40, garlic: 18, bacon: 0, pork: 0, chicken: 0, beef: 0, boarMeat: 0, elkMeat: 0, eggs: 0, milk: 0, bread: 0, cheese: 0, quiche: 0, sausage: 0, nuggets: 0, wings: 0, hamburger: 0, steak: 0, parmesanSteak: 0, roastBoar: 0, garlicBoar: 0, roastElk: 0, elkStew: 0, elkGarlic: 0, elkPie: 0, potato: 0, carrot: 0, tomato: 0, fish: 0, garlicFlatbread: 0, potatoLoaf: 0, vegetablePie: 0, tomatoTart: 0, fishPie: 0, porkStew: 0, chickenStew: 0, beefStew: 0, stuffedTomatoes: 0, fishStew: 0, hunterPlatter: 0, farmersFeast: 0 }, items: [], ration: 2, diet: { onion: true, onionFlatbread: true, onionTart: true, onionBaconPie: true, wheat: false, flour: false, garlic: true, bacon: true, pork: false, chicken: false, beef: false, boarMeat: false, elkMeat: false, eggs: true, milk: true, bread: true, cheese: true, quiche: true, sausage: true, nuggets: true, wings: true, hamburger: true, steak: true, parmesanSteak: true, roastBoar: true, garlicBoar: true, roastElk: true, elkStew: true, elkGarlic: true, elkPie: true, potato: true, carrot: true, tomato: true, fish: true, garlicFlatbread: true, potatoLoaf: true, vegetablePie: true, tomatoTart: true, fishPie: true, porkStew: true, chickenStew: true, beefStew: true, stuffedTomatoes: true, fishStew: true, hunterPlatter: true, farmersFeast: true }, happiness: 50, moodTarget: 50, moodParts: null, favor: 50, demands: [], nextDemandAt: 600, lastRaidDay: -1, bounties: [], bountyAmount: 25,
+    speed: 1, minutes: 360, ticks: 0, manorArrivalDay: 0, selectedBuild: null, selectedSite: null, selectedFarmType: 'wheat', taxPercent: 10, tavernTab: 0, nextBuildingId: 1,
     tab: 'build', won: false, goalStep: 0,
     bandits: [], wildMeatPiles: [], wildlifeSpawnDay: -1, nextRaidAt: 720,
     heir, heirLevel: 1, heirXp: 0, heirAttributePoints: 0, heirAttributes: { CHA: 0, MAG: 0, INT: 0, WIS: 0, RES: 0 }, equipment: BASIC_EQUIPMENT(), playSeconds: 0,
@@ -820,16 +832,18 @@ function newGameState(heir = null) {
     mapSet: 1,
     lairs: [
       { id: 'cemetery-l1', name: 'Cemiterio level 1', kind: 'cemetery', level: 1, art: 'mordavia-cemetery-l1-v01.png', mapId: 'city', x: 44, y: 190, active: true },
-      { id: 'wolf-den-1', name: 'Covil de lobos 1', kind: 'wolf-den', level: 1, art: 'mordavia-wolf-den-l1-v01.png', mapId: 'wilds', x: 82, y: 173, active: true, nextSpawnAt: 380 + 90 },
-      { id: 'wolf-den-2', name: 'Covil de lobos 2', kind: 'wolf-den', level: 1, art: 'mordavia-wolf-den-l1-v01.png', mapId: 'wilds', x: 91, y: 184, active: true, nextSpawnAt: 380 + 420 },
+      { id: 'wolf-den-1', name: 'Covil de lobos 1', kind: 'wolf-den', level: 1, art: 'mordavia-wolf-den-l1-v01.png', mapId: 'wilds', x: 82, y: 173, active: true, nextSpawnAt: 360 + 90 },
+      { id: 'wolf-den-2', name: 'Covil de lobos 2', kind: 'wolf-den', level: 1, art: 'mordavia-wolf-den-l1-v01.png', mapId: 'wilds', x: 91, y: 184, active: true, nextSpawnAt: 360 + 420 },
       { id: 'cemetery-l2', name: 'Cemiterio level 2', kind: 'cemetery', level: 2, art: 'mordavia-cemetery-l2-v01.png', mapId: 'wilds', x: 44, y: 190, active: false },
       { id: 'wolf-den-l2', name: 'Covil de lobos level 2', kind: 'wolf-den', level: 2, art: 'mordavia-wolf-den-l2-v01.png', mapId: 'wilds', x: 82, y: 173, active: false, nextScenario: true },
-      { id: 'nekomata-den-l1', name: 'Covil da Nekomata · nível 1', kind: 'nekomata-den', level: 1, art: 'nekomata-lair-photo-candidate-v02.png', mapId: 'wilds', mapSet: 1, x: 24, y: 55, active: true, nextSpawnAt: 380 + 360 },
-      { id: 'nekomata-den-l2', name: 'Covil da Nekomata · nível 2', kind: 'nekomata-den', level: 2, art: 'nekomata-lair-photo-v04.png', mapId: 'wilds', mapSet: 2, x: 34, y: 118, active: true, nextSpawnAt: 380 + 360 },
-      { id: 'goblin-den-l1', name: 'Covil goblin level 1', kind: 'goblin-den', level: 1, art: 'mordavia-goblin-den-l1-v01.png', mapId: 'wilds', x: 82, y: 24, active: true, nextSpawnAt: 380 + 200 },
+      { id: 'nekomata-den-l1', name: 'Covil da Nekomata · nível 1', kind: 'nekomata-den', level: 1, art: 'nekomata-lair-photo-candidate-v02.png', mapId: 'wilds', mapSet: 1, x: 24, y: 55, active: true, nextSpawnAt: 360 + 360 },
+      { id: 'nekomata-den-l2', name: 'Covil da Nekomata · nível 2', kind: 'nekomata-den', level: 2, art: 'nekomata-lair-photo-v04.png', mapId: 'wilds', mapSet: 2, x: 34, y: 118, active: true, nextSpawnAt: 360 + 360 },
+      { id: 'goblin-den-l1', name: 'Covil goblin level 1', kind: 'goblin-den', level: 1, art: 'mordavia-goblin-den-l1-v01.png', mapId: 'wilds', x: 82, y: 24, active: true, nextSpawnAt: 360 + 200 },
       { id: 'goblin-den-l2', name: 'Covil goblin level 2', kind: 'goblin-den', level: 2, art: 'mordavia-goblin-den-l2-v01.png', mapId: 'wilds', x: 34, y: 118, active: false, nextScenario: true },
-      { id: 'troll-den-l1', name: 'Covil de trolls level 1', kind: 'troll-den', level: 1, art: 'mordavia-troll-den-l1-v01.png', mapId: 'wilds', x: 90, y: 34, active: true, nextSpawnAt: 380 + 300 },
+      { id: 'troll-den-l1', name: 'Covil de trolls level 1', kind: 'troll-den', level: 1, art: 'mordavia-troll-den-l1-v01.png', mapId: 'wilds', x: 90, y: 34, active: true, nextSpawnAt: 360 + 300 },
       { id: 'troll-den-l2', name: 'Covil de trolls level 2', kind: 'troll-den', level: 2, art: 'mordavia-troll-den-l1-v01.png', mapId: 'wilds', x: 62, y: 162, active: false, nextScenario: true },
+      corrosiveSlimeDen(1, 360),
+      giantSpiderDen(1, 360),
     ],
     heroes: [
       { id: 'warrior-manor', name: 'Bogdan Sem Sorte', className: 'Warrior', trait: 'Valente', level: 1, xp: 0, x: 42, y: 39, alive: true, home: 'manor', purse: HERO_START_PURSE, gear: { weapon: 'rustySword' } },
@@ -842,6 +856,9 @@ function newGameState(heir = null) {
   };
 }
 
+const LAIR_SPAWN_EVERY = 720;
+const CORROSIVE_SLIME = { firstSpawnDelay: 180, spawnCap: 2, equipmentLossChance: .10 };
+const GIANT_SPIDER = { firstSpawnDelay: 300, webRange: 6, webWindup: .65, webDuration: 3 };
 let state = newGameState();
 let selectedLairId = null;
 let selectedFishingSpotId = null;
@@ -881,6 +898,8 @@ let mapArt = 1;
 
 const isTropicalOneMap = value => value === 'tropicalone' || value === 'tropicalone-happy';
 const isSingleMap = () => (isTropicalOneMap(state?.campaignMap) || state?.mapSet === 'tropicalone' || currentMapSet === 'tropicalone');
+const sameMapInstance = (a, b) => isSingleMap()
+  || (a.mapId || 'city') === (b.mapId || 'city') && (a.mapSet || 1) === (b.mapSet || 1);
 
 function applyMapDimensions() {
   const world = $('#map-world');
@@ -1043,6 +1062,7 @@ function focusRegion(name) {
 }
 
 function switchMap(name) {
+  $$('.forest-falling, .forest-impact-dust').forEach(effect => effect.remove());
   if (isSingleMap()) {
     currentMap = 'city';
   } else {
@@ -1058,8 +1078,10 @@ function switchMap(name) {
     tab.setAttribute('aria-selected', String(active));
   });
   const wilds = currentMap === 'wilds';
-  $('#map-world').dataset.map = currentMap;
-  $('#map-world').dataset.mapSet = String(currentMapSet);
+  const world = $('#map-world');
+  world.dataset.map = currentMap;
+  world.dataset.mapSet = String(currentMapSet);
+  world.classList.toggle('individual-forest', forestRegion(currentMap, currentMapSet) != null);
   $('#map-world').classList.toggle('art-pale', mapArt !== 1);
   const pack = MAP_ART[mapArt] || MAP_ART[1];
   const art = wilds ? pack.wilds : pack.city;
@@ -1128,8 +1150,149 @@ const FOREST_SPECIES = {
   mangrove: { tier: 4, min: 70, max: 110, days: 5, spacing: 6, width: 12 },
   rainforest: { tier: 5, min: 110, max: 160, days: 7, spacing: 7, width: 11 },
   fig: { tier: 6, min: 160, max: 240, days: 10, spacing: 8, width: 13 },
+  'winter-spruce': { tier: 5, min: 110, max: 160, days: 7, spacing: 7, width: 12 },
+  'winter-pine': { tier: 4, min: 70, max: 110, days: 5, spacing: 6, width: 13 },
+  'winter-fir': { tier: 6, min: 160, max: 240, days: 10, spacing: 8, width: 15 },
+  'winter-larch': { tier: 3, min: 40, max: 70, days: 4, spacing: 5, width: 12 },
+  'winter-birch': { tier: 2, min: 20, max: 40, days: 3, spacing: 4, width: 9 },
+  'winter-krummholz': { tier: 1, min: 10, max: 20, days: 2, spacing: 3, width: 8 },
 };
+const WINTER_FOREST_SPECIES = ['winter-spruce', 'winter-pine', 'winter-fir', 'winter-larch', 'winter-birch', 'winter-krummholz'];
+const WINTER_GROWTH_SCALE = [.36, .47, .70, 1];
+const WINTER_TREE_SIZE = .75;
+const WINTER_FOREST_DENSITY = 1.25;
+const TROPICAL_FOREST_LAYOUTS = {
+  2: {
+    city: { groves: [[8, 49], [83, 20], [82, 53], [15, 87], [34, 107], [82, 94], [70, 133], [86, 176]],
+      clear: [[0, 5, 40, 58], [0, 181, 72, 213]],
+      water: [[[100, 111], [88, 126], [69, 137], [50, 145], [32, 151], [16, 166], [17, 188], [57, 207]]]},
+    wilds: { groves: [[16, 58], [84, 16], [77, 47], [11, 99], [89, 89], [72, 133], [87, 185]],
+      clear: [[0, 180, 70, 213]],
+      water: [[[100, 111], [87, 130], [61, 143], [40, 151], [20, 164], [19, 187], [56, 207]]]},
+  },
+  3: {
+    city: { groves: [[16, 53], [83, 39], [74, 75], [16, 103], [79, 120], [20, 179], [83, 188]],
+      clear: [[0, 2, 38, 48]], water: [[[0, 142], [27, 149], [54, 160], [79, 169], [100, 181]]]},
+    wilds: { groves: [[13, 66], [81, 38], [77, 78], [15, 100], [84, 111], [20, 184], [83, 194]],
+      clear: [], water: [[[0, 137], [23, 145], [51, 154], [78, 166], [100, 181]]]},
+  },
+  4: {
+    city: { groves: [[9, 36], [87, 22], [15, 79], [84, 77], [18, 120], [84, 123], [17, 192], [83, 185]],
+      clear: [[10, 22, 50, 58]], water: [[[0, 151], [33, 156], [63, 166], [100, 181]]]},
+    wilds: { groves: [[13, 63], [86, 28], [15, 105], [85, 95], [16, 154], [85, 148], [18, 187]],
+      clear: [], water: [[[0, 71], [36, 61], [68, 50], [100, 51]]]},
+  },
+  5: {
+    city: { groves: [[11, 24], [86, 13], [14, 61], [89, 54], [15, 146], [86, 146], [20, 172], [87, 172]],
+      clear: [[25, 18, 76, 53], [0, 87, 100, 135], [0, 183, 100, 213]],
+      water: [[[23, 49], [53, 59], [78, 75], [100, 88]]]},
+    wilds: { groves: [[15, 54], [86, 26], [20, 78], [86, 110], [16, 129], [84, 158], [14, 188]],
+      clear: [], water: [[[100, 51], [75, 59], [42, 74], [33, 95], [48, 117], [75, 139], [100, 156]]]},
+  },
+  6: {
+    city: { groves: [[8, 24], [86, 20], [15, 78], [82, 75], [12, 125], [86, 124], [18, 175], [83, 182]],
+      clear: [[11, 5, 47, 48]], water: [[[0, 65], [25, 72], [54, 66], [77, 55], [100, 46]]]},
+    wilds: { groves: [[9, 65], [86, 22], [15, 90], [87, 96], [10, 137], [88, 150], [18, 189], [87, 190]],
+      clear: [], water: []},
+  },
+  tropicalone: {
+    city: { groves: [[11, 38], [93, 24], [15, 106], [87, 125], [16, 176], [83, 181], [10, 203], [86, 208], [10, 257], [19, 296], [86, 296], [17, 329], [84, 327]],
+      clear: [[61, 17, 89, 61], [15, 97, 40, 146], [0, 167, 35, 202], [64, 273, 88, 314]],
+      water: [[[0, 66], [23, 75], [49, 85], [75, 94], [100, 101]], [[0, 213], [22, 221], [44, 231], [72, 245], [100, 255]]]},
+  },
+};
+
+const FOREST_ORIGINAL_CANOPIES = new Set(['royal-palm', 'broadleaf', 'rainforest', 'fig']);
+// Coordenadas das passagens pintadas, que não coincidem sempre com os nós de navegação.
+const GPTROPIC_ROAD_SOUTH = [[35, 43], [37, 52], [42, 59], [52, 66], [59, 74], [62, 81], [62, 88],
+  [57, 97], [50, 109], [41, 116], [33, 125], [31, 132], [35, 138], [48, 144], [61, 150], [72, 155], [86, 157], [100, 163]];
+const GPTROPIC_RIVER = [6, [[100, 108], [95, 116], [92, 128], [85, 132], [72, 136], [59, 139], [49, 150],
+  [43, 155], [34, 160], [23, 165], [23, 174], [22, 184], [29, 190], [40, 197], [49, 206], [73, 213]]];
+const GPTROPIC_CROSSING = [5, [[37, 140], [47, 142], [61, 149]]];
+const TROPICALONE_ROAD = [[46, 0], [40, 11], [43, 21], [41, 43], [49, 72], [45, 98], [52, 132],
+  [46, 157], [48, 194], [46, 212], [49, 225], [46, 245], [50, 287], [52, 316], [44, 347]];
+const FOREST_PAINTED_CORRIDORS = {
+  2: {
+    city: [[3.6, [[42, 15], [47, 25], [48, 31], [42, 38], ...GPTROPIC_ROAD_SOUTH]], GPTROPIC_CROSSING, GPTROPIC_RIVER],
+    wilds: [[3.6, [[40, 12], [48, 20], [50, 27], [45, 35], ...GPTROPIC_ROAD_SOUTH]], GPTROPIC_CROSSING, GPTROPIC_RIVER],
+  },
+  3: {
+    city: [[4, [[26, 24], [38, 34], [44, 48], [48, 70], [51, 103], [55, 150], [50, 167], [49, 186], [52, 214]]],
+      [8, [[0, 148], [24, 153], [43, 160], [55, 164], [74, 173], [100, 181]]]],
+    wilds: [[3, [[99, 14], [82, 23], [67, 34], [53, 46], [45, 55], [42, 62], [50, 73], [55, 82], [52, 91], [45, 100], [32, 112]]],
+      [7, [[0, 139], [22, 144], [43, 149], [63, 155], [81, 165], [100, 179]]]],
+  },
+  7: {
+    city: [[5, [[29, 40], [40, 43], [49, 52], [48, 74], [47, 91], [51, 112], [54, 131], [52, 158], [46, 187], [46, 214]]],
+      [5, [[0, 132], [20, 126], [40, 118], [52, 113], [67, 105], [83, 101], [100, 97]]]],
+    wilds: [[4, [[55, 0], [51, 13], [62, 23], [60, 33], [69, 44], [54, 58], [55, 63], [44, 73], [39, 87],
+      [43, 99], [54, 116], [59, 128], [63, 148], [58, 176], [46, 214]]],
+      [4, [[18, 83], [28, 88], [36, 102], [43, 115], [51, 126], [55, 145], [62, 160], [66, 171], [61, 194], [57, 214]]],
+      [4, [[46, 127], [59, 126], [75, 118], [86, 110]]]],
+  },
+  tropicalone: {
+    city: [[6, TROPICALONE_ROAD], [8, [[0, 67], [21, 76], [44, 84], [59, 91], [79, 100], [100, 104]]],
+      [8, [[0, 211], [19, 221], [43, 234], [55, 242], [75, 250], [100, 259]]]],
+  },
+};
+// Maior proporção altura/largura entre as folhas de cada espécie.
+const FOREST_SPRITE_ASPECT = {
+  'royal-palm': 1.53, coconut: 1.42, broadleaf: 1.34, mangrove: 1.34, rainforest: 1.35, fig: 1.33,
+  'winter-spruce': 1.85, 'winter-pine': .94, 'winter-fir': 1.34,
+  'winter-larch': 1.29, 'winter-birch': .72, 'winter-krummholz': .51,
+};
+
+function forestCorridorOverlapsTree(point, width, art, [clearance, path]) {
+  const left = point.x - width / 2 - clearance;
+  const right = point.x + width / 2 + clearance;
+  const top = point.y - (width * FOREST_SPRITE_ASPECT[art] + clearance) / Y_TO_X_SCALE;
+  const bottom = point.y + clearance / Y_TO_X_SCALE;
+  return path.slice(1).some(([bx, by], i) => {
+    const [ax, ay] = path[i];
+    const dx = bx - ax, dy = by - ay;
+    if ((!dx && (ax < left || ax > right)) || (!dy && (ay < top || ay > bottom))) return false;
+    const tx = dx ? [(left - ax) / dx, (right - ax) / dx] : [0, 1];
+    const ty = dy ? [(top - ay) / dy, (bottom - ay) / dy] : [0, 1];
+    return Math.max(0, Math.min(...tx), Math.min(...ty)) <= Math.min(1, Math.max(...tx), Math.max(...ty));
+  });
+}
+
+function forestSegmentDistance(point, a, b) {
+  const dx = b.x - a.x, dy = (b.y - a.y) * Y_TO_X_SCALE;
+  const px = point.x - a.x, py = (point.y - a.y) * Y_TO_X_SCALE;
+  const t = Math.max(0, Math.min(1, (px * dx + py * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(px - dx * t, py - dy * t);
+}
+
+function forestCanGrow(region, point, art) {
+  const { x, y } = point;
+  const species = FOREST_SPECIES[art];
+  const spacing = region.layout ? species.spacing * 0.58 : species.spacing;
+  const canopyClearance = region.layout ? species.width * 0.4 : 0;
+  const maxWidth = (point.w || species.width) * (region.layout ? 1.8 : region.winter ? WINTER_TREE_SIZE : 1);
+  if (region.corridors?.some(corridor => forestCorridorOverlapsTree(point, maxWidth, art, corridor))) return false;
+  if (onMapBridge(x, y, region.mapId, region.mapSet)) return false;
+  if (nearWater(x, y, region.mapId, region.mapSet, 5)) return false;
+  if (region.mapId === 'wilds' && paintedProblem(x, y, region.mapSet)) return false;
+  if (region.mapId === 'city' && forestDistance(MANOR_DOOR, point) < 13 + canopyClearance) return false;
+  if (region.layout?.clear.some(([left, top, right, bottom]) =>
+    x + canopyClearance > left && x - canopyClearance < right && y >= top && y <= bottom + canopyClearance)) return false;
+  if (region.layout?.water.some(path => path.slice(1).some(([bx, by], i) =>
+    forestSegmentDistance(point, { x: path[i][0], y: path[i][1] }, { x: bx, y: by }) < 5 + canopyClearance * 0.55))) return false;
+  if (PATH_NODES.some(node => node.links.some(index => forestSegmentDistance(point, node, PATH_NODES[index]) < 3.2))) return false;
+  if (state.buildings.some(building => buildingMapId(building) === region.mapId &&
+      (isSingleMap() || (building.mapSet || 1) === region.mapSet) && forestDistance(building, point) < 8 + canopyClearance * 0.5)) return false;
+  const spacingScale = region.layout ? 0.58 : 1;
+  const dy = 8 / Y_TO_X_SCALE;
+  for (const tree of forestInRect(region, x - 8, y - dy, x + 8, y + dy)) {
+    if (tree.pile === null && forestDistance(tree, point) < Math.max(spacing, FOREST_SPECIES[tree.art].spacing * spacingScale)) return false;
+  }
+  return true;
+}
+
 const FOREST_STAGES = [0, 0.25, 0.60, 1];
+const FOREST_ART_STAGES = ['sapling', 'young', 'developing', 'mature'];
+const FOREST_ART_PATH = 'public/art/forestry-v01/';
 const FOREST_POLICIES = {
   preservation: { name: 'Preservação', minStage: 3 },
   sustainable: { name: 'Sustentável', minStage: 2 },
@@ -1165,7 +1328,8 @@ function addForestTree(region, art, point, mature = false) {
   const growMinutes = species.days * 1440;
   const maxWood = species.min + Math.floor(Math.random() * (species.max - species.min + 1));
   const tree = {
-    id: ++forestSequence, art, x: point.x, y: point.y, width: point.w || species.width,
+    id: ++forestSequence, art, x: point.x, y: point.y,
+    width: (point.w || species.width) * (region.layout ? 1.4 + Math.random() * 0.4 : region.winter ? WINTER_TREE_SIZE : 1),
     bornAt: state.minutes - (mature ? growMinutes : 0), growMinutes, maxWood,
     resistance: 2 + species.tier, harvested: 0, reservedBy: null, pile: null,
   };
@@ -1184,29 +1348,18 @@ function removeForestEntry(region, tree) {
   if (!cell.size) region.cells.delete(key);
 }
 
-function spawnForestTree(region, center = null, mature = false) {
+function spawnForestTree(region, center = null, mature = false, species = null) {
   if (region.count >= region.cap) return false;
-  for (let attempt = 0; attempt < 24; attempt++) {
-    const x = center ? center.x + (Math.random() - 0.5) * 48 : 6 + Math.random() * 88;
-    const y = center ? center.y + (Math.random() - 0.5) * 56 : 6 + Math.random() * (region.maxY - 12);
-    if (x < 6 || x > 94 || y < 6 || y > region.maxY - 6) continue;
+  for (let attempt = 0; attempt < 30; attempt++) {
+    const grove = !center && region.layout ? pick(region.layout.groves) : null;
+    const x = center ? center.x + (Math.random() - 0.5) * 48
+      : grove ? grove[0] + (Math.random() - 0.5) * 31 : 6 + Math.random() * 88;
+    const y = center ? center.y + (Math.random() - 0.5) * 56
+      : grove ? grove[1] + (Math.random() - 0.5) * 44 : 6 + Math.random() * (region.maxY - 12);
+    if (x < 4 || x > 96 || y < 6 || y > region.maxY - 4) continue;
+    const art = species || pick(region.species);
     const point = { x, y };
-    if (nearWater(x, y, region.mapId, region.mapSet, 5)) continue;
-    if (region.mapId === 'wilds' && paintedProblem(x, y, region.mapSet)) continue;
-    if (PATH_NODES.some(node => node.links.some(index => {
-      const end = PATH_NODES[index];
-      const dx = end.x - node.x, dy = (end.y - node.y) * Y_TO_X_SCALE;
-      const px = x - node.x, py = (y - node.y) * Y_TO_X_SCALE;
-      const t = Math.max(0, Math.min(1, (px * dx + py * dy) / (dx * dx + dy * dy || 1)));
-      return Math.hypot(px - dx * t, py - dy * t) < 3;
-    }))) continue;
-    if (state.buildings.some(building => buildingMapId(building) === region.mapId &&
-        (isSingleMap() || (building.mapSet || 1) === region.mapSet) && forestDistance(building, point) < 8)) continue;
-    const art = pick(region.species);
-    const spacing = FOREST_SPECIES[art].spacing;
-    const dy = 8 / Y_TO_X_SCALE;
-    if ([...forestInRect(region, x - 8, y - dy, x + 8, y + dy)].some(tree => tree.pile === null &&
-        forestDistance(tree, point) < Math.max(spacing, FOREST_SPECIES[tree.art].spacing))) continue;
+    if (!forestCanGrow(region, point, art)) continue;
     addForestTree(region, art, point, mature);
     return true;
   }
@@ -1223,16 +1376,29 @@ function initializeForest() {
   const mapSets = isSingleMap() ? [currentMapSet] : [1, 2];
   for (const mapSet of mapSets) for (const mapId of isSingleMap() ? ['city'] : ['city', 'wilds']) {
     const wilds = mapId === 'wilds';
+    const layoutKey = isSingleMap() ? 'tropicalone' : mapArt;
+    const layout = TROPICAL_FOREST_LAYOUTS[layoutKey]?.[mapId];
+    const winter = layoutKey === 7;
+    const density = winter ? WINTER_FOREST_DENSITY : 1;
+    const cap = layout ? (isSingleMap() ? 180 : wilds ? 136 : 108) : (wilds ? 100 : 65);
     const region = {
-      mapId, mapSet, cells: new Map(), count: 0, cap: wilds ? 100 : 65, lastRegeneration: Math.floor(state.minutes / 1440),
+      layout, winter, corridors: FOREST_PAINTED_CORRIDORS[layoutKey]?.[mapId],
+      mapId, mapSet, cells: new Map(), count: 0, cap: Math.round(cap * density),
+      lastRegeneration: Math.floor(state.minutes / 1440),
       maxY: isSingleMap() ? 335 : 196,
-      species: wilds
-        ? ['rainforest', 'rainforest', 'fig', 'broadleaf', 'mangrove', 'royal-palm', 'coconut']
-        : ['royal-palm', 'coconut', 'coconut', 'broadleaf', 'mangrove', 'rainforest', 'fig'],
+      species: winter ? WINTER_FOREST_SPECIES : wilds
+        ? ['rainforest', 'rainforest', 'rainforest', 'fig', 'fig', 'broadleaf', 'mangrove', 'royal-palm', 'coconut']
+        : ['broadleaf', 'broadleaf', 'rainforest', 'rainforest', 'fig', 'mangrove', 'royal-palm', 'coconut'],
     };
     forestRegions.set(mapId + ':' + mapSet, region);
-    for (const spot of SCATTER_TREES[mapArt]?.[mapId] || []) addForestTree(region, spot.art, spot, true);
-    for (let i = 0; i < (wilds ? 38 : 24); i++) spawnForestTree(region, null, true);
+    for (const spot of SCATTER_TREES[mapArt]?.[mapId] || []) {
+      if (forestCanGrow(region, spot, spot.art)) addForestTree(region, spot.art, spot, true);
+    }
+    if (winter) for (const species of region.species) spawnForestTree(region, null, true, species);
+    const initialTrees = Math.round((layout ? (isSingleMap() ? 135 : wilds ? 105 : 84) : (wilds ? 38 : 24)) * density);
+    for (let attempt = 0; attempt < initialTrees + 16 && region.count < initialTrees; attempt++) {
+      spawnForestTree(region, null, true);
+    }
   }
 }
 
@@ -1249,13 +1415,14 @@ function renderScatterTrees() {
   const right = left + scene.clientWidth / (world.offsetWidth * zoom) * 100;
   const bottom = top + scene.clientHeight / (world.offsetHeight * zoom) * WORLD_Y_UNITS;
   const visible = new Set();
-  for (const tree of forestInRect(region, left - 8, top, right + 8, bottom + 42)) {
-    if (tree.x < left - 8 || tree.x > right + 8 || tree.y < top || tree.y > bottom + 42) continue;
+  for (const tree of forestInRect(region, left - 12, top, right + 12, bottom + 58)) {
+    if (tree.x < left - 12 || tree.x > right + 12 || tree.y < top || tree.y > bottom + 58) continue;
     visible.add(tree.id);
     let sprite = forestSprites.get(tree.id);
     if (!sprite || sprite.parentElement !== layer) {
       sprite = document.createElement('img');
       sprite.className = 'scatter-tree';
+      if (region.winter) sprite.classList.add('winter-tree');
       sprite.alt = '';
       sprite.draggable = false;
       sprite.style.left = tree.x + '%';
@@ -1265,19 +1432,49 @@ function renderScatterTrees() {
       forestSprites.set(tree.id, sprite);
     }
     const pile = tree.pile !== null;
-    const source = pile ? 'icon-logs-photo-v01.png' : 'scatter-trees/' + tree.art + '.png';
+    const stage = forestStage(tree);
+    const matureTropical = stage === 3 && region.layout;
+    const treeArt = matureTropical
+      ? (FOREST_ORIGINAL_CANOPIES.has(tree.art) ? 'public/art/forestry-v02/' + tree.art + '-mature.png' : 'public/art/scatter-trees/' + tree.art + '.png')
+      : FOREST_ART_PATH + tree.art + '-' + FOREST_ART_STAGES[stage] + '.png';
+    const source = pile ? 'public/art/icon-logs-photo-v01.png'
+      : region.winter ? `public/art/forestry-winter-v01/${tree.art}-${FOREST_ART_STAGES[stage]}.png` : treeArt;
     if (sprite.dataset.source !== source) {
       sprite.dataset.source = source;
-      sprite.src = 'public/art/' + source;
-      sprite.style.width = (pile ? 2.5 : tree.width) + '%';
+      sprite.src = source;
+      sprite.style.width = (pile ? 2.5 : tree.width * (region.winter ? WINTER_GROWTH_SCALE[stage] : 1)) + '%';
       sprite.classList.toggle('forest-logs', pile);
     }
-    sprite.title = pile ? format(tree.pile) + ' de madeira no chão' : (forestStage(tree) + 1) * 25 + '% de crescimento · ' + format(Math.max(0, forestYield(tree) - tree.harvested)) + ' de madeira disponível';
+    sprite.title = pile ? format(tree.pile) + ' de madeira no chão' : (stage + 1) * 25 + '% de crescimento · ' + format(Math.max(0, forestYield(tree) - tree.harvested)) + ' de madeira disponível';
   }
   for (const [id, sprite] of forestSprites) if (!visible.has(id)) {
     sprite.remove();
     forestSprites.delete(id);
   }
+}
+
+function playForestImpact(tree, actor) {
+  const sprite = forestSprites.get(tree.id);
+  if (!sprite?.parentElement || !sprite.naturalWidth || options.trees === 0) return;
+  const layer = sprite.parentElement;
+  const falling = sprite.cloneNode();
+  const direction = actor.x <= tree.x ? 1 : -1;
+  const dust = document.createElement('img');
+  const growth = (forestStage(tree) + 1) / 4;
+  const distance = Math.min(13, tree.width * sprite.naturalHeight / sprite.naturalWidth * 0.6 * growth);
+  falling.classList.add('forest-falling');
+  falling.style.setProperty('--forest-fall-angle', direction * 76 + 'deg');
+  dust.src = FOREST_ART_PATH + 'impact-dust.png';
+  dust.alt = '';
+  dust.draggable = false;
+  dust.className = 'forest-impact-dust';
+  dust.style.left = Math.max(0, Math.min(100, tree.x + direction * distance)) + '%';
+  dust.style.top = sprite.style.top;
+  dust.style.width = Math.max(2, tree.width * 0.65 * growth) + '%';
+  dust.style.zIndex = sprite.style.zIndex;
+  layer.append(falling, dust);
+  falling.addEventListener('animationend', () => falling.remove(), { once: true });
+  dust.addEventListener('animationend', () => dust.remove(), { once: true });
 }
 
 function forestTrunkAt(x, y, mapId, mapSet, radius = 0.8) {
@@ -1347,9 +1544,513 @@ function openManorInventory() {
     say('Carregue uma partida para abrir o inventário do Casarão.');
     return;
   }
-  renderManorInventory();
+  manorWindowView = 'inventory'; // o casarão sempre abre no Inventário
+  renderManorWindow();
   $('#inventory-layer').hidden = false;
-  $('#inventory-close').focus();
+  $('#inventory-close')?.focus();
+}
+
+let manorWindowView = 'inventory';
+let manorRoomSelected = 'hall';
+let manorGridSnap = true;
+const MANOR_ROOMS = [
+  { id: 'hall', name: 'Salão Principal', purpose: 'Prestígio e liderança', cost: null },
+  { id: 'bedroom', name: 'Quarto do Barão', purpose: 'Conforto e recuperação', cost: null },
+  { id: 'library', name: 'Biblioteca', purpose: 'Conhecimento e pesquisa', cost: null },
+  { id: 'hero-quarters', name: 'Aposentos dos Heróis', purpose: 'Descanso e recuperação', cost: { gold: 180, wood: 120, stone: 60 } },
+  { id: 'war-room', name: 'Sala de Guerra', purpose: 'Estratégia militar', cost: { gold: 220, wood: 100, stone: 100 } },
+  { id: 'office', name: 'Escritório Administrativo', purpose: 'Gestão econômica', cost: { gold: 200, wood: 140, stone: 50 } },
+  { id: 'banquet', name: 'Sala de Banquetes', purpose: 'Alimentação e moral', cost: { gold: 240, wood: 150, stone: 80 } },
+  { id: 'armory', name: 'Arsenal Privado', purpose: 'Preparação militar', cost: { gold: 260, wood: 80, stone: 160 } },
+  { id: 'maps', name: 'Sala de Mapas', purpose: 'Exploração e logística', cost: { gold: 190, wood: 100, stone: 60 } },
+  { id: 'treasury', name: 'Tesouraria', purpose: 'Administração financeira', cost: { gold: 300, wood: 90, stone: 180 } },
+  { id: 'trophy', name: 'Salão de Troféus', purpose: 'Prestígio e reputação', cost: { gold: 220, wood: 100, stone: 120 } },
+  { id: 'garden', name: 'Jardim Interno', purpose: 'Bem-estar e moral', cost: { gold: 160, wood: 80, stone: 90 } },
+];
+// Mobiliário do casarão: receitas consomem o estoque comum e as capacidades contam apenas quando instaladas.
+const MANOR_FURNITURE = [
+  { id: 'wood-box', name: 'Caixa de madeira', rooms: ['hall','bedroom','library','hero-quarters','office','banquet','armory','maps','treasury','trophy','garden'], storage: 25, recipe: { gold: 8, wood: 18 }, bonus: 'Armazenamento geral' },
+  { id: 'simple-chest', name: 'Baú simples', rooms: ['hall','bedroom','library','hero-quarters','office','banquet','armory','maps','treasury','trophy'], storage: 50, recipe: { gold: 18, wood: 36 }, bonus: 'Armazenamento geral' },
+  { id: 'reinforced-chest', name: 'Baú reforçado', rooms: ['hall','bedroom','library','hero-quarters','office','banquet','armory','maps','treasury','trophy'], storage: 100, recipe: { gold: 35, wood: 50, iron: 2 }, bonus: 'Armazenamento geral' },
+  { id: 'iron-chest', name: 'Baú de ferro', rooms: ['hall','bedroom','library','hero-quarters','office','banquet','armory','maps','treasury','trophy'], storage: 150, recipe: { gold: 55, wood: 30, iron: 4 }, bonus: 'Armazenamento geral' },
+  { id: 'storage-cabinet', name: 'Armário de armazenamento', rooms: ['hall','bedroom','library','hero-quarters','office','banquet','armory','maps','treasury','trophy'], storage: 200, recipe: { gold: 70, wood: 100, stone: 20 }, bonus: 'Armazenamento geral' },
+  { id: 'material-shelf', name: 'Estante de armazenamento', rooms: ['library','office','armory','maps'], storage: 150, recipe: { gold: 45, wood: 80 }, bonus: 'Armazenamento de materiais' },
+  { id: 'weapon-cabinet', name: 'Armário de armas', rooms: ['armory','hero-quarters'], storage: 50, recipe: { gold: 35, wood: 55, stone: 10 }, bonus: 'Armazenamento de armas' },
+  { id: 'wardrobe', name: 'Guarda-roupa', rooms: ['bedroom','hero-quarters'], storage: 50, recipe: { gold: 25, wood: 65 }, bonus: 'Armazenamento de vestimentas' },
+  { id: 'small-safe', name: 'Pequeno cofre', rooms: ['treasury','office'], goldStorage: 500, recipe: { gold: 90, wood: 20, iron: 6 }, bonus: 'Armazenamento de ouro' },
+  { id: 'reinforced-safe', name: 'Cofre reforçado', rooms: ['treasury'], goldStorage: 2000, recipe: { gold: 180, wood: 30, iron: 12 }, bonus: 'Armazenamento de ouro' },
+  { id: 'steel-vault', name: 'Grande cofre de aço', rooms: ['treasury'], goldStorage: 5000, recipe: { gold: 320, wood: 35, steel: 18 }, bonus: 'Armazenamento de ouro' },
+  { id: 'cold-cabinet', name: 'Armário refrigerado por cristal', rooms: ['banquet','bedroom'], storage: 100, recipe: { gold: 100, wood: 70, iron: 3, ember: 1 }, bonus: 'Armazenamento de alimentos' },
+  { id: 'throne', name: 'Trono de madeira', rooms: ['hall'], recipe: { gold: 45, wood: 80 }, attributes: { leadership: 2 }, bonus: '+2 Liderança' },
+  { id: 'ornate-throne', name: 'Trono ornamentado', rooms: ['hall'], recipe: { gold: 120, wood: 100, stone: 45 }, attributes: { leadership: 5, prestige: 2 }, bonus: '+5 Liderança · +2 Prestígio' },
+  { id: 'luxury-bed', name: 'Cama confortável', rooms: ['bedroom','hero-quarters'], recipe: { gold: 50, wood: 90 }, attributes: { comfort: 3 }, bonus: 'Recuperação e +3 Conforto' },
+  { id: 'desk', name: 'Escrivaninha', rooms: ['office'], recipe: { gold: 35, wood: 70 }, attributes: { administration: 2 }, bonus: '+2 Administração' },
+  { id: 'bookcase', name: 'Estante de livros', rooms: ['library'], recipe: { gold: 45, wood: 85 }, attributes: { knowledge: 2 }, bonus: '+2 Conhecimento' },
+  { id: 'strategy-table', name: 'Mesa de estratégia', rooms: ['war-room'], recipe: { gold: 55, wood: 90 }, attributes: { strategy: 3 }, bonus: '+3 Estratégia' },
+  { id: 'map-table', name: 'Mesa cartográfica', rooms: ['maps'], recipe: { gold: 50, wood: 85 }, attributes: { strategy: 2, administration: 1 }, bonus: '+2 Estratégia · +1 Administração' },
+  { id: 'banquet-table', name: 'Mesa de banquetes', rooms: ['banquet'], recipe: { gold: 60, wood: 110 }, attributes: { moral: 3, comfort: 1 }, bonus: '+3 Moral · +1 Conforto' },
+  { id: 'fireplace', name: 'Lareira', rooms: ['bedroom','hero-quarters','hall'], recipe: { gold: 40, stone: 65 }, attributes: { comfort: 2 }, bonus: '+2 Conforto' },
+  { id: 'ornate-rug', name: 'Tapete ornamentado', rooms: ['hall','bedroom','library','hero-quarters','office','banquet','armory','maps','treasury','trophy','garden'], recipe: { gold: 30, wood: 20 }, attributes: { comfort: 3 }, bonus: '+3 Conforto' },
+  { id: 'oil-painting', name: 'Pintura a óleo', rooms: ['hall','bedroom','library','hero-quarters','office','banquet','armory','maps','treasury','trophy'], recipe: { gold: 55, wood: 25 }, attributes: { prestige: 3 }, bonus: '+3 Prestígio' },
+  { id: 'marble-statue', name: 'Estátua de mármore', rooms: ['hall','garden'], recipe: { gold: 80, marble: 75 }, attributes: { prestige: 5 }, bonus: '+5 Prestígio' },
+  { id: 'monster-trophy', name: 'Cabeça de monstro empalhada', rooms: ['trophy'], attributes: { prestige: 2, strategy: 1 }, bonus: '+2 Prestígio · +1 Estratégia' },
+  { id: 'crystal-case', name: 'Cristaleira', rooms: ['banquet'], recipe: { gold: 45, wood: 40, stone: 15 }, attributes: { comfort: 3 }, bonus: '+3 Conforto' },
+  { id: 'musical-instrument', name: 'Instrumento musical', rooms: ['hall','banquet'], recipe: { gold: 60, wood: 45 }, attributes: { moral: 3 }, bonus: '+3 Moral' },
+  { id: 'globe', name: 'Globo cartográfico', rooms: ['maps','library'], recipe: { gold: 55, wood: 35 }, attributes: { knowledge: 1, administration: 1 }, bonus: '+1 Conhecimento · +1 Administração' },
+  { id: 'abacus', name: 'Ábaco', rooms: ['office'], recipe: { gold: 22, wood: 24 }, attributes: { administration: 2 }, bonus: '+2 Administração' },
+  { id: 'clock', name: 'Relógio mecânico', rooms: ['office'], recipe: { gold: 65, wood: 20, iron: 5 }, attributes: { administration: 2 }, bonus: '+2 Administração' },
+  { id: 'weapon-rack', name: 'Suporte de armas', rooms: ['armory'], recipe: { gold: 42, wood: 60, iron: 3 }, attributes: { strategy: 3 }, bonus: '+3 Estratégia' },
+  { id: 'arcane-bookcase', name: 'Estante de tomos arcanos', rooms: ['library'], recipe: { gold: 78, wood: 65, ember: 2 }, attributes: { knowledge: 3 }, bonus: '+3 Conhecimento' },
+  { id: 'mordavia-map', name: 'Mapa de Mordavia', rooms: ['maps'], recipe: { gold: 40, wood: 18 }, attributes: { strategy: 3 }, bonus: '+3 Estratégia' },
+  { id: 'document-archive', name: 'Arquivo de documentos', rooms: ['office','treasury'], recipe: { gold: 35, wood: 42 }, attributes: { administration: 2 }, bonus: '+2 Administração' },
+  { id: 'alchemy-bench', name: 'Bancada alquímica', rooms: ['library','office'], recipe: { gold: 75, wood: 50, ember: 2 }, attributes: { knowledge: 2, administration: 2 }, bonus: '+2 Conhecimento · +2 Administração' },
+  { id: 'tapestry', name: 'Tapeçaria', rooms: ['hall','bedroom','hero-quarters','banquet'], recipe: { gold: 45, wood: 14, leatherStrip: 2 }, attributes: { moral: 3 }, bonus: '+3 Moral' },
+  { id: 'hydra-skull', name: 'Crânio de hidra', rooms: ['trophy'], attributes: { prestige: 5 }, bonus: '+5 Prestígio' },
+  { id: 'beast-fang', name: 'Presa de lobo mordaviano', rooms: ['trophy'], attributes: { prestige: 3, strategy: 3 }, bonus: '+3 Prestígio · +3 Estratégia' },
+  { id: 'corrupt-crystal', name: 'Cristal arcano corrompido', rooms: ['trophy','library'], attributes: { knowledge: 3 }, bonus: '+3 Conhecimento' },
+  { id: 'legendary-shell', name: 'Carapaça lendária', rooms: ['trophy'], attributes: { strategy: 3 }, bonus: '+3 Estratégia' },
+  { id: 'commander-banner', name: 'Estandarte do comandante derrotado', rooms: ['trophy','war-room'], attributes: { leadership: 5 }, bonus: '+5 Liderança' },
+  { id: 'mordavia-relic', name: 'Relíquia de Mordavia', rooms: ['trophy','library'], attributes: { knowledge: 5 }, bonus: '+5 Conhecimento' },
+
+];
+const MANOR_QUALITY = [
+  { name: 'Rústico', multiplier: 1 }, { name: 'Comum', multiplier: 1.25 },
+  { name: 'Refinado', multiplier: 1.5 }, { name: 'Superior', multiplier: 2 },
+  { name: 'Luxuoso', multiplier: 2.5 }, { name: 'Obra-prima', multiplier: 3 },
+];
+const MANOR_ART = 'public/art/manor-furniture-v01/';
+const MANOR_LARGE = new Set(['storage-cabinet', 'weapon-cabinet', 'wardrobe', 'steel-vault', 'cold-cabinet', 'luxury-bed', 'strategy-table', 'map-table', 'banquet-table', 'alchemy-bench']);
+const MANOR_FLAT = new Set(['ornate-rug']);
+const MANOR_ORDERS_CAPTION = { room: 'Construção', expansion: 'Ampliação', furniture: 'Fabricação' };
+let manorPlacement = null;
+
+const manorDefinition = id => MANOR_FURNITURE.find(item => item.id === id);
+const manorTier = item => MANOR_QUALITY[item.tier || 0];
+const manorFootprint = item => {
+  const [width, height] = MANOR_LARGE.has(item.id) ? [19, 16] : MANOR_FLAT.has(item.id) ? [26, 19] : [12, 10];
+  return item.rotation % 180 ? [height, width] : [width, height];
+};
+const manorRoomHeight = room => manorData().expandedRooms.includes(room) ? 145 : 100;
+function manorBounds(item) {
+  const [width, height] = manorFootprint(item);
+  return { left: item.x - width / 2, right: item.x + width / 2, top: item.y - height / 2, bottom: item.y + height / 2 };
+}
+
+function manorPlacementValid(candidate, furniture, height) {
+  const rect = manorBounds(candidate);
+  if (rect.left < 3 || rect.right > 97 || rect.top < 5 || rect.bottom > height - 5) return false;
+  const intersects = (a,b,padding = 0) => a.left < b.right + padding && a.right > b.left - padding &&
+    a.top < b.bottom + padding && a.bottom > b.top - padding;
+  if (MANOR_FLAT.has(candidate.id)) return true;
+  if (intersects(rect, { left: 44, right: 56, top: height - 20, bottom: height })) return false;
+  const others = furniture.filter(item => item.uid !== candidate.uid && item.room === candidate.room && !MANOR_FLAT.has(item.id)).map(manorBounds);
+  if (others.some(other => intersects(rect, other, 1))) return false;
+  const bounds = [...others, rect];
+  const traversable = (x,y) => bounds.every(b => x < b.left - 1 || x > b.right + 1 || y < b.top - 1 || y > b.bottom + 1);
+  const columns = 19, rows = Math.floor(height / 5) - 1;
+  const queue = [[9,rows-1]];
+  const seen = new Set([9 + (rows-1) * columns]);
+  for (let index = 0; index < queue.length; index++) {
+    const [col,row] = queue[index];
+    for (const [c,r] of [[col-1,row],[col+1,row],[col,row-1],[col,row+1]]) {
+      const key = c + r * columns;
+      if (c < 0 || c >= columns || r < 0 || r >= rows || seen.has(key) || !traversable(5+c*5,5+r*5)) continue;
+      seen.add(key); queue.push([c,r]);
+    }
+  }
+  return bounds.every(b => queue.some(([c,r]) => {
+    const x = 5+c*5, y = 5+r*5;
+    return Math.hypot(Math.max(b.left-x, x-b.right, 0), Math.max(b.top-y, y-b.bottom, 0)) <= 8;
+  }));
+}
+
+const canWorkManorProject = worker => worker.alive && !worker.workplace && worker.buildSite == null &&
+  !worker.manorJob && !worker.carrying && !worker.forestWood && (!worker.profession || ['builder','carpenter','blacksmith'].includes(worker.profession)) &&
+  !(worker.drinkUntil > state.minutes);
+
+function advanceManorProjects(minutes) {
+  const manor = manorData();
+  const order = manor.orders[0];
+  if (!order || !isDone(manor)) return;
+  const assigned = state.workers.find(worker => worker.id === order.workerId);
+  const worker = assigned && canWorkManorProject(assigned) ? assigned : state.workers.find(canWorkManorProject);
+  order.workerId = worker?.id;
+  updateManorOrderStatus();
+  if (!worker || (worker.mapId || 'city') !== 'city' || !isAt(worker, MANOR_DOOR) ||
+      worker.route?.length || worker.finalPoint || worker.drinkUntil > state.minutes) return;
+  order.remaining -= minutes * (1 + gearBonus(worker, 'build'));
+  updateManorOrderStatus();
+  if (order.remaining > 0) return;
+  manor.orders.shift();
+  if (order.kind === 'furniture') manor.furnitureInventory.push({ id: order.id, tier: order.tier });
+  if (order.kind === 'room') manor.rooms.push(order.id);
+  if (order.kind === 'expansion') manor.expandedRooms.push(order.id);
+  worker.wait = 0; worker.actionTime = 0;
+  say(order.name + ' · concluído.');
+  if (!$('#inventory-layer').hidden && manorWindowView === 'customize') renderManorCustomization();
+}
+
+function manorProjectRoutine(actor) {
+  const order = manorData().orders[0];
+  if (order?.workerId !== actor.id || !canWorkManorProject(actor) || !isDone(MANOR())) return false;
+  actor.task = MANOR_ORDERS_CAPTION[order.kind] + ' · ' + order.name;
+  actor.headingToWork = false;
+  if (travelToMap(actor, 'city', actor.mapSet || 1)) return true;
+  if (!isAt(actor, MANOR_DOOR)) walkTo(actor, MANOR_DOOR);
+  else { actor.wait = 2; actor.actionTime = 2; actor.actionClock = 0; }
+  return true;
+}
+
+function manorFurnitureArt(item, className = '') {
+  const style = ' class="' + className + ' manor-finish-' + (item.tier || 0) + '"';
+  return '<img' + style + ' src="' + MANOR_ART + item.id + '.png" alt="" draggable="false">';
+}
+
+function manorData() {
+  const manor = MANOR();
+  if (!Array.isArray(manor.rooms)) manor.rooms = ['hall', 'bedroom', 'library'];
+  if (!Array.isArray(manor.furniture)) manor.furniture = [];
+  if (!Array.isArray(manor.furnitureInventory)) manor.furnitureInventory = [];
+  manor.orders ||= [];
+  manor.expandedRooms ||= [];
+  manor.nextFurnitureId ||= 0;
+  return manor;
+}
+function manorFurnitureCapacity() { return manorData().furniture.reduce((sum, item) => {
+  const def = manorDefinition(item.id);
+  return sum + (def?.goldStorage ? 0 : def?.storage || 0);
+}, 0); }
+const manorGoldCapacity = () => manorData().furniture.reduce((sum, item) => sum + (manorDefinition(item.id)?.goldStorage || 0), 0);
+function manorTotals(room = null) {
+  const diminishing = [1, .5, .25, .1, 0];
+  const uses = new Map();
+  const total = {};
+  manorData().furniture.filter(item => !room || item.room === room)
+    .sort((a,b) => (b.tier || 0) - (a.tier || 0)).forEach(item => {
+    const key = `${item.room}:${item.id}`;
+    const index = uses.get(key) || 0;
+    uses.set(key, index + 1);
+    const efficiency = diminishing[Math.min(index, diminishing.length - 1)];
+    Object.entries(manorDefinition(item.id)?.attributes || {}).forEach(([attribute, value]) => {
+      total[attribute] = (total[attribute] || 0) + value * efficiency * manorTier(item).multiplier;
+    });
+  });
+  return total;
+}
+const manorBonusMultiplier = key => 1 + Math.max(0, manorTotals()[key] || 0) / 100;
+function renderManorWindow() {
+  if (manorWindowView === 'inventory') return renderManorInventory();
+  renderManorCustomization();
+}
+
+const MANOR_VISITS = {
+  bedroom: { name: 'Descansar', key: 'comfort' },
+  'hero-quarters': { name: 'Descansar', key: 'comfort' },
+  library: { name: 'Estudar', key: 'knowledge' },
+  'war-room': { name: 'Treinar', key: 'strategy' },
+  armory: { name: 'Treinar', key: 'strategy' },
+  banquet: { name: 'Fazer uma refeição', key: 'moral' },
+};
+function assignManorVisit(heroId, room) {
+  const hero = state.heroes.find(actor => String(actor.id) === heroId && actor.alive);
+  const visit = MANOR_VISITS[room];
+  if (!hero || !visit || !(manorTotals(room)[visit.key] > 0) || hero.bountyId || hero.respondTo || hero.combatTarget) return;
+  hero.manorVisit = { room, remaining: 60 };
+  hero.route = []; hero.finalPoint = null; hero.wait = 0;
+  renderManorCustomization();
+}
+function manorVisitReady(hero) {
+  return hero.alive && hero.manorVisit && !hero.foodOrder && !hero.respondTo && !hero.combatTarget && !(hero.calm > 0) && isDone(MANOR());
+}
+function manorHeroRoutine(hero) {
+  if (!manorVisitReady(hero)) return false;
+  hero.task = MANOR_VISITS[hero.manorVisit.room].name + ' no Casarão';
+  if (travelToMap(hero, 'city', hero.mapSet || 1)) return true;
+  if (!isAt(hero, MANOR_DOOR)) walkTo(hero, MANOR_DOOR);
+  else hero.wait = 1;
+  return true;
+}
+function advanceManorVisits(minutes) {
+  for (const hero of state.heroes) {
+    if (!manorVisitReady(hero) || (hero.mapId || 'city') !== 'city' || !isAt(hero, MANOR_DOOR) || hero.route?.length || hero.finalPoint) continue;
+    const visit = hero.manorVisit;
+    const kind = MANOR_VISITS[visit.room].key;
+    const value = manorTotals(visit.room)[kind] || 0;
+    if (!value) { hero.manorVisit = null; continue; }
+    if (kind === 'comfort') hero.hp = Math.min(maxHpOf(hero), hpOf(hero) + maxHpOf(hero) * .03 * minutes * value / 20);
+    if (kind === 'moral') {
+      const food = Object.keys(HERO_FOOD).filter(id => FOOD_TYPES.some(item => item.id === id && !item.raw) && stockOf(id) >= 1)
+        .sort((a,b) => HERO_FOOD[b].satiety-HERO_FOOD[a].satiety)[0];
+      if (!food) { say('O banquete precisa de comida no depósito.'); hero.manorVisit = null; continue; }
+      changeCommodity(food,-1);
+      hero.satiety = Math.min(100, heroSatiety(hero) + HERO_FOOD[food].satiety * (1 + value / 100));
+      hero.lastMeal = food;
+      hero.manorVisit = null;
+      continue;
+    }
+    visit.remaining -= minutes;
+    if (visit.remaining > 0 && (kind !== 'comfort' || hpOf(hero) < maxHpOf(hero))) continue;
+    if (kind === 'knowledge' || kind === 'strategy') gainActorXp(hero, 10 * (1 + value / 100));
+    hero.manorVisit = null;
+  }
+}
+
+const MANOR_TROPHY_SOURCES = { wolf: 'beast-fang', nekomata: 'corrupt-crystal', troll: 'monster-trophy', hydra: 'hydra-skull',
+  'legendary-shell-beast': 'legendary-shell', commander: 'commander-banner', 'mordavia-guardian': 'mordavia-relic' };
+function awardManorTrophy(victim, killer) {
+  const id = MANOR_TROPHY_SOURCES[victim.kind];
+  if (!id || !killer || !state.heroes.includes(killer)) return;
+  const manor = manorData();
+  manor.trophies ||= [];
+  if (manor.trophies.includes(id)) return;
+  manor.trophies.push(id);
+  manor.furnitureInventory.push({ id, tier: 0, owner: killer.id });
+  say(killer.name + ' trouxe um troféu ao Casarão · ' + manorDefinition(id).name);
+}
+
+let manorQualitySelected = 0;
+function manorCraftDuration(item, tier) {
+  return 30 + Math.ceil(Object.values(item.recipe).reduce((sum, qty) => sum + qty, 0) / 4) + tier * 20;
+}
+function manorRecipeCost(item, tier) {
+  return Object.fromEntries(Object.entries(item.recipe).map(([id, qty]) => [id, Math.ceil(qty * (1 + tier * .25))]));
+}
+function manorCostLabel(recipe) {
+  const extras = Object.entries(recipe).filter(([id]) => !['gold','wood','stone'].includes(id));
+  return costHTML(recipe.gold || 0, recipe.wood || 0, recipe.stone || 0) +
+    extras.map(([id, qty]) => ' · ' + format(qty) + ' ' + (id === 'marble' ? 'Mármore' : workshopName(id))).join('');
+}
+function manorTransferGold(deposit) {
+  const manor = manorData();
+  const qty = deposit ? Math.min(state.gold, manorGoldCapacity() - (manor.protectedGold || 0)) : (manor.protectedGold || 0);
+  if (qty <= 0) return;
+  const movement = deposit ? qty : -qty;
+  manor.protectedGold = money((manor.protectedGold || 0) + movement);
+  state.gold = money(state.gold - movement);
+  updateHud(); renderManorCustomization();
+}
+function renderManorCustomization() {
+  const container = $('#inventory-content');
+  const manor = manorData();
+  const selectedRoom = MANOR_ROOMS.find(room => room.id === manorRoomSelected && manor.rooms.includes(room.id)) || MANOR_ROOMS[0];
+  manorRoomSelected = selectedRoom.id;
+  const objects = manor.furniture.filter(item => item.room === selectedRoom.id);
+  const roomButtons = MANOR_ROOMS.filter(item => manor.rooms.includes(item.id)).map(room =>
+    `<button class="manor-room-tab${room === selectedRoom ? ' active' : ''}" data-manor-room="${room.id}" type="button">${room.name}</button>`).join('');
+  const roomExpansion = MANOR_ROOMS.filter(item => item.cost && !manor.rooms.includes(item.id) &&
+    !manor.orders.some(order => order.kind === 'room' && order.id === item.id)).map(item =>
+    `<button class="manor-room-build" data-manor-build-room="${item.id}" type="button"><b>Construir ${item.name}</b><small>${manorCostLabel(item.cost)} · 240 min</small></button>`).join('');
+  const canExpand = !manor.expandedRooms.includes(selectedRoom.id) && !manor.orders.some(order => order.kind === 'expansion' && order.id === selectedRoom.id);
+  const placed = objects.map(item => {
+    const def = manorDefinition(item.id);
+    if (!def) return '';
+    return `<button class="manor-placed-object" data-manor-object="${item.uid}" type="button"
+      style="--object-width:${manorFootprint({...item, rotation: 0})[0]}%;--object-rotation:${item.rotation || 0}deg"
+      aria-label="${def.name}" title="${def.name} · ${manorTier(item).name} · ${def.bonus || ''}">
+      ${manorFurnitureArt(item)}
+      ${MANOR_FLAT.has(item.id) ? `<i data-manor-rotate="${item.uid}" title="Girar">↻</i>` : ''}
+      <i data-manor-remove="${item.uid}" title="Guardar">×</i></button>`;
+  }).join('');
+  const tier = manorQualitySelected;
+  const available = MANOR_FURNITURE.filter(item => item.recipe && item.rooms.includes(selectedRoom.id));
+  const catalog = available.map(item => `<article class="manor-catalog-card">${manorFurnitureArt({ id:item.id, tier }, 'manor-catalog-image')}
+    <div><b>${item.name}</b><small>${item.bonus || 'Decoração'}${item.storage || item.goldStorage ? ' · +' + format(item.storage || item.goldStorage) : ''}</small></div>
+    <button type="button" data-manor-buy="${item.id}">Fabricar<br><small>${manorCostLabel(manorRecipeCost(item,tier))} · ${manorCraftDuration(item,tier)} min</small></button></article>`).join('');
+  const stash = manor.furnitureInventory.map((entry,index) => {
+    const item = manorDefinition(entry.id);
+    if (!item || !item.rooms.includes(selectedRoom.id)) return '';
+    return `<button type="button" class="manor-stash-item" data-manor-install="${index}">${manorFurnitureArt(entry)}${item.name}<small>${manorTier(entry).name}</small></button>`;
+  }).join('');
+  const visit = MANOR_VISITS[selectedRoom.id];
+  const canVisit = visit && manorTotals(selectedRoom.id)[visit.key] > 0;
+  const visitors = state.heroes.filter(hero => hero.alive && hero.manorVisit?.room === selectedRoom.id);
+  const visitControl = canVisit ? `<label>${visit.name}<select data-manor-visit><option value="">Escolher herói</option>${state.heroes.filter(hero => hero.alive && !hero.bountyId && !hero.combatTarget && !hero.respondTo).map(hero => `<option value="${hero.id}">${hero.name}</option>`).join('')}</select></label>` : '';
+  const occupants = visitors.map(hero => `<span>${actorPortraitHTML(hero, 'manor-visitor-art', true)}${hero.name}</span>`).join('');
+  const totals = manorTotals();
+  const stats = [['Conforto','comfort'],['Prestígio','prestige'],['Conhecimento','knowledge'],['Administração','administration'],
+    ['Estratégia','strategy'],['Moral','moral'],['Liderança','leadership']].map(([label,key]) => `<span>${label}<b>${format(totals[key] || 0)}</b></span>`).join('');
+  const ghost = manorPlacement ? `<span class="manor-placed-object manor-preview" data-manor-preview hidden
+    style="--object-width:${manorFootprint(manorPlacement)[0]}%">${manorFurnitureArt(manorPlacement)}</span>` : '';
+  container.innerHTML = `<header class="inventory-head"><div><h2>Interior do Casarão</h2></div><button type="button" class="inventory-close" id="inventory-close" aria-label="Fechar casarão">×</button></header>
+    <nav class="manor-window-tabs"><button type="button" data-manor-view="inventory">Inventário</button><button type="button" data-manor-view="customize" class="active">Personalizar</button></nav>
+    <div class="manor-room-tabs">${roomButtons}</div><div class="manor-layout"><section class="manor-room-panel">
+    <div class="manor-room-heading"><div><h3>${selectedRoom.name}</h3><p>${manorPlacement ? 'Clique ou toque num espaço livre para instalar.' : selectedRoom.purpose}</p></div>
+    <label><input type="checkbox" data-manor-grid ${manorGridSnap ? 'checked' : ''}> Encaixe em grade</label></div>
+    <div class="manor-floor${manorGridSnap ? ' manor-grid' : ''}" style="--manor-height:${manorRoomHeight(selectedRoom.id)};--manor-grid-row:${500 / manorRoomHeight(selectedRoom.id)}%" data-manor-floor>${placed}${ghost}</div>
+    ${manorPlacement ? '<button type="button" data-manor-cancel>Cancelar instalação</button>' : ''}
+    ${visitControl}<div class="manor-room-occupants">${occupants}</div>
+    <div class="manor-storage-summary"><b>Depósito geral</b><strong>${format(storedUnits())} / ${format(storageCap())}</strong><small>Móveis instalados somam +${format(manorFurnitureCapacity())} unidades</small></div>
+    <div class="manor-storage-summary"><b>Ouro guardado nos cofres</b><strong>${format(manor.protectedGold || 0)} / ${format(manorGoldCapacity())}</strong>
+    <div><button type="button" data-manor-deposit>Guardar ouro</button> <button type="button" data-manor-withdraw>Retirar ouro</button></div></div>
+    <div class="manor-stats">${stats}</div><h3 class="manor-subtitle">Móveis disponíveis neste cômodo</h3><div class="manor-stash">${stash || '<small>Nenhum móvel disponível.</small>'}</div>
+    <h3 class="manor-subtitle">Obras</h3><div class="manor-room-build-list">${canExpand ? `<button class="manor-room-build" data-manor-expand type="button"><b>Ampliar ${selectedRoom.name}</b><small>${manorCostLabel({gold:80,wood:90,stone:70})} · 180 min</small></button>` : ''}${roomExpansion}</div></section>
+    <aside class="manor-catalog"><h3>Fabricar para ${selectedRoom.name}</h3><label>Qualidade <select data-manor-quality>${MANOR_QUALITY.map((quality,index) => `<option value="${index}" ${index === tier ? 'selected' : ''}>${quality.name} · ${quality.multiplier.toLocaleString('pt-BR')}×</option>`).join('')}</select></label>
+    <div class="manor-order-queue" data-manor-order-queue aria-live="polite"></div>${catalog || '<small>Nenhum móvel fabricável para este cômodo.</small>'}</aside></div>`;
+  updateManorOrderStatus();
+  $('#inventory-close').addEventListener('click', closeManorInventory);
+  const floor = container.querySelector('[data-manor-floor]');
+  const preview = container.querySelector('[data-manor-preview]');
+  if (preview) {
+    floor.addEventListener('pointermove', event => {
+      const candidate = manorPointerPosition(event, floor, manorPlacement);
+      preview.hidden = false;
+      manorObjectPosition(preview, candidate);
+      preview.style.translate = MANOR_FLAT.has(candidate.id) ? '-50% -50%' : '-50% -84%';
+      preview.classList.toggle('manor-invalid', !manorPlacementValid(candidate, manor.furniture, manorRoomHeight(candidate.room)));
+    });
+    floor.addEventListener('click', event => {
+      const candidate = manorPointerPosition(event, floor, manorPlacement);
+      if (!manorCommitPlacement(candidate)) say('Deixe espaço para o móvel e mantenha o acesso livre.');
+    });
+    container.querySelector('[data-manor-cancel]').addEventListener('click', () => { manorPlacement = null; renderManorCustomization(); });
+  }
+  container.querySelector('[data-manor-grid]').addEventListener('change', event => {
+    manorGridSnap = event.target.checked; floor.classList.toggle('manor-grid', manorGridSnap);
+  });
+  container.querySelector('[data-manor-visit]')?.addEventListener('change', event => assignManorVisit(event.target.value, selectedRoom.id));
+  container.querySelector('[data-manor-quality]').addEventListener('change', event => { manorQualitySelected = Number(event.target.value); renderManorCustomization(); });
+  container.querySelector('[data-manor-deposit]').addEventListener('click', () => manorTransferGold(true));
+  container.querySelector('[data-manor-withdraw]').addEventListener('click', () => manorTransferGold(false));
+  container.querySelector('[data-manor-expand]')?.addEventListener('click', () => manorBuildRoom(selectedRoom.id, true));
+  container.querySelectorAll('[data-manor-room]').forEach(button => button.addEventListener('click', () => { manorPlacement = null; manorRoomSelected = button.dataset.manorRoom; renderManorCustomization(); }));
+  container.querySelectorAll('[data-manor-view]').forEach(button => button.addEventListener('click', () => { manorPlacement = null; manorWindowView = button.dataset.manorView; renderManorWindow(); }));
+  container.querySelectorAll('[data-manor-buy]').forEach(button => button.addEventListener('click', () => manorBuyFurniture(button.dataset.manorBuy, tier)));
+  container.querySelectorAll('[data-manor-install]').forEach(button => button.addEventListener('click', () => manorInstallFurniture(Number(button.dataset.manorInstall))));
+  container.querySelectorAll('[data-manor-build-room]').forEach(button => button.addEventListener('click', () => manorBuildRoom(button.dataset.manorBuildRoom)));
+  container.querySelectorAll('[data-manor-rotate]').forEach(button => button.addEventListener('click', event => { event.stopPropagation(); manorRotateFurniture(button.dataset.manorRotate); }));
+  container.querySelectorAll('[data-manor-remove]').forEach(button => button.addEventListener('click', event => { event.stopPropagation(); manorRemoveFurniture(button.dataset.manorRemove); }));
+  container.querySelectorAll('[data-manor-object]').forEach(button => {
+    manorObjectPosition(button, objects.find(item => item.uid === button.dataset.manorObject));
+    initManorObjectDrag(button);
+  });
+}
+function updateManorOrderStatus() {
+  const queue = $('[data-manor-order-queue]');
+  if (!queue || $('#inventory-layer').hidden) return;
+  const orders = manorData().orders;
+  const first = orders[0];
+  const worker = first && state.workers.find(item => item.id === first.workerId);
+  const text = first ? first.name + ' · ' + Math.ceil(first.remaining) + ' min de trabalho · ' +
+    (worker?.name || 'aguardando trabalhador livre') + (orders.length > 1 ? ' · +' + (orders.length - 1) + ' na fila' : '') : '';
+  if (queue.textContent !== text) queue.textContent = text;
+}
+function manorPay(recipe) {
+  if ((state.gold || 0) < (recipe.gold || 0) || (state.timber || 0) < (recipe.wood || 0) || (state.stone || 0) < (recipe.stone || 0)) {
+    showConstructionWarning('Customização do Casarão', constructionCostShortfall({ gold: recipe.gold || 0, wood: recipe.wood || 0, stone: recipe.stone || 0 }));
+    return false;
+  }
+  if ((recipe.marble || 0) > (state.marble || 0)) { say('Falta mármore para fabricar este móvel.'); return false; }
+  const materials = Object.fromEntries(Object.entries(recipe).filter(([id]) => !['gold','wood','stone','marble'].includes(id)));
+  if (!reserveWeaponMaterials(materials)) { say('Faltam materiais para esta obra ou móvel.'); return false; }
+  state.gold -= recipe.gold || 0; state.timber -= recipe.wood || 0; state.stone -= recipe.stone || 0;
+  state.marble = (state.marble || 0) - (recipe.marble || 0);
+  updateHud();
+  return true;
+}
+function manorBuyFurniture(id, tier = 0) {
+  const item = manorDefinition(id);
+  const quality = MANOR_QUALITY[tier];
+  if (!item?.recipe || !quality || !item.rooms.includes(manorRoomSelected)) return;
+  const recipe = manorRecipeCost(item, tier);
+  if (!manorPay(recipe)) return;
+  manorData().orders.push({ kind: 'furniture', id, tier, name: item.name, remaining: manorCraftDuration(item, tier) });
+  renderManorCustomization();
+}
+function manorBuildRoom(id, expand = false) {
+  const manor = manorData();
+  const room = MANOR_ROOMS.find(entry => entry.id === id);
+  if (!room || manor.orders.some(order => order.id === id && order.kind !== 'furniture')) return;
+  if (expand ? !manor.rooms.includes(id) || manor.expandedRooms.includes(id) : !room.cost || manor.rooms.includes(id)) return;
+  const cost = expand ? { gold: 80, wood: 90, stone: 70 } : room.cost;
+  if (!manorPay(cost)) return;
+  manor.orders.push({ kind: expand ? 'expansion' : 'room', id, name: room.name, remaining: expand ? 180 : 240 });
+  renderManorCustomization();
+}
+function manorInstallFurniture(index) {
+  const entry = manorData().furnitureInventory[index];
+  const def = entry && manorDefinition(entry.id);
+  if (!def || !def.rooms.includes(manorRoomSelected)) return;
+  manorPlacement = { index, id: entry.id, tier: entry.tier, room: manorRoomSelected, rotation: 0 };
+  renderManorCustomization();
+}
+function manorCommitPlacement(candidate) {
+  const manor = manorData();
+  const item = manor.furnitureInventory[candidate.index];
+  if (!manorPlacement || !item || item.id !== candidate.id || item.tier !== candidate.tier ||
+    !manorPlacementValid(candidate, manor.furniture, manorRoomHeight(candidate.room))) return false;
+  manor.furnitureInventory.splice(candidate.index, 1);
+  const { id, tier, x, y, room, rotation } = candidate;
+  manor.furniture.push({ uid: 'manor-item-' + ++manor.nextFurnitureId, id, tier, x, y, room, rotation, owner: item.owner || 'manor' });
+  manorPlacement = null;
+  updateHud(); renderManorCustomization();
+  return true;
+}
+function manorRemoveFurniture(uid) {
+  const manor = manorData();
+  const index = manor.furniture.findIndex(item => item.uid === uid);
+  if (index < 0) return;
+  const item = manor.furniture[index];
+  const def = manorDefinition(item.id);
+  if (def.goldStorage && (manor.protectedGold || 0) > manorGoldCapacity() - def.goldStorage) {
+    say('Retire ouro do cofre antes de guardar este móvel.'); return;
+  }
+  if (def.storage && storedUnits() > storageCap() - def.storage + 1e-6) {
+    say('Não é possível guardar o móvel: libere espaço no depósito primeiro.');
+    return;
+  }
+  manor.furnitureInventory.push({ id: item.id, tier: item.tier, owner: item.owner });
+  manor.furniture.splice(index, 1);
+  updateHud(); renderManorCustomization();
+}
+function manorRotateFurniture(uid) {
+  const manor = manorData();
+  const item = manor.furniture.find(entry => entry.uid === uid);
+  if (!item || !MANOR_FLAT.has(item.id)) return;
+  const candidate = { ...item, rotation: (item.rotation + 90) % 360 };
+  if (manorPlacementValid(candidate, manor.furniture, manorRoomHeight(item.room))) item.rotation = candidate.rotation;
+  renderManorCustomization();
+}
+function manorPointerPosition(event, floor, item) {
+  const rect = floor.getBoundingClientRect();
+  const height = manorRoomHeight(item.room);
+  const snap = value => manorGridSnap ? Math.round(value / 5) * 5 : value;
+  return { ...item, x: snap((event.clientX - rect.left) / rect.width * 100),
+    y: snap((event.clientY - rect.top) / rect.height * height) };
+}
+function manorObjectPosition(button, item) {
+  button.style.setProperty('--object-x', item.x + '%');
+  button.style.setProperty('--object-y', item.y / manorRoomHeight(item.room) * 100 + '%');
+  button.style.zIndex = String((MANOR_FLAT.has(item.id) ? 0 : 100) + Math.round(item.y));
+}
+function initManorObjectDrag(button) {
+  button.addEventListener('pointerdown', event => {
+    if (event.button !== 0 || manorPlacement || event.target.closest('[data-manor-rotate],[data-manor-remove]')) return;
+    const floor = button.closest('[data-manor-floor]');
+    const manor = manorData();
+    const item = manor.furniture.find(entry => entry.uid === button.dataset.manorObject);
+    if (!item) return;
+    button.setPointerCapture(event.pointerId);
+    const original = { ...item };
+    const origin = manorPointerPosition(event, floor, item);
+    let candidate = { ...item };
+    const move = moveEvent => {
+      const point = manorPointerPosition(moveEvent, floor, original);
+      candidate = { ...item, x: original.x + point.x - origin.x, y: original.y + point.y - origin.y };
+      manorObjectPosition(button, candidate);
+      button.classList.toggle('manor-invalid', !manorPlacementValid(candidate, manor.furniture, manorRoomHeight(item.room)));
+    };
+    const done = endEvent => {
+      button.removeEventListener('pointermove', move);
+      button.removeEventListener('pointerup', done);
+      button.removeEventListener('pointercancel', done);
+      if (endEvent.type === 'pointerup' && manorPlacementValid(candidate, manor.furniture, manorRoomHeight(item.room))) Object.assign(item, candidate);
+      manorObjectPosition(button, item);
+      button.classList.remove('manor-invalid');
+    };
+    button.addEventListener('pointermove', move);
+    button.addEventListener('pointerup', done);
+    button.addEventListener('pointercancel', done);
+  });
 }
 
 function inventorySection(title, rows) {
@@ -1408,14 +2109,16 @@ function renderManorInventory() {
     inventorySection('Produção nos prédios', workRows),
     inventorySection('Restos e equipamento', [...remainsRows, ...items])
   ];
-  $('#inventory-content').innerHTML = `<header class="inventory-head"><div><small>CASARÃO</small><h2>Inventário</h2><p>Estoque do depósito e produção que ainda está nos prédios.</p></div><button type="button" class="inventory-close" id="inventory-close" aria-label="Fechar inventário">×</button></header><div class="inventory-capacity"><b>Espaço usado no depósito</b><strong>${format(used)} / ${format(storageCap())}</strong><div class="inventory-capacity-bar"><i style="width:${Math.min(100, Math.round(used / storageCap() * 100))}%"></i></div></div>${manorJobsHTML()}<div class="inventory-grid">${rows.join('')}</div>`;
+  $('#inventory-content').innerHTML = `<header class="inventory-head"><div><small>CASARÃO</small><h2>Inventário</h2><p>Estoque do depósito e produção que ainda está nos prédios.</p></div><button type="button" class="inventory-close" id="inventory-close" aria-label="Fechar inventário">×</button></header><nav class="manor-window-tabs"><button type="button" data-manor-view="inventory" class="active">Inventário</button><button type="button" data-manor-view="customize">Personalizar</button></nav><div class="inventory-capacity"><b>Espaço usado no depósito</b><strong>${format(used)} / ${format(storageCap())}</strong><div class="inventory-capacity-bar"><i style="width:${Math.min(100, Math.round(used / storageCap() * 100))}%"></i></div></div>${manorJobsHTML()}<div class="inventory-grid">${rows.join('')}</div>`;
   $$('[data-manor-job]', container).forEach(select => select.addEventListener('change', () => setManorJob(select.dataset.manorJob, select.value)));
   $('#inventory-close').addEventListener('click', closeManorInventory);
+  container.querySelectorAll('[data-manor-view]').forEach(button => button.addEventListener('click', () => { manorWindowView = button.dataset.manorView; renderManorWindow(); }));
   const focusTarget = keepCloseFocus ? $('#inventory-close') : focusedJob ? $$('[data-manor-job]', container).find(select => select.dataset.manorJob === focusedJob) : null;
   if (focusTarget) focusTarget.focus({ preventScroll: true });
   container.scrollTop = keepScroll;
 }
 function closeManorInventory() {
+  manorPlacement = null;
   $('#inventory-layer').hidden = true;
   $('#manor-inventory-trigger').focus();
 }
@@ -1483,7 +2186,7 @@ function initCamera() {
     const level = Number(button.dataset.zoom);
     button.addEventListener('click', () => setZoom(level === camera.zoom ? (camera.zoom + 1) % ZOOM_LEVELS.length : level));
   });
-  window.addEventListener('resize', () => { sizeWorld(); renderCamera(); });
+  window.addEventListener('resize', () => { sizeWorld(); renderCamera(); occlusionStamp = 0; });
   sizeWorld();
   homeCamera();
 }
@@ -1553,6 +2256,8 @@ const MARKET_GOODS = [
   { id: 'garlicBoar', name: 'Javali ao Alho', art: 'parmesan-steak', sell: 14, buy: 28 },
   { id: 'roastElk', name: 'Alce Assado', art: 'steak', sell: 9, buy: 18 },
   { id: 'elkStew', name: 'Ensopado de Alce', art: 'quiche', sell: 16, buy: 32 },
+  { id: 'elkGarlic', name: 'Alce ao Alho', icon: 'elk-garlic-roast-icon-v01.png', sell: 15, buy: 30 },
+  { id: 'elkPie', name: 'Torta Rústica de Alce', icon: 'elk-pie-icon-v01.png', sell: 18, buy: 36 },
   { id: 'garlicFlatbread', name: 'Pão achatado de alho', icon: 'icon-food-garlic-flatbread-photo-v01.webp', sell: 5, buy: 10 },
   { id: 'potatoLoaf', name: 'Pão de batata', icon: 'icon-food-potato-loaf-photo-v01.webp', sell: 7, buy: 14 },
   { id: 'vegetablePie', name: 'Torta de hortaliças', icon: 'icon-food-vegetable-pie-photo-v01.webp', sell: 9, buy: 18 },
@@ -1567,7 +2272,7 @@ const MARKET_GOODS = [
   { id: 'farmersFeast', name: 'Banquete da colheita', icon: 'icon-food-farmers-feast-photo-v01.webp', sell: 24, buy: 48 },
   { id: 'fish', name: 'Truta', art: 'fish', sell: 3, buy: 6 },
   { id: 'timber', name: 'Madeira', icon: 'icon-logs-photo-v01.png', sell: 2, buy: 4 },
-  { id: 'stone', name: 'Pedra de Construção', icon: 'icon-logs-photo-v01.png', sell: 2, buy: 4 },
+  { id: 'stone', name: 'Pedra de Construção', icon: 'icon-stone-photo-v01.png', sell: 2, buy: 4 },
   { id: 'marble', name: 'Mármore', icon: 'icon-logs-photo-v01.png', sell: 4, buy: 8 },
   ...MILITARY_PRODUCTS.filter(recipe => !recipe.weapon && !recipe.equipment).map(recipe => {
     const sell = Math.max(1, Math.ceil(recipe.work / recipe.qty / 10));
@@ -1603,9 +2308,9 @@ function selectedMarket() {
   const markets = marketBuildings();
   return markets.find(market => market.site === state.selectedSite) || markets.find(market => market.site === state.marketSite) || markets[0];
 }
-const stockOf = id => id === 'timber' || id === 'marble' ? state[id] : WORKSHOP_NAMES[id] ? workshopHave(id) : (state.food[id] || 0);
+const stockOf = id => ['timber', 'stone', 'marble'].includes(id) ? (state[id] || 0) : WORKSHOP_NAMES[id] ? workshopHave(id) : (state.food[id] || 0);
 function changeCommodity(id, qty) {
-  if (id === 'timber' || id === 'marble') state[id] += qty;
+  if (['timber', 'stone', 'marble'].includes(id)) state[id] = (state[id] || 0) + qty;
   else if (WORKSHOP_NAMES[id]) changeWorkshopStock(id, qty);
   else state.food[id] = stockOf(id) + qty;
 }
@@ -1649,7 +2354,7 @@ function trade(market, key, action, requested, instance, manual = true) {
     else market.marketStock.push({ key, owner, instance, qty });
     if (action === 'sell') { state.merchantGold -= sell * qty; recordSale(market, sell * qty, goodsCategory(key), good?.name || weapon?.name); state.marketSaleMade = true; }
   } else {
-    if (!['buy', 'withdraw', 'recover'].includes(action) || !entry || entry.qty < qty) return say('Sem estoque para esta quantidade.'), false;
+    if (!['buy', 'withdraw', 'recover'].includes(action) || !entry || availableMarketFood(market, entry) < qty) return say('Sem estoque disponível para esta quantidade.'), false;
     if (action === 'recover') {
       const destination = merchantRecoveryMarket(market, qty);
       if (!destination) return say('É preciso outro Mercado aberto com espaço para o estoque do mercador.'), false;
@@ -1746,9 +2451,22 @@ function metalTradeHTML(open, market) {
 const BASIC_TRADE_GOODS = ['timber', 'stone'];
 const BASIC_TRADE_QTY = [5, 10, 25];
 const basicTradePrice = id => Math.ceil((MARKET_GOODS.find(good => good.id === id)?.buy || 4) * 2);
-function basicTrade(id, qty) {
-  if (!BASIC_TRADE_GOODS.includes(id) || !BASIC_TRADE_QTY.includes(qty)) return false;
+const basicSellPrice = id => Math.max(1, Math.floor((MARKET_GOODS.find(good => good.id === id)?.sell || 2) / 2));
+function basicTrade(id, qty, action = 'buy') {
+  if (!BASIC_TRADE_GOODS.includes(id) || !BASIC_TRADE_QTY.includes(qty) || !['buy', 'sell'].includes(action)) return false;
   const good = MARKET_GOODS.find(item => item.id === id);
+  if (action === 'sell') {
+    // O comprador da estrada paga metade do preço do Mercador e não depende do ouro do mercador (que acaba rápido).
+    const amount = Math.min(qty, Math.floor(stockOf(id) + 1e-9));
+    if (amount < 1) { say(`Não há ${good.name.toLowerCase()} no casarão para vender.`); return false; }
+    const total = amount * basicSellPrice(id);
+    changeCommodity(id, -amount);
+    state.gold += total;
+    state.marketSaleMade = true;
+    say(`Vendeu ${amount} de ${good.name.toLowerCase()} na feira da estrada por ${total} de ouro.`);
+    updateHud(); renderPanel();
+    return true;
+  }
   const price = basicTradePrice(id) * qty;
   if (state.gold < price) { say(`Falta ouro: ${qty} de ${good.name.toLowerCase()} custam ${price}.`); return false; }
   if (id !== 'timber' && storedUnits() + qty > storageCap() + 1e-6) { say('Depósito cheio.'); return false; }
@@ -1759,17 +2477,19 @@ function basicTrade(id, qty) {
   return true;
 }
 function basicTradeHTML() {
-  return `<h4>Feira da estrada</h4><p class="build-note">Madeira e pedra sempre à venda por ouro, sem Mercado. Um Mercado construído vende mais barato.</p>
+  return `<h4>Feira da estrada</h4><p class="build-note">Madeira e pedra sempre podem ser compradas ou vendidas por ouro, sem Mercado. Um Mercado construído oferece mais espaço.</p>
     <div class="market-list">${BASIC_TRADE_GOODS.map(id => {
       const good = MARKET_GOODS.find(item => item.id === id);
+      const sellable = Math.floor(stockOf(id) + 1e-9);
       return `<div class="market-row"><img src="public/art/${good.icon}" alt="">
-        <span class="market-name"><b>${good.name}</b><small>Casarão ${format(stockOf(id))} · ${basicTradePrice(id)} ouro cada</small></span>
-        <span class="market-side"><small>Comprar</small><span>${BASIC_TRADE_QTY.map(qty => `<button type="button" class="hut-upgrade buy" data-basic-trade="${id}" data-amount="${qty}" ${state.gold >= basicTradePrice(id) * qty ? '' : 'disabled'} title="${basicTradePrice(id) * qty} ouro">Comprar ${qty}</button>`).join('')}</span></span></div>`;
+        <span class="market-name"><b>${good.name}</b><small>Casarão ${format(stockOf(id))} · compra ${basicTradePrice(id)} ouro · venda ${basicSellPrice(id)} ouro cada</small></span>
+        <span class="market-side"><small>Comprar</small><span>${BASIC_TRADE_QTY.map(qty => `<button type="button" class="hut-upgrade buy" data-basic-trade="${id}" data-basic-trade-action="buy" data-amount="${qty}" ${state.gold >= basicTradePrice(id) * qty ? '' : 'disabled'} title="${basicTradePrice(id) * qty} ouro">Comprar ${qty}</button>`).join('')}</span></span>
+        <span class="market-side"><small>Vender por ouro</small><span>${BASIC_TRADE_QTY.map(qty => `<button type="button" class="hut-upgrade" data-basic-trade="${id}" data-basic-trade-action="sell" data-amount="${qty}" ${sellable >= 1 ? '' : 'disabled'} title="${basicSellPrice(id) * qty} ouro">Vender ${qty}</button>`).join('')}</span></span></div>`;
     }).join('')}</div>`;
 }
 function marketPanelHTML() {
   const market = selectedMarket();
-  if (!market) return `<div class="panel-title"><h3>Mercado</h3><span>Cofre ${format(state.gold)} ouro</span></div><p class="build-note">Comércio completo fechado. Construa um Mercado.</p>${basicTradeHTML()}`;
+  if (!market) return `<div class="panel-title"><h3>Mercado</h3><span title="O mercador só compra de você enquanto tiver ouro. O ouro dele sobe quando alguém compra mercadoria dele e desce quando ele compra de você.">Cofre do mercador ${format(state.merchantGold)} ouro</span></div><p class="build-note">Comércio completo fechado. Construa um Mercado.</p>${basicTradeHTML()}`;
   const open = isDone(market);
   const used = marketUsed(market), capacity = marketCapacity(market);
   const button = (key, action, qty, label, enabled, instance = '') => `<button type="button" class="hut-upgrade${action === 'buy' ? ' buy' : ''}" data-market-trade="${key}" data-market-action="${action}" data-amount="${qty}" data-instance="${instance}" title="${qty} ${qty === 1 ? 'vaga' : 'vagas'}" ${enabled ? '' : 'disabled'}>${label}</button>`;
@@ -1779,7 +2499,7 @@ function marketPanelHTML() {
     return `<div class="market-row">${good.id === 'marble' ? materialIconHTML('marble', 'market-material-icon') : `<img src="public/art/${good.icon || `${good.art}-v01.webp`}" alt="">`}
       <span class="market-name"><b>${good.name}</b><small>Casarão ${format(stockOf(good.id))} · Fazenda ${estate} · Mercador ${merchant || 'Sem estoque'}</small></span>
       <span class="market-side"><small>Fazenda · guardar / retirar grátis</small><span>${[1, 10].map(qty => button(good.id, 'stock', qty, `+${qty}`, open && stockOf(good.id) + 1e-9 >= qty && used + qty <= capacity) + button(good.id, 'withdraw', qty, `−${qty}`, (open || market.ruined) && estate >= qty)).join('')}</span></span>
-      <span class="market-side"><small>Mercador · vender ${good.sell} / comprar ${good.buy} ouro</small><span>${[1, 10].map(qty => button(good.id, 'sell', qty, `Vender ${qty}`, open && stockOf(good.id) >= 1 && state.merchantGold >= good.sell && used < capacity) + button(good.id, open ? 'buy' : 'recover', qty, `${open ? 'Comprar' : 'Transferir'} ${qty}`, (open || market.ruined) && merchant >= qty)).join('')}</span></span></div>`;
+      <span class="market-side"><small>Mercador · vender ${good.sell} / comprar ${good.buy} ouro${state.merchantGold < good.sell ? ' · mercador sem ouro' : ''}</small><span>${[1, 10].map(qty => button(good.id, 'sell', qty, `Vender ${qty}`, open && stockOf(good.id) >= 1 && state.merchantGold >= good.sell && used < capacity) + button(good.id, open ? 'buy' : 'recover', qty, `${open ? 'Comprar' : 'Transferir'} ${qty}`, (open || market.ruined) && merchant >= qty)).join('')}</span></span></div>`;
   });
   const weaponRows = [...WEAPON_CATALOG.values()].map(recipe => {
     const stocked = marketEntries(market).filter(entry => entry.key === recipe.key);
@@ -1790,10 +2510,12 @@ function marketPanelHTML() {
         ? button(recipe.key, 'withdraw', 1, 'Retirar grátis', open || market.ruined, entry.instance)
         : button(recipe.key, open ? 'buy' : 'recover', 1, open ? `Comprar por ${recipe.price}` : 'Transferir', open || market.ruined, entry.instance)}</div>`).join('')}</div>`;
   });
-  return `<div class="panel-title"><h3>Mercado</h3><span>${used}/${capacity} vagas</span></div>
+  return `<div class="panel-title"><h3>Mercado</h3><span title="O mercador só compra de você enquanto tiver ouro. O ouro dele sobe quando alguém compra mercadoria dele e desce quando ele compra de você.">Cofre do mercador ${format(state.merchantGold)} ouro · ${used}/${capacity} vagas</span></div>
     ${productionModeHTML(market)}
     <label>Construção <select data-market-site>${marketBuildings().map(item => `<option value="${item.site}" ${item === market ? 'selected' : ''}>${siteLabel(item)} · ${marketUsed(item)}/${marketCapacity(item)}${item.ruined ? ' · ruína' : ''}</option>`).join('')}</select></label>
-    <p>Cofre ${format(state.gold)} ouro · Mercador ${format(state.merchantGold)} ouro · Depósito ${Math.floor(storedUnits())}/${storageCap()}</p>
+    <p>Depósito ${Math.floor(storedUnits())}/${storageCap()}</p>
+    ${open && state.merchantGold < 4 ? '<p class="build-note">O mercador está sem ouro e só compra com o que recebe das vendas. Venda madeira e pedra na Feira da estrada logo abaixo.</p>' : ''}
+    ${open && used >= capacity ? '<p class="build-note">O Mercado está sem vagas: retire mercadorias da Fazenda para vender mais aqui.</p>' : ''}
     ${basicTradeHTML()}
     ${open ? '' : market.ruined ? '<p>Comércio suspenso. Retire os bens da fazenda ou transfira os do mercador para outro Mercado aberto.</p>' : '<p>Comércio suspenso durante a obra.</p>'}<div class="market-list">${commodityRows.join('')}</div>
     <h4>Metais e minérios</h4><p class="build-note">Troca direta com o mercador, em lotes, sem ocupar vagas do Mercado. Refinar sempre rende mais que vender o minério cru.</p>
@@ -1801,7 +2523,7 @@ function marketPanelHTML() {
 }
 
 // Cabana do Lenhador: até 3 camponeses escalados pelo painel.
-const LUMBER_RATE = [0, 0.05, 0.15, 0.25];
+const LUMBER_RATE = [0, 0.05, 0.10, 0.15];
 const lumberCrew = camp => state.workers.filter(worker => worker.alive && worker.workplace && worker.workplace.site === camp.site);
 const lumberRateOf = camp => { const crew = lumberCrew(camp).filter(worker => worker.buildSite == null); return LUMBER_RATE[Math.min(3, crew.length)] * (1 + crew.reduce((sum, worker) => sum + gearBonus(worker, 'work') + tradeWorkBonus(worker, hookOf(camp)) / 2, 0)); };
 // Pedreira e Campo de Mineração: equipes escolhidas pelo jogador, com 2 vagas no nível 1 e 4 no nível 2.
@@ -1968,7 +2690,8 @@ function processQuarryOrder(pit, dt) {
   if (!deposit || !face) { pit.workStatus = 'Nenhuma frente de pedra'; return; }
   const order = QUARRY_ORDERS.find(item => item.id === pit.quarryOrder) || QUARRY_ORDERS[0];
   if ((pit.level || 0) < order.level) { pit.workStatus = 'Bancada inferior inacessível'; return; }
-  const crew = workingCrew(pit).filter(worker => assignExtractionTool(worker, pit));
+  const extractionCrew = ['rubble', 'marble'].includes(order.id) ? assignedCrew(pit) : workingCrew(pit);
+  const crew = extractionCrew.filter(worker => assignExtractionTool(worker, pit));
   if (!crew.length) {
     pit.workStatus = workingCrew(pit).length ? 'Sem ferramenta disponível' : lumberCrew(pit).length ? 'Aguardando trabalhador no posto' : 'Sem trabalhador disponível';
     return;
@@ -1977,15 +2700,15 @@ function processQuarryOrder(pit, dt) {
   if (order.id === 'marble') {
     if ((pit.level || 0) < 1) { pit.workStatus = 'Mármore requer pedreira nível 2'; return; }
     if (face.looseMassKg <= 0) { pit.workStatus = 'Sem pedra disponível nesta frente'; return; }
-    const mass = Math.min(face.looseMassKg, pitRate(pit) * dt, Math.max(0, 80 - (pit.stockMarble || 0)));
+    const mass = Math.min(face.looseMassKg, pitRate(pit, crew) * dt);
     if (mass <= 0) { pit.workStatus = 'Estoque de mármore no posto cheio'; return; }
-    face.looseMassKg -= mass; deposit.remainingUnits = Math.max(0, deposit.remainingUnits - mass); pit.stockMarble = (pit.stockMarble || 0) + mass; pit.workStatus = `Extraindo mármore · ${face.name}`; return;
+    face.looseMassKg -= mass; deposit.remainingUnits = Math.max(0, deposit.remainingUnits - mass); pit.stockMarble = (pit.stockMarble || 0) + mass; crew.forEach(worker => { const tool = assignExtractionTool(worker, pit); if (tool) tool.durability = Math.max(0, tool.durability - mass / crew.length / 20); }); pit.workStatus = `Extraindo mármore · ${face.name}`; return;
   }
   if (order.id === 'rubble') {
     if (face.looseMassKg <= 0) { pit.workStatus = 'Sem Pedra de Construção nesta frente'; return; }
-    const mass = Math.min(face.looseMassKg, pitRate(pit) * dt, Math.max(0, 200 - (pit.stockStone || 0)));
+    const mass = Math.min(face.looseMassKg, pitRate(pit, crew) * dt);
     if (mass <= 0) { pit.workStatus = 'Estoque de Pedra de Construção cheio'; return; }
-    face.looseMassKg -= mass; deposit.remainingUnits = Math.max(0, deposit.remainingUnits - mass); pit.stockStone = (pit.stockStone || 0) + mass; pit.workStatus = `Extraindo Pedra de Construção · ${face.name}`; return;
+    face.looseMassKg -= mass; deposit.remainingUnits = Math.max(0, deposit.remainingUnits - mass); pit.stockStone = (pit.stockStone || 0) + mass; crew.forEach(worker => { const tool = assignExtractionTool(worker, pit); if (tool) tool.durability = Math.max(0, tool.durability - mass / crew.length / 20); }); pit.workStatus = `Extraindo Pedra de Construção · ${face.name}`; return;
   }
   if (order.id === 'wall-blank' || order.id === 'dimension-blank') {
     const wanted = order.id === 'wall-blank' ? 20 : 120;
@@ -2185,6 +2908,18 @@ function addMetalStock(id, amount) {
   if (added < amount && !state.storageWarned) { state.storageWarned = true; say('O depósito está cheio. A carga ficou aguardando em vez de se perder.'); }
   return added;
 }
+function creditMinedOre(pit, seam, grams) {
+  if (!(grams > 0) || !seam) return;
+  const id = MINERAL_SEAMS[seam.mineral]?.id || 'ironOre';
+  const kg = grams / 1000;
+  const assayPpm = seam.gradePpm || MINERAL_SEAMS[seam.mineral]?.assayPpm || 1;
+  const oldKg = state.metals[id] || 0;
+  state.oreGrades ||= {};
+  state.oreGrades[id] = oldKg > 0 ? ((state.oreGrades[id] || assayPpm) * oldKg + assayPpm * kg) / (oldKg + kg) : assayPpm;
+  state.metals[id] = oldKg + kg;
+  state.oreLots ||= [];
+  state.oreLots.push({ id, mineral: seam.mineral, seamId: seam.id, sourcePit: pit.site, occurrence: seam.occurrence || 'ore-lot', quantityKg: kg, gradePpm: assayPpm });
+}
 function consumeOreLots(id, amount) {
   const lots = state.oreLots || (state.oreLots = []);
   let remaining = amount, gradeTotal = 0, consumed = 0;
@@ -2200,22 +2935,24 @@ function consumeOreLots(id, amount) {
 function advanceMines(dt) {
   state.buildings.filter(building => building.type === 'quarry' && isDone(building)).forEach(pit => {
     const deposit = stoneDepositForPit(pit);
-    if (!productionPaused(pit) && deposit && deposit.remainingUnits > 0) processQuarryOrder(pit, dt);
+    if (deposit && deposit.remainingUnits > 0) processQuarryOrder(pit, dt);
     else if (!deposit || deposit.remainingUnits <= 0) pit.workStatus = 'Depósito de pedra esgotado';
     advanceQuarryCart(pit, dt);
   });
   state.buildings.filter(building => building.type === 'mine' && isDone(building)).forEach(pit => {
-    if (productionPaused(pit)) { pit.workStatus = pit.autoStatus; return; }
     const seam = selectedSeam(pit);
     if (!seam || seam.remainingGrams <= 0) { pit.workStatus = 'Veio esgotado'; return; }
     if (pit.underConstruction) return;
-    if (!workingCrew(pit).length) { pit.workStatus = lumberCrew(pit).length ? 'Aguardando trabalhador no posto' : 'Sem trabalhador disponível'; return; }
-    if (!pitRate(pit)) { pit.workStatus = 'Sem ferramenta disponível'; return; }
-    const cap = Math.max(0, 200000 - (pit.stockGrams || 0));
-    if (!cap) { pit.workStatus = 'Estoque do posto cheio'; return; }
-    const throughput = Math.max(0, pitRate(pit)) * 1000 * dt;
-    const mined = Math.min(Math.floor(throughput), seam.remainingGrams, cap);
-    if (mined > 0) { seam.remainingGrams -= mined; pit.stockGrams = (pit.stockGrams || 0) + mined; pit.workStatus = 'Extraindo'; }
+    const crew = assignedCrew(pit).filter(worker => assignExtractionTool(worker, pit));
+    if (!crew.length) { pit.workStatus = lumberCrew(pit).length ? 'Sem ferramenta disponível' : 'Sem trabalhador disponível'; return; }
+    const mined = Math.min(Math.max(0, pitRate(pit, crew)) * 1000 * dt, seam.remainingGrams);
+    if (mined > 0) {
+      seam.remainingGrams -= mined;
+      pit.stockGrams = (pit.stockGrams || 0) + mined;
+      creditMinedOre(pit, seam, mined);
+      crew.forEach(worker => { const tool = assignExtractionTool(worker, pit); if (tool) tool.durability = Math.max(0, tool.durability - mined / crew.length / 20000); });
+      pit.workStatus = 'Extraindo continuamente';
+    }
   });
 }
 function quarryMaterialMass(materials = state.quarryMaterials) {
@@ -2259,17 +2996,26 @@ function advanceQuarryCart(pit, dt) {
 const isPit = building => !!PIT_GOODS[building?.type];
 // Mapa onde a construção fica. Sem registro (saves antigos, casarão), é City.
 const buildingMapId = building => building?.mapId || 'city';
+const pitHasExtractableReserve = pit => pit.type === 'mine'
+  ? (selectedSeam(pit)?.remainingGrams || 0) > 0
+  : ['rubble', 'marble'].includes(pit.quarryOrder || 'rubble')
+    && (stoneDepositForPit(pit)?.remainingUnits || 0) > 0
+    && (selectedQuarryFace(pit)?.looseMassKg || 0) > 0;
 const crewWorkBonus = (building, crew) => crew.reduce((sum, worker) => sum + gearBonus(worker, 'work') + tradeWorkBonus(worker, hookOf(building)) / 2, 0);
 const assignedCrew = building => lumberCrew(building).filter(worker => worker.buildSite == null);
-const pitRate = (pit, crew = workingCrew(pit)) => pit.type === 'mine'
+const pitRate = (pit, crew = assignedCrew(pit)) => pit.type === 'mine'
   ? crew.reduce((sum, actor) => { const tool = (state.extractionTools || []).find(item => item.id === actor.extractionToolId && item.durability > 0); return sum + (tool ? (tool.edge === 'steel' ? 20 / 960 : 20 / 1200) * (1 + gearBonus(actor, 'work') + tradeWorkBonus(actor, 'mine') / 2) : 0); }, 0)
   : pit.type === 'quarry' ? (pit.quarryOrder === 'marble' ? MARBLE_RATE_PER_WORKER : PIT_GOODS.quarry.rate) * crew.filter(actor => assignExtractionTool(actor, pit)).length * (1 + crewWorkBonus(pit, crew)) : 0;
 // Metal rende 0,025: duas casas cortariam pra 0,03.
 const fineRate = value => value.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 3 });
 const CREW_TYPES = ['lumber', 'quarry', 'mine'];
 function freeWorkers() {
-  return state.workers.filter(worker => worker.alive && worker.buildSite == null && !CREW_TYPES.includes(worker.workplace?.type));
+  return state.workers.filter(worker => worker.alive && worker.buildSite == null && !worker.manorJob && !CREW_TYPES.includes(worker.workplace?.type));
 }
+// Disponível = sem trabalho: sem posto, sem obra, sem vaga no Casarão e sem ofício fixo (cobrador, pescador, caçador).
+// As listas de quem enviar para um trabalho mostram só esses, para ninguém ser tirado do posto que já tem.
+const workerIsAvailable = worker => !!worker && worker.alive && !worker.workplace && worker.buildSite == null && !worker.manorJob
+  && !['collector', 'fisher', 'hunter'].includes(worker.profession);
 // Clique no nome: entra ou sai da equipe. Quem entra larga o trabalho que tinha.
 function togglePitWorker(site, workerId) {
   // Serve às pedreiras, minas, Cabana do Lenhador e casas de produção: a mesma lista de nomes escala quem trabalha ali.
@@ -2309,7 +3055,8 @@ function crewListHTML(building, max, detail) {
     : worker.workplace ? workPlaceName(worker.workplace).replace(/^(na|no|em) /, '')
     : workplaceOf(worker) ? workPlaceName(workplaceOf(worker)).replace(/^(na|no|em) /, '') : 'à toa';
   const rank = worker => worker.buildSite != null ? 3 : worker.profession === trade ? 0 : !worker.workplace && !worker.profession ? 1 : 2;
-  const others = state.workers.filter(worker => worker.alive && worker.profession !== 'collector' && worker.workplace?.site !== building.site)
+  // Só quem está sem trabalho aparece para ser colocado; quem já tem posto precisa ser tirado de lá primeiro.
+  const others = state.workers.filter(worker => workerIsAvailable(worker))
     .sort((a, b) => rank(a) - rank(b) || a.name.localeCompare(b.name, 'pt-BR'));
   const full = crew.length >= max;
   const button = (worker, here) => `<button type="button" class="pit-worker${here ? ' here' : ''}" data-pit="${building.site}" data-worker="${worker.id}" aria-pressed="${here}" ${!here && full ? 'disabled' : ''}>
@@ -2317,7 +3064,7 @@ function crewListHTML(building, max, detail) {
   return `<section class="inspector-section crew-box"><h4>Equipe · ${crew.length} de ${max}</h4>
     <div class="pit-crew">${crew.map(worker => button(worker, true)).join('') || '<p class="pit-hint">Ninguém trabalhando aqui. Coloque alguém da lista abaixo.</p>'}</div>
     <h4>Disponíveis${full ? ' · equipe cheia: tire alguém para trocar' : ''}</h4>
-    <div class="pit-crew">${others.map(worker => button(worker, false)).join('') || '<div class="empty-state">Nenhum camponês. Construa um casebre.</div>'}</div></section>`;
+    <div class="pit-crew">${others.map(worker => button(worker, false)).join('') || '<div class="empty-state">Nenhum camponês disponível. Tire alguém de outro posto ou construa um casebre.</div>'}</div></section>`;
 }
 const extractorDetail = (withEdge = false) => worker => {
   const tool = state.extractionTools?.find(item => item.id === worker.extractionToolId);
@@ -2379,7 +3126,7 @@ function setLumberCrew(site, change) {
 function lumberBoxHTML(camp) {
   const groves = buildingMapId(camp) === 'wilds' && (camp.mapSet || 1) === WILDLIFE_MAP_SET ? state.groves : [];
   return `${crewListHTML(camp, 3, worker => `Lenha nv ${Math.floor(worker.skills?.woodcutting || 0)}`)}
-    <section class="inspector-section"><h4>Silvicultura</h4><label>Política <select data-forest-policy="${camp.site}">${Object.entries(FOREST_POLICIES).map(([id, policy]) => `<option value="${id}" ${forestPolicy(camp) === policy ? 'selected' : ''}>${policy.name}</option>`).join('')}</select></label><p>O lenhador carrega a madeira durante o corte e entrega a carga no depósito.</p></section>
+    <section class="inspector-section"><h4>Silvicultura</h4><label>Política <select data-forest-policy="${camp.site}">${Object.entries(FOREST_POLICIES).map(([id, policy]) => `<option value="${id}" ${forestPolicy(camp) === policy ? 'selected' : ''}>${policy.name}</option>`).join('')}</select></label><p>A madeira entra no estoque continuamente pela taxa da equipe. Cortar, caminhar e entregar são detalhes visuais.</p></section>
     ${groves.length ? `<section class="inspector-section"><h4>Fonte da madeira</h4><label>Fonte <select data-lumber-grove="${camp.site}"><option value="">Madeira comum</option>${groves.map(grove => `<option value="${grove.id}" ${camp.grove === grove.id ? 'selected' : ''}>${grove.name} · ${formatMass(grove.logs)} toras</option>`).join('')}</select></label></section>` : ''}`;
 }
 
@@ -2396,15 +3143,19 @@ function rates() {
     return sum;
   }, { gold: 0, grain: 0, timber: 0, stone: 0, marble: 0, metal: 0, people: 0 });
   state.buildings.filter(building => isPit(building) && isDone(building)).forEach(pit => {
+    if (!pitHasExtractableReserve(pit)) return;
     if (pit.type === 'mine') sum.metal += pitRate(pit);
     else if (pit.quarryOrder === 'marble') sum.marble += pitRate(pit);
     else sum.stone += pitRate(pit);
   });
   state.workers.filter(worker => worker.alive && worker.profession === 'fisher').forEach(worker => { sum.grain += FISHING_RATE * (1 + skillOf(worker, 'fishing') / 100); });
+  state.buildings.filter(building => building.type === 'lumber' && isDone(building)).forEach(camp => { sum.timber += lumberRateOf(camp); });
   sum.timber += manorGatherRate('wood');
   sum.stone += manorGatherRate('stone');
   // Farinha: o moinho só mói o trigo que existe; sem estoque, fica limitado ao que as fazendas colhem.
   sum.grain += (state.food.wheat || 0) > 0.5 ? millCapacity() : Math.min(millCapacity(), foodProduction().wheat);
+  const administration = manorBonusMultiplier('administration');
+  sum.grain *= administration; sum.timber *= administration; sum.stone *= administration; sum.marble *= administration; sum.metal *= administration;
   sum.grain -= foodDemand();
   return sum;
 }
@@ -2680,39 +3431,63 @@ function openArmory() { return state.buildings.find(building => building.type ==
 // O Casarão mantém a equipe configurada a partir do segundo dia.
 // Todo dia às 7h ele sai do Casarão, visita as construções com imposto (as mais carregadas e mais perto primeiro),
 // enche a bolsa até COLLECTOR_CAPACITY e volta para depositar no tesouro. Ouro na bolsa ainda não é do tesouro.
-const COLLECTOR_NAMES = ['Vasile Pena-Torta', 'Matei Cofre-Furado', 'Ilie Recibo', 'Costin Dois-Por-Cento', 'Dorin Livro-Caixa'];
+const COLLECTOR_NAMES = ['Vasile Pena-Torta', 'Matei Cofre-Furado', 'Ilie Recibo', 'Costin Dois-Por-Cento', 'Dorin Livro-Caixa', 'Gavril Bolsa-Seca', 'Sandu Penhora', 'Toma Tabela-Cheia'];
+// Cobrador é um ofício do Casarão, não um camponês comum: sempre homem, com nome de cobrador e retrato de cobrador.
+function collectorIdentity(worker) {
+  if (COLLECTOR_NAMES.includes(worker.name) && !isFemalePeasant(worker)) return;
+  const taken = new Set(state.workers.filter(other => other !== worker).map(other => other.name));
+  worker.spriteId = 'peasant';
+  worker.portraitId = 'male-peasant';
+  worker.name = COLLECTOR_NAMES.find(name => !taken.has(name)) || `${worker.name.split(' ')[0]} Cobrador`;
+}
 const aliveCollectors = () => state.workers.filter(worker => worker.alive && worker.profession === 'collector');
 const collectorTarget = () => state.collectorTarget ?? 1;
-const fiscalBuildings = () => [MANOR(), ...state.buildings];
+const fiscalBuildings = () => [MANOR(), ...state.buildings, ...Object.values(state.fishVendors || {})];
 const COLLECTOR_MAX = 8;
+const COLLECTOR_RESPAWN_MINUTES = 120;
 // Cobradores em serviço: os que o Casarão mantém na folha. Quem foi dispensado no meio da rota ainda está vivo
 // e carrega ouro, mas já não conta como ativo: termina de entregar a bolsa e só então sai do serviço.
 const activeCollectors = () => aliveCollectors().filter(worker => !worker.dismissing && worker.taxOfficeSite == null);
 const officeCollectors = site => aliveCollectors().filter(worker => worker.taxOfficeSite === site && !worker.dismissing);
+const collectorSlotsMissing = () => activeCollectors().length < collectorTarget()
+  || state.buildings.some(office => office.type === 'taxOffice' && (isDone(office) || office.pendingUpgrade?.kind === 'taxOffice')
+    && officeCollectors(office.site).length < producerLevel(office) + 1);
 function syncTaxOffices() {
+  const respawnPending = state.nextCollectorAt != null;
+  if (respawnPending && state.minutes < state.nextCollectorAt) return;
   for (const office of state.buildings.filter(building => building.type === 'taxOffice' && (isDone(building) || building.pendingUpgrade?.kind === 'taxOffice'))) {
     while (officeCollectors(office.site).length < producerLevel(office) + 1) {
-      const worker = spawnCollector();
+      const worker = spawnCollector({ restore: respawnPending });
       if (!worker) break;
       worker.taxOfficeSite = office.site;
       worker.x = office.x; worker.y = office.y;
       worker.mapId = buildingMapId(office); worker.mapSet = office.mapSet || 1;
       taxLog({ kind: 'cobrador do centro contratado', site: office.site, collector: worker.id });
+      if (respawnPending) {
+        state.nextCollectorAt = collectorSlotsMissing() ? state.minutes + COLLECTOR_RESPAWN_MINUTES : null;
+        return;
+      }
     }
   }
 }
-// Contrata um cobrador do Casarão. Reaproveita um ex-cobrador livre (dispensado antes) para não inflar a população.
-function spawnCollector() {
-  const former = state.workers.find(worker => worker.alive && worker.exCollector && !worker.profession && worker.buildSite == null && !worker.workplace)
-    || state.workers.find(worker => worker.alive && !worker.profession && worker.buildSite == null && !worker.workplace && !worker.carrying);
-  if (former) {
-    former.profession = 'collector'; former.exCollector = false; former.dismissing = false;
-    former.task = 'Esperando a rota das ' + COLLECTOR_START_HOUR + 'h no Casarão';
-    former.taxBag = 0; former.taxRoute = null; former.routeDay = null; former.workTrip = false; former.route = []; former.finalPoint = null; former.wait = 0;
-    interruptTavernVisit(former);
-    return former;
+// Reaproveita um camponês livre; na reposição por morte, ocupa a moradia que ficou vaga.
+function spawnCollector({ restore = false } = {}) {
+  // Cobradores são homens, com retratos próprios de cobrador: nunca uma camponesa vira cobradora.
+  const male = worker => !isFemalePeasant(worker);
+  const former = state.workers.find(worker => worker.alive && male(worker) && worker.exCollector && !worker.profession && worker.buildSite == null && !worker.workplace && !worker.manorJob)
+    || state.workers.find(worker => worker.alive && male(worker) && !worker.profession && worker.buildSite == null && !worker.workplace && !worker.manorJob && !worker.carrying);
+  let collector = former;
+  if (!collector && restore) {
+    const home = freeWorkerHome();
+    if (home) collector = hireWorker(home, false);
   }
-  return null;
+  if (!collector) return null;
+  collector.profession = 'collector'; collector.exCollector = false; collector.dismissing = false;
+  collectorIdentity(collector);
+  collector.task = 'Esperando a rota das ' + COLLECTOR_START_HOUR + 'h no Casarão';
+  collector.taxBag = 0; collector.taxRoute = null; collector.routeDay = null; collector.workTrip = false; collector.route = []; collector.finalPoint = null; collector.wait = 0;
+  interruptTavernVisit(collector);
+  return collector;
 }
 // Define a quantidade ativa. Mais cobradores: contratados na hora (o Casarão precisa estar de pé). Menos: dispensa
 // os que estão com a bolsa mais leve; quem está em rota termina de entregar o ouro antes de sair.
@@ -2760,11 +3535,32 @@ function finishDismissal(collector) {
   renderHeroes();
   if (state.tab === 'workers' || state.tab === 'economy') renderPanel();
 }
+// Ficha do cobrador: o cargo, a bolsa de impostos que ele carrega, a rota do dia e o total já entregue ao tesouro.
+// Não tem Ofício, Mora nem habilidades de camponês.
+function collectorSheetHTML(actor) {
+  const office = actor.taxOfficeSite != null ? state.buildings.find(building => building.site === actor.taxOfficeSite && building.type === 'taxOffice') : null;
+  const bag = money(actor.taxBag || 0);
+  const carried = bag > 0 ? `${format(bag)} de ${COLLECTOR_CAPACITY} de ouro de impostos` : (carryingText(actor.carrying) || 'Nada nas mãos');
+  const route = actor.taxRoute?.length ? `${actor.taxRoute.length} ${actor.taxRoute.length === 1 ? 'construção' : 'construções'} para cobrar` : 'Sem rota agora';
+  return `<dl class="info-lines sheet-work collector-sheet"><div><dt>Cargo</dt><dd>${actor.dismissing ? 'Dispensado: entrega a bolsa antes de sair' : office ? `Cobrador · ${office.name || buildingName(office)}` : 'Cobrador do Casarão'}</dd></div>
+    <div><dt>Agora</dt><dd>${actor.task || 'Esperando a rota'}</dd></div>
+    <div><dt>Carregando</dt><dd>${carried}</dd></div>
+    <div><dt>Rota de hoje</dt><dd>${route} · sai às ${COLLECTOR_START_HOUR}h</dd></div>
+    <div><dt>Entregue ao tesouro</dt><dd>${format(actor.collectedTotal || 0)} de ouro</dd></div>
+    <div><dt>Alcoolismo · penalidade</dt><dd>${Math.floor(alcoholismOf(actor))}/100</dd></div>
+    <div><dt>Bolsa</dt><dd>${format(purseOf(actor))} de ouro · salário ${WORKER_WAGE} por dia</dd></div></dl>`;
+}
 function ensureCollector() {
-  if (Math.floor(state.minutes / 1440) < 1 || activeCollectors().length >= collectorTarget() || !isDone(MANOR())) return;
-  if (state.nextCollectorAt != null && state.minutes < state.nextCollectorAt) return;
-  const collector = spawnCollector();
+  // Cobradores de partidas antigas (camponesa ou camponês comum no cargo) passam a ter a identidade de cobrador.
+  aliveCollectors().forEach(collectorIdentity);
+  const respawnPending = state.nextCollectorAt != null;
+  if (respawnPending && state.minutes < state.nextCollectorAt) return;
+  if (respawnPending && !collectorSlotsMissing()) { state.nextCollectorAt = null; return; }
+  if (activeCollectors().length >= collectorTarget() || !isDone(MANOR())) return;
+  if (!respawnPending && Math.floor(state.minutes / 1440) < 1) return;
+  const collector = spawnCollector({ restore: respawnPending });
   if (!collector) return;
+  if (respawnPending) state.nextCollectorAt = collectorSlotsMissing() ? state.minutes + COLLECTOR_RESPAWN_MINUTES : null;
   taxLog({ kind: 'cobrador contratado', collector: collector.name });
   say(`O ofício da mansão mandou um cobrador: ${collector.name}. Todo dia às ${COLLECTOR_START_HOUR}h ele sai do Casarão, passa nas construções e traz os impostos pro tesouro. Se chegar.`);
   renderHeroes();
@@ -2810,6 +3606,7 @@ function depositTaxBag(actor) {
   if (!(bag > 0)) return;
   state.gold = money(state.gold + bag);
   taxState().collected = money(state.tax.collected + bag);
+  actor.collectedTotal = money((actor.collectedTotal || 0) + bag);
   actor.taxBag = 0;
   taxLog({ kind: 'depósito no tesouro', amount: bag, collector: actor.name });
   say(`${actor.name} voltou ao Casarão e depositou ${format(bag)} de ouro de impostos no tesouro.`);
@@ -2830,24 +3627,27 @@ function collectorRoutine(actor) {
     actor.task = 'Retornando ao Centro de Cobrança';
     if ((actor.mapId || 'city') !== buildingMapId(office)) { travelToMap(actor, buildingMapId(office), office.mapSet || 1); return; }
     const spot = buildSpot(office);
-    if (Math.hypot(actor.x - spot.x, actor.y - spot.y) >= 1.5) {
+    if (Math.hypot(actor.x - spot.x, actor.y - spot.y) >= 1.8) {
       if (buildingMapId(office) === 'wilds') { actor.route = []; actor.finalPoint = spot; } else routeToPoint(actor, spot);
       return;
     }
     actor.returningTaxOffice = false;
     actor.routeDay = null;
   }
-  if (!actor.taxRoute && !(actor.taxBag > 0) && actor.routeDay !== day && hour >= COLLECTOR_START_HOUR) {
-    actor.routeDay = day;
+  if (!actor.taxRoute && !(actor.taxBag > 0) && hour >= COLLECTOR_START_HOUR) {
     const route = planTaxRoute(actor);
-    if (route.length) { actor.taxRoute = route; taxLog({ kind: 'rota', collector: actor.name, sites: [...route] }); }
+    if (route.length) {
+      actor.routeDay = day;
+      actor.taxRoute = route;
+      taxLog({ kind: 'rota', collector: actor.name, sites: [...route] });
+    }
   }
   if (actor.taxRoute?.length && actor.taxBag < COLLECTOR_CAPACITY) {
     const next = fiscalBuildings().find(building => building.site === actor.taxRoute[0]);
     if (!next || next.underConstruction || !(taxOwed(fiscalOf(next)) > 0)) { actor.taxRoute.shift(); return; }
-    actor.task = `Indo cobrar ${buildingName(next)}`;
+    actor.task = `Indo cobrar ${next.name || buildingName(next)}`;
     if (travelToMap(actor, buildingMapId(next), next.mapSet || actor.mapSet || 1)) return;
-    const spot = next.type === 'manor' ? MANOR_DOOR : buildSpot(next);
+    const spot = next.type === 'manor' ? MANOR_DOOR : next.type === 'fishing' ? next : buildSpot(next);
     // routeToPoint para 1,2 abaixo do ponto pedido: a tolerância precisa ser maior que isso, senão o cobrador chega,
     // não se considera chegado e fica andando em volta do prédio sem nunca cobrar.
     if (Math.hypot(actor.x - spot.x, actor.y - spot.y) >= 1.8) {
@@ -2874,7 +3674,7 @@ function collectorRoutine(actor) {
     actor.task = 'Retornando ao Centro de Cobrança';
     if ((actor.mapId || 'city') !== buildingMapId(office)) { travelToMap(actor, buildingMapId(office), office.mapSet || 1); return; }
     const spot = buildSpot(office);
-    if (Math.hypot(actor.x - spot.x, actor.y - spot.y) >= 1.5) {
+    if (Math.hypot(actor.x - spot.x, actor.y - spot.y) >= 1.8) {
       if (buildingMapId(office) === 'wilds') { actor.route = []; actor.finalPoint = spot; } else routeToPoint(actor, spot);
       return;
     }
@@ -2882,7 +3682,7 @@ function collectorRoutine(actor) {
     return;
   }
   if (tavernPause(actor)) return;
-  actor.task = hour < COLLECTOR_START_HOUR || actor.routeDay !== day ? `Esperando a rota das ${COLLECTOR_START_HOUR}h no Casarão` : 'Rota do dia feita; nada mais para cobrar hoje';
+  actor.task = hour < COLLECTOR_START_HOUR ? `Esperando a rota das ${COLLECTOR_START_HOUR}h no Casarão` : 'Aguardando impostos para cobrar';
   if (Math.hypot(actor.x - MANOR_DOOR.x, actor.y - MANOR_DOOR.y) >= 3) { routeToPoint(actor, MANOR_DOOR); return; }
   actor.wait = 5;
 }
@@ -3120,20 +3920,20 @@ function takeBuildingGold(building, amount) {
 const commodityName = id => MARKET_GOODS.find(good => good.id === id)?.name || WEAPON_CATALOG.get(id)?.name || WORKSHOP_NAMES[id] || foodName(id);
 function takeBuildingGoods(building) {
   for (const [field, id] of [['stockStone', 'stone'], ['stockMarble', 'marble'], ['secondaryStock', building.type === 'farm' ? farmType(building.produce).secondary : null]]) {
-    if (!id || !(building[field] >= 1)) continue;
-    const qty = Math.min(Math.floor(building[field]), 1 + Math.floor(Math.random() * 3));
+    if (!id || availableBuildingFood(building, field) < 1) continue;
+    const qty = Math.min(Math.floor(availableBuildingFood(building, field)), 1 + Math.floor(Math.random() * 3));
     building[field] -= qty;
     return { food: { id, qty } };
   }
-  if (building.stock >= 1) {
+  if (availableBuildingFood(building, 'stock') >= 1) {
     const id = building.stockFood || (building.type === 'farm' ? farmFoodId(building) : building.produce);
-    const qty = Math.min(Math.floor(building.stock), 1 + Math.floor(Math.random() * 3));
+    const qty = Math.min(Math.floor(availableBuildingFood(building, 'stock')), 1 + Math.floor(Math.random() * 3));
     if (id) {
       building.stock -= qty;
       return { food: { id, qty } };
     }
   }
-  const entry = marketEntries(building).find(item => item.owner === 'estate' && item.qty >= 1);
+  const entry = marketEntries(building).find(item => item.owner === 'estate' && availableMarketFood(building, item) >= 1);
   if (entry?.instance) {
     const weapon = craftedWeapon(entry.instance);
     if (!weapon || weapon.location !== 'market') return null;
@@ -3142,7 +3942,7 @@ function takeBuildingGoods(building) {
     return { food: { id: entry.key, qty: 1, instance: entry.instance } };
   }
   if (entry) {
-    const qty = Math.min(entry.qty, 1 + Math.floor(Math.random() * 2));
+    const qty = Math.min(availableMarketFood(building, entry), 1 + Math.floor(Math.random() * 2));
     removeMarketStock(building, entry, qty);
     return { food: { id: entry.key, qty } };
   }
@@ -3250,6 +4050,7 @@ function toggleClockSpeedMenu(force) {
 function hudRates() {
   const r = { ...rates(), stone: manorGatherRate('stone'), marble: 0, metal: 0 };
   state.buildings.filter(building => isPit(building) && isDone(building)).forEach(pit => {
+    if (!pitHasExtractableReserve(pit)) return;
     const shown = pitRate(pit, assignedCrew(pit));
     if (pit.type === 'mine') r.metal += shown; else if (pit.quarryOrder === 'marble') r.marble += shown; else r.stone += shown;
   });
@@ -3368,7 +4169,7 @@ function updateHud() {
   const hh = Math.floor(state.minutes / 60) % 24;
   const mm = state.minutes % 60;
   $('#clock').textContent = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
-  $('#date').textContent = `${dayPeriod()} · ${dateLabel()}`;
+  $('#date').textContent = `Dia ${Math.floor(state.minutes / 1440) + 1}`;
   renderRatePop();
   const speedTag = $('#clock-speed-tag');
   if (speedTag && speedTag.textContent !== `${state.speed || 1}×`) speedTag.textContent = `${state.speed || 1}×`;
@@ -3640,6 +4441,7 @@ function renderSites() {
   const moving = state.movingSite != null;
   renderBountyFlags();
   renderManorHp();
+  occlusionStamp = 0; // as construções mudaram: recalcula as caixas de oclusão no próximo quadro
   $('#map-scene').classList.toggle('placing', !!state.selectedBuild || moving || !!state.placingBounty);
   if (!state.selectedBuild && !moving) $('#placement-preview').hidden = true;
   visibleBuildings.forEach(building => {
@@ -3773,7 +4575,7 @@ function renderLairs() {
     marker.style.left = `${node.x}%`;
     marker.style.top = `${node.y / WORLD_Y_UNITS * 100}%`;
     marker.style.zIndex = String(Math.round(node.y * 10));
-    marker.hidden = isSingleMap() ? false : (currentMap !== 'wilds' || currentMapSet !== node.mapSet);
+    marker.hidden = (state.herbRegrowth?.[node.id] || 0) > state.minutes || (!isSingleMap() && (currentMap !== 'wilds' || currentMapSet !== node.mapSet));
     marker.setAttribute('aria-label', `${node.name}, planta silvestre`);
     marker.title = `${node.name} · erva silvestre`;
   });
@@ -3786,7 +4588,7 @@ function renderLairs() {
     marker.hidden = isSingleMap() ? false : ((pile.mapId || 'wilds') !== currentMap || (pile.mapSet || 2) !== currentMapSet);
     const name = foodName(pile.food);
     marker.setAttribute('aria-label', `${format(pile.qty)} de ${name} no chão`);
-    const image = `public/art/${pile.food === 'boarMeat' ? 'wild-boar' : 'elk'}-v01.webp`;
+    const image = `public/art/${pile.food === 'boarMeat' ? 'wild-boar-fallen-photo-v01.png' : 'elk-fallen-photo-v01.png'}`;
     if (marker.dataset.image !== image) { marker.innerHTML = `<img src="${image}" alt=""><small></small>`; marker.dataset.image = image; }
     $('small', marker).textContent = `${format(pile.qty)} · ${name}`;
   });
@@ -4228,12 +5030,13 @@ function showPlacementPreview(event) {
 }
 
 function workerIsWorkingIndoors(actor) {
-  if (actor.className !== 'Peasant' || actor.action !== 'work' || !(actor.actionTime > 0) || actor.carrying || actor.buildSite != null) return false;
+  if (actor.className !== 'Peasant' || actor.carrying || actor.buildSite != null) return false;
   const workplace = actor.workplace || state.buildings.find(building => building.site === actor.jobSite);
-  return !!workplace
-    && (['mill', 'bakery', 'butcher', 'emberLab', 'blacksmith'].includes(workplace.type) || !!militaryLevel(workplace))
-    && (actor.mapId || 'city') === (workplace.mapId || 'city')
-    && (actor.mapSet || 1) === (workplace.mapSet || 1);
+  if (!workplace || (!['mill', 'bakery', 'butcher', 'emberLab', 'blacksmith'].includes(workplace.type) && !militaryLevel(workplace))) return false;
+  if ((actor.mapId || 'city') !== (workplace.mapId || 'city') || (actor.mapSet || 1) !== (workplace.mapSet || 1)) return false;
+  const doorY = Math.min(isSingleMap() ? 335 : 198, workplace.y + 1.2);
+  // Esconde o trabalhador durante todo o tempo em que ocupa a construção, sem piscar entre ciclos de trabalho.
+  return Math.hypot(actor.x - workplace.x, actor.y - doorY) < 2.6;
 }
 
 const NEKOMATA_FRAME_MS = { base: 130.787, atk: 142.361, move: 55.556, 'move-left': 55.556, cast: 138.889, special: 84.491, hit: 52.083, death: 92.593 };
@@ -4249,13 +5052,42 @@ function nekomataFrame(actor) {
   else frame = Math.min(35, frame);
   return { clip, frame: frame + 1 };
 }
+// Oclusão por construção: a caixa de cada casa (em coordenadas do mundo) e a linha do meio do sprite.
+// Personagem dentro da casa na metade de CIMA fica atrás dela; da metade de BAIXO para a frente, na frente.
+let occlusionBoxes = [];
+let occlusionStamp = 0;
+function refreshOcclusionBoxes() {
+  occlusionStamp = performance.now();
+  occlusionBoxes = [];
+  const world = $('#map-world');
+  const wr = world?.getBoundingClientRect();
+  if (!wr || !wr.width || !wr.height) return;
+  $$('#site-layer .site.built').forEach(site => {
+    const art = site.querySelector('.building-art');
+    if (!art) return;
+    const r = art.getBoundingClientRect();
+    if (r.width < 12 || r.height < 12) return;
+    const left = (r.left - wr.left) / wr.width * 100, right = (r.right - wr.left) / wr.width * 100;
+    const top = (r.top - wr.top) / wr.height * WORLD_Y_UNITS, bottom = (r.bottom - wr.top) / wr.height * WORLD_Y_UNITS;
+    const inset = (right - left) * 0.12; // as bordas do sprite são quase transparentes
+    // A linha de divisão é o meio da área do CHÃO da casa (a faixa de baixo do sprite), não o meio do desenho:
+    // quem tem os pés acima dela está atrás da casa; quem está abaixo dela (na porta, na frente) fica na frente.
+    // Um personagem "na altura da janela" estaria dentro da parede, então ali ele sempre fica atrás.
+    occlusionBoxes.push({ left: left + inset, right: right - inset, top, mid: bottom - (bottom - top) * 0.14 });
+  });
+}
+const isBehindBuilding = actor => occlusionBoxes.some(box => actor.x > box.left && actor.x < box.right && actor.y >= box.top && actor.y < box.mid);
 function renderHeroes() {
   const layer = $('#hero-layer');
+  const behindLayer = $('#hero-layer-behind') || layer;
+  if (performance.now() - occlusionStamp > 700) refreshOcclusionBoxes();
   const active = new Set();
   // Build the lookup once per render, instead of scanning every DOM child for every actor.
   const tokensByActor = new Map();
-  for (const node of layer.children) {
-    if (node.dataset.actor && !tokensByActor.has(node.dataset.actor)) tokensByActor.set(node.dataset.actor, node);
+  for (const parent of behindLayer === layer ? [layer] : [layer, behindLayer]) {
+    for (const node of parent.children) {
+      if (node.dataset.actor && !tokensByActor.has(node.dataset.actor)) tokensByActor.set(node.dataset.actor, node);
+    }
   }
   const heroIds = new Set(state.heroes.map(hero => hero.id));
   [...state.heroes, ...state.workers, ...(state.bandits || []), ...(window.Monarch?.summons() || []), ...nekomataDeaths].filter(actor => (actor.alive || actor.nekoDeathClock != null) && !workerIsWorkingIndoors(actor) && (isSingleMap() || ((actor.mapId || 'city') === currentMap && (actor.mapSet || 1) === currentMapSet))).forEach(actor => {
@@ -4269,7 +5101,7 @@ function renderHeroes() {
       token.title = `Clique para abrir a ficha de ${actor.name}`;
       const art = actorArt(actor);
       token.innerHTML = art
-        ? `<span class="character-sprite" style="background-image:url('public/art/${art}-walk-v01.${art.startsWith('bandit') || art.startsWith('skeleton-v02') || art.startsWith('zombie-v01') || art.startsWith('mordavian-wolf-v01') || art.startsWith('mordavian-goblin-v01') || art.startsWith('mordavian-troll-v01') ? 'png' : 'webp'}')" aria-hidden="true"></span><span class="character-name">${actor.name}</span>`
+        ? `<span class="character-sprite" style="background-image:url('public/art/${art}-walk-v01.${art.startsWith('bandit') || art.startsWith('skeleton-v02') || art.startsWith('zombie-v01') || ['corrosive-slime', 'giant-spider'].includes(actor.kind) || art.startsWith('mordavian-wolf-v01') || art.startsWith('mordavian-goblin-v01') || art.startsWith('mordavian-troll-v01') ? 'png' : 'webp'}')" aria-hidden="true"></span><span class="character-name">${actor.name}</span>`
         : actor.className === 'Monster' ? `<span class="monster-skull" aria-hidden="true">☠</span><span class="character-name">${actor.name}</span>`
         : `<span class="hero-face">${actor.className[0]}</span><span class="character-name">${actor.name}</span>`;
       token.addEventListener('click', event => {
@@ -4284,11 +5116,19 @@ function renderHeroes() {
         }
         openActorSheet(actor.id);
       });
+      // Botão direito num inimigo: a ficha dele (o esquerdo é a recompensa).
+      token.addEventListener('contextmenu', event => {
+        if (!isHostile(actor)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        if (actor.alive) openActorSheet(actor.id);
+      });
       token.insertAdjacentHTML('beforeend', '<span class="hp-bar" aria-hidden="true"><i></i></span>');
       layer.append(token);
       tokensByActor.set(String(actor.id), token);
     }
-    if (token.parentElement !== layer) layer.append(token);
+    const targetLayer = isBehindBuilding(actor) ? behindLayer : layer;
+    if (token.parentElement !== targetLayer) targetLayer.append(token);
     const hurt = actor.hp != null && actor.hp < maxHpOf(actor);
     token.className = `character${heroIds.has(actor.id) ? ' hero' : ''}${actor.className === 'Peasant' ? ' worker' : ''}${actor.profession === 'fisher' ? ' fisher' : ''}${actor.className === 'Bandit' ? ' bandit' : ''}${actor.className === 'Monster' ? ' bandit monster' : ''}${actor.className === 'Wildlife' ? ' wildlife' : ''}${actor.kind === 'boar' ? ' wild-boar' : actor.kind === 'elk' ? ' elk' : actor.kind === 'wolf' ? ' wolf' : actor.kind === 'nekomata' ? ' nekomata' : actor.kind === 'goblin' ? ' goblin' : actor.kind === 'troll' ? ' troll' : actor.kind === 'zombie' ? ' zombie' : ''}${actor.summon ? ' summon' : ''}${actor.mfx?.convert ? ' converted' : ''}${hurt ? ' hurt' : ''}${state.selectedActor === actor.id ? ' selected' : ''}`;
     if (hurt) token.style.setProperty('--hp', `${Math.max(0, Math.round(hpOf(actor) / maxHpOf(actor) * 100))}%`);
@@ -4297,16 +5137,22 @@ function renderHeroes() {
     token.style.zIndex = String(Math.round(actor.y * 10));
       token.dataset.facing = actor.action === 'fight' ? 'side' : actor.facing || 'front';
     token.dataset.side = actor.side || 'right';
+    token.classList.toggle('giant-spider', actor.kind === 'giant-spider');
+    token.classList.toggle('spider-webbed', isSpiderWebbed(actor));
     token.dataset.haul = actor.className === 'Peasant' && actor.carrying ? (actor.handcart ? 'cart' : 'pack') : '';
     if (actorArt(actor)) {
       const art = actorArt(actor);
       const sheet = actorSheet(actor);
+      const elkView = actor.kind === 'elk' && actor.facing === 'back' && ['idle', 'walk'].includes(sheet) ? 'back' : 'side';
+      const wildlifeSpriteFile = actor.className === 'Wildlife'
+        ? actor.kind === 'elk' && elkView === 'back' ? 'elk-walk-back-approved-v01.png' : WILDLIFE_SPRITE_SHEETS[actor.kind]?.[sheet]
+        : null;
 
       // A caminhada de costas tem uma tira própria: a cesta permanece na mesma mão
       // e os quatro quadros mantêm a passada alternada sem espelhar metade do ciclo.
       const backWalk = false;
       const verticalTrollWalk = actor.kind === 'troll' && sheet === 'walk' && ['up', 'down'].includes(actor.walkDirection);
-      const extension = actor.profession === 'fisher' && sheet === 'fishing' || actor.className === 'Wildlife' || (art === 'peasant' && ['build', 'work', 'fight'].includes(sheet)) || (art === 'female-peasant' && ['work', 'fight'].includes(sheet)) || art.startsWith('bandit') || art.startsWith('skeleton-v02') || art.startsWith('zombie-v01') || art.startsWith('mordavian-wolf-v01') || art.startsWith('mordavian-goblin-v01') || art.startsWith('mordavian-troll-v01') ? 'png' : 'webp';
+      const extension = actor.profession === 'fisher' && sheet === 'fishing' || actor.className === 'Wildlife' || (art === 'peasant' && ['build', 'work', 'fight'].includes(sheet)) || (art === 'female-peasant' && ['work', 'fight'].includes(sheet)) || art.startsWith('bandit') || art.startsWith('skeleton-v02') || art.startsWith('zombie-v01') || ['corrosive-slime', 'giant-spider'].includes(actor.kind) || art.startsWith('mordavian-wolf-v01') || art.startsWith('mordavian-goblin-v01') || art.startsWith('mordavian-troll-v01') ? 'png' : 'webp';
       const nekoFrame = actor.kind === 'nekomata' ? nekomataFrame(actor) : null;
       if (nekoFrame) {
         const [width, height, foot] = NEKOMATA_BOX[nekoFrame.clip];
@@ -4321,7 +5167,7 @@ function renderHeroes() {
       const carryingSprite = actor.className === 'Peasant' && actor.carrying && sheet === 'walk'
         ? `${art}-carry-${actor.handcart ? 'cart' : 'pack'}-v01.png` : null;
       const fishingSprite = actor.profession === 'fisher' && sheet === 'fishing' ? `${art}-fishing-v01.png` : null;
-      const spriteFile = actor.profession === 'collector' ? (sheet === 'fight' ? 'tax-collector-fight-side-v01.png' : 'tax-collector-walk-v02.png') : guildSprite || (nekoFrame ? 'nekomata-media36-v01/nekomata-atlas-24x12-v02.png' : carryingSprite || fishingSprite || (art === 'peasant' && sheet === 'walk' ? 'peasant-walk-v03.png' : verticalTrollWalk ? 'mordavian-troll-v01-walk-vertical-v01.png' : art === 'female-peasant' && sheet === 'work' ? 'female-peasant-work-v02.png' : art === 'peasant' && sheet === 'fight' ? 'peasant-fight-side-v01.png' : art === 'female-peasant' && sheet === 'fight' ? 'female-peasant-fight-side-v01.png' : art === 'skeleton-v02' && sheet === 'action' ? 'skeleton-v02-action-v02.png' : actor.className === 'Wildlife' && sheet === 'idle' ? `${art}-idle-v02.png` : actor.className === 'Wildlife' && art === 'elk' && sheet === 'walk' ? 'elk-walk-v02.png' : `${art}-${sheet}-v01.${extension}`));
+      const spriteFile = actor.profession === 'collector' ? (sheet === 'fight' ? 'tax-collector-fight-side-v01.png' : 'tax-collector-walk-v02.png') : guildSprite || (nekoFrame ? 'nekomata-media36-v01/nekomata-atlas-24x12-v02.png' : carryingSprite || fishingSprite || (art === 'lancer' && sheet === 'action' ? 'lancer-action-alpha-v02.png' : art === 'peasant' && sheet === 'walk' ? 'peasant-walk-v03.png' : verticalTrollWalk ? 'mordavian-troll-v01-walk-vertical-v01.png' : art === 'female-peasant' && sheet === 'work' ? 'female-peasant-work-v02.png' : art === 'peasant' && sheet === 'fight' ? 'peasant-fight-side-v01.png' : art === 'female-peasant' && sheet === 'fight' ? 'female-peasant-fight-side-v01.png' : art === 'skeleton-v02' && sheet === 'action' ? 'skeleton-v02-action-v02.png' : wildlifeSpriteFile || `${art}-${sheet}-v01.${extension}`));
       if (token.dataset.spriteFile !== spriteFile) {
         $('.character-sprite', token).style.backgroundImage = `url('public/art/${spriteFile}')`;
         token.dataset.spriteFile = spriteFile;
@@ -4342,6 +5188,7 @@ function renderHeroes() {
       }
       token.dataset.backWalk = backWalk ? 'true' : 'false';
       token.dataset.verticalWalk = verticalTrollWalk ? 'true' : 'false';
+      if (actor.kind === 'elk') token.dataset.elkView = sheet === 'action' ? 'side' : elkView;
       const flipSprite = guildSprite ? token.dataset.side === 'left' : actor.kind === 'nekomata' ? (token.dataset.side === 'left' && nekoFrame.clip !== 'move-left') : !verticalTrollWalk && actor.action !== 'fight' && token.dataset.side === 'left'; token.style.setProperty('--sprite-scale-x', flipSprite ? -1 : 1);
     }
     token.style.setProperty('--frame-x', `${(actor.frame || 0) * 100 / 3}%`);
@@ -4360,7 +5207,7 @@ function heroCard(hero) {
   const nextInfo = guildHeroArt(hero) ? 'A forma acompanha o nível da guilda.' : hero.prestige ? `Caminho de prestígio: ${hero.prestige}` : hero.level >= 15 ? 'A guilda disponível mais próxima define a especialização.' : `${15 - hero.level} ${15 - hero.level === 1 ? 'nível' : 'níveis'} até o prestígio`;
   return `<article class="hero-card">
     ${actorPortraitHTML(hero, 'hero-portrait', true)}
-    <div class="hero-details"><b>${hero.name}</b><small>${actorLabel(hero)}</small>${actorMainHandHTML(hero)}${hero.trait ? `<small class="hero-trait"><b>${hero.trait}.</b> ${TRAITS[hero.trait] || ''}</small>` : ''}<small>${nextInfo}</small><small>Alcoolismo · penalidade ${Math.floor(alcoholismOf(hero))}/100</small><small>Bolsa: ${format(purseOf(hero))} de ouro</small></div>
+    <div class="hero-details"><b>${hero.name}</b><small>${actorLabel(hero)}</small>${actorMainHandHTML(hero)}${hero.trait ? `<small class="hero-trait"><b>${hero.trait}.</b> ${TRAITS[hero.trait] || ''}</small>` : ''}<small>${nextInfo}</small><small>Alcoolismo · penalidade ${Math.floor(alcoholismOf(hero))}/100</small><small>Saciedade: ${formatMass(heroSatiety(hero))}/100 · ${heroHungerBand(hero)[1]}</small><small>Bolsa: ${format(purseOf(hero))} de ouro</small></div>
     <div class="hero-xp">NÍV. ${hero.level}<i style="--xp:${hero.level >= HEIR_MAX_LEVEL ? 100 : Math.round((hero.xp || 0) / xpToNext(hero.level) * 100)}%"></i><button type="button" class="card-sheet-btn" data-actor-sheet="${hero.id}" aria-label="Abrir ficha de ${hero.name}">FICHA</button></div>
   </article>`;
 }
@@ -4385,6 +5232,8 @@ function lairInfoHTML(lair) {
   const creature = lair.kind === 'wolf-den' ? 'Lobo mordaviano'
     : lair.kind === 'goblin-den' ? 'Goblin'
     : lair.kind === 'troll-den' ? 'Troll'
+    : lair.kind === 'corrosive-slime-den' ? 'Slime corrosivo'
+    : lair.kind === 'giant-spider-den' ? 'Aranha gigante'
     : lair.kind === 'nekomata-den' ? 'Nekomata'
     : lair.kind === 'cemetery' ? (level >= 2 ? 'Zumbi' : 'Caveira')
     : 'Criatura';
@@ -4395,6 +5244,10 @@ function lairInfoHTML(lair) {
     ['Estado', bounty ? `Recompensa ativa · ${format(bounty.reward)} de ouro` : 'Ativo'],
     ['Ameaça', creature],
     ['Atividade', activity],
+    ...(lair.kind === 'corrosive-slime-den' ? [
+      ['Corrosão', `${Math.round(CORROSIVE_SLIME.equipmentLossChance * 100)}% de chance de perder uma peça equipada sorteada por herói em cada encontro.`],
+    ] : []),
+    ...(lair.kind === 'giant-spider-den' ? [['Emboscada', `Prende um herói com teia por ${GIANT_SPIDER.webDuration} minutos de jogo.`]] : []),
   ];
   const hp = den ? lairHp(lair) : 0;
   const maxHp = den ? lairMaxHp(lair) : 1;
@@ -4497,9 +5350,14 @@ function bindPanel(host) {
   $$('[data-weapon-repair]', host).forEach(button => button.addEventListener('click', () => orderWeaponRepair(Number(button.dataset.smith), button.dataset.weaponRepair, button.dataset.part)));
   $$('[data-guild-upgrade]', host).forEach(button => button.addEventListener('click', () => upgradeGuild(Number(button.dataset.guildUpgrade), button.dataset.branch || null)));
   $$('[data-ration]', host).forEach(button => button.addEventListener('click', () => { state.ration = Number(button.dataset.ration); say(`Ração ${RATIONS[state.ration].label.toLowerCase()}.`); renderPanel(); updateHud(); }));
+  $('[data-hero-rations]', host)?.addEventListener('click', () => {
+    state.heroEmergencyRations = !state.heroEmergencyRations;
+    if (!state.heroEmergencyRations) state.heroes.filter(hero => hero.foodOrder?.site === 'municipal').forEach(clearHeroFoodOrder);
+    renderPanel();
+  });
   $$('[data-diet]', host).forEach(button => button.addEventListener('click', () => { state.diet[button.dataset.diet] = !state.diet[button.dataset.diet]; renderPanel(); }));
   $$('[data-market-trade]', host).forEach(button => button.addEventListener('click', () => trade(selectedMarket(), button.dataset.marketTrade, button.dataset.marketAction, Number(button.dataset.amount), button.dataset.instance || undefined)));
-  $$('[data-basic-trade]', host).forEach(button => button.addEventListener('click', () => basicTrade(button.dataset.basicTrade, Number(button.dataset.amount))));
+  $$('[data-basic-trade]', host).forEach(button => button.addEventListener('click', () => basicTrade(button.dataset.basicTrade, Number(button.dataset.amount), button.dataset.basicTradeAction || 'buy')));
   $$('[data-metal-trade]', host).forEach(button => button.addEventListener('click', () => metalTrade(button.dataset.metalTrade, button.dataset.metalAction, Number(button.dataset.amount))));
   $('[data-market-site]', host)?.addEventListener('change', event => { state.selectedSite = state.marketSite = Number(event.target.value); renderPanel(); });
   $$('[data-pit]', host).forEach(button => button.addEventListener('click', () => togglePitWorker(Number(button.dataset.pit), button.dataset.worker)));
@@ -4807,7 +5665,8 @@ function buildingInfoHTML(building, actions = '') {
   } else if (building.type === 'lumber') {
     const crew = workingCrew(building);
     const grove = state.groves.find(item => item.id === building.grove);
-    lines.push(['Produz', grove ? `${workshopName(grove.id)} · ${grove.logs} toras no bosque` : `Silvicultura · ${forestPolicy(building).name}`]);
+    lines.push(['Produz', `${fineRate(lumberRateOf(building) * manorBonusMultiplier('administration'))} de madeira por segundo`]);
+    if (grove) lines.push(['Bosque', `${workshopName(grove.id)} · ${grove.logs} toras visuais restantes`]);
     // A lista mostra todo mundo escalado na cabana, estando ou não no posto naquele instante.
     const assigned = lumberCrew(building);
     lines.push(['Lenhadores', `${assigned.length} de 3: ${names(assigned)}`]);
@@ -5200,7 +6059,8 @@ function assignBuilders() {
     const current = building.builderId != null ? findActor(building.builderId) : null;
     if (current && current.alive) return;
     const busy = busyBuilders();
-    const rank = candidate => candidate.profession === 'builder' ? 0 : !candidate.profession ? 1 : 2;
+    // Quem já tem posto (Casarão, cabana, mina...) só é chamado para a obra se não houver ninguém livre.
+    const rank = candidate => (candidate.workplace || candidate.manorJob) ? 3 : candidate.profession === 'builder' ? 0 : !candidate.profession ? 1 : 2;
     const worker = state.workers.filter(candidate => candidate.alive && candidate.profession !== 'collector' && !busy.has(String(candidate.id))).sort((a, b) => rank(a) - rank(b))[0];
     building.builderId = worker ? worker.id : null;
     if (worker) { interruptTavernVisit(worker); worker.buildSite = building.site; worker.route = []; worker.finalPoint = null; worker.wait = 0; }
@@ -5224,7 +6084,7 @@ function progressConstruction(dt) {
     const worker = building.builderId != null ? findActor(building.builderId) : null;
     const spot = buildSpot(building);
     if (!building.underConstruction) {
-      building.noWood = false;
+      building.noWood = (state.timber || 0) <= 0;
       if (worker && Math.hypot(worker.x - spot.x, worker.y - spot.y) < 1.5) {
         // Conserto custa madeira: sem madeira no estoque, o camponês fica parado esperando.
         const wanted = Math.min(building.damage, REPAIR_RATE * dt * (1 + tradeBuildBonus(worker, true) / 2 + gearBonus(worker, 'build')));
@@ -5263,12 +6123,13 @@ function progressConstruction(dt) {
 // Situação da obra para o inspetor: quanto falta, quem está nela e quanto tempo de trabalho resta.
 function constructionStatus(building) {
   const worker = building.builderId != null ? findActor(building.builderId) : null;
+  const waitingWood = !building.underConstruction && (state.timber || 0) <= 0;
   const progress = building.progress || 0;
   const pct = Math.floor(progress / BUILD_TIME * 100);
   const spot = buildSpot(building);
   const onSite = worker && Math.hypot(worker.x - spot.x, worker.y - spot.y) < 1.5;
-  const builder = worker ? `${worker.name}, ${onSite ? 'trabalhando' : 'a caminho'}` : 'Esperando um camponês livre';
-  let eta = 'Parada sem camponês';
+  const builder = waitingWood ? 'Sem madeira · camponês liberado' : worker ? `${worker.name}, ${onSite ? 'trabalhando' : 'a caminho'}` : 'Esperando um camponês livre';
+  let eta = waitingWood ? 'Parada sem madeira' : 'Parada sem camponês';
   if (worker) {
     const left = Math.ceil((BUILD_TIME - progress) / (1 + tradeBuildBonus(worker, false) / 2 + gearBonus(worker, 'build')));
     eta = `${left >= 60 ? `${Math.floor(left / 60)} min ` : ''}${left % 60 || left < 60 ? `${left % 60} s` : ''}`.trim() + ' de trabalho';
@@ -5494,7 +6355,7 @@ function upgradeHut(site) {
   startUpgrade(hut, { kind: 'hut' }, 'Ampliação para Casebre Grande');
 }
 
-const MANOR_WORKER_SLOTS = 3;
+const MANOR_WORKER_SLOTS = 5;
 const hutHouses = building => building.type === 'hut' && (isDone(building) || building.ruined || !!building.pendingUpgrade);
 const workerCapacity = () => MANOR_WORKER_SLOTS + state.buildings.filter(hutHouses).reduce((sum, hut) => sum + (hut.big ? 5 : 2), 0);
 function hireWorker(home, female) {
@@ -5674,7 +6535,7 @@ function workplaceOf(actor) {
     if (actor) actor.jobSite = spot.site;
     return spot;
   }
-  if (actor?.profession === 'hunter') { actor.jobSite = null; return { type: 'hunting', name: 'nas Wilds', mapId: 'wilds', mapSet: huntMapSet(), x: 48, y: 98 }; }
+  if (actor?.profession === 'hunter') { actor.jobSite = null; return { type: 'hunting', name: 'no campo perto da cidade', mapId: 'city', mapSet: huntMapSet(), x: 48, y: 98 }; }
   // Lenhador entra sozinho numa Cabana do Lenhador com vaga.
   if (actor?.profession === 'woodcutter') {
     const camp = state.buildings.find(building => building.type === 'lumber' && isDone(building) && lumberCrew(building).length < 3);
@@ -5752,10 +6613,19 @@ function nextActorGoal(actor) {
       }
       actor.buildSite = null;
     }
+    if (manorProjectRoutine(actor)) return;
     if (actor.manorJob && actor.workplace?.type === 'manor' && !actor.carrying) { manorGatherRoutine(actor); return; }
     if (actor.manorJob && actor.workplace?.type !== 'manor') clearManorJob(actor);
     if (actor.profession === 'fisher') { fishingRoutine(actor, workplaceOf(actor)); return; }
     if (actor.profession === 'hunter') { hunterRoutine(actor); return; }
+    // Carne de caça no chão não pode apodrecer: camponês sem ofício e sem posto (ou que já está levando carne) recolhe
+    // e entrega no depósito, mesmo sem caçador. Só recolhe e entrega; quem abate são os caçadores e os arqueiros.
+    if (actor.huntHaul || (!actor.workplace && !actor.profession && !actor.carrying && groundMeatFor(actor))) {
+      actor.huntHaul = true;
+      hunterRoutine(actor);
+      if (!actor.carrying && !groundMeatFor(actor)) actor.huntHaul = false;
+      return;
+    }
     const job = workplaceOf(actor);
     if (actor.carrying?.materials || (job?.type === 'lumber' && isDone(job) && job.grove)) {
       lumberDeliveryRoutine(actor, job);
@@ -5793,10 +6663,14 @@ function nextActorGoal(actor) {
     actor.workTrip = !actor.workTrip;
     return;
   }
+  if (heroFoodStep(actor)) return;
   if (actor.remains) { carryRemainsStep(actor); return; }
   const current = actor.bountyId ? (state.bounties || []).find(bounty => bounty.id === actor.bountyId && String(bounty.takenBy) === String(actor.id)) : null;
   if (current) { bountyStep(actor, current); return; }
   actor.bountyId = null;
+  if (manorHeroRoutine(actor)) return;
+  if (resumeHeroFoodTrip(actor)) return;
+  if (heroIncomeStep(actor) || heroPaidServiceStep(actor)) return;
   if (actor.workshopLoot) {
     if (travelToMap(actor, 'city', actor.mapSet || 1)) return;
     const store = nearestStorage(actor);
@@ -5806,9 +6680,15 @@ function nextActorGoal(actor) {
     return;
   }
   if (remainsPileStep(actor)) return;
-  if (['Archer', 'Ranger', 'Assassin'].includes(classOf(actor))) {
-    const liveWildlife = (state.bandits || []).some(item => item.alive && item.className === 'Wildlife' && (item.mapSet || 1) === huntMapSet());
-    if (liveWildlife && ((actor.mapId || 'city') !== 'wilds' || (actor.mapSet || 1) !== huntMapSet())) { actor.task = 'Caçando nas Wilds'; travelToMap(actor, 'wilds', huntMapSet()); return; }
+  if (heroHerbStep(actor)) return;
+  if (heroCanHunt(actor)) {
+    // Arqueiros caçam no campo perto da cidade: a presa mais próxima vira alvo e o combate faz o resto.
+    const prey = pendingGroundMeat() < 3
+      ? (state.bandits || []).filter(item => item.alive && item.className === 'Wildlife' && (item.mapId || 'city') === (actor.mapId || 'city') && (item.mapSet || 1) === (actor.mapSet || 1))
+        .sort((a, b) => distanceTo(actor, a) - distanceTo(actor, b))[0]
+      : null;
+    actor.hungerHunt = prey?.id || null;
+    if (prey) actor.task = 'Caçando perto da cidade';
   }
   if ((actor.mapId || 'city') !== 'city') { actor.task = 'Voltando dos Wilds'; travelToMap(actor, 'city', actor.mapSet || 1); return; }
   if (tavernPause(actor)) return;
@@ -5840,8 +6720,9 @@ function animateActors(now) {
   const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches ?? false;
   [...state.heroes, ...state.workers].filter(actor => actor.alive).forEach(actor => {
     try {
-    if (actor.className !== 'Peasant' && window.Monarch?.chargeStep(actor, delta, reducedMotion)) return;
+    if (actor.className !== 'Peasant' && !isSpiderWebbed(actor) && window.Monarch?.chargeStep(actor, delta, reducedMotion)) return;
     if (actor.className === 'Peasant' ? (peasantHuntStep(actor, delta, reducedMotion) || peasantDefenseStep(actor, delta, reducedMotion)) : heroCombatStep(actor, delta, reducedMotion)) return;
+    if (isSpiderWebbed(actor)) { animateWalk(actor, false, delta, reducedMotion); return; }
     const construction = actor.className === 'Peasant' && actor.buildSite != null
       ? buildSiteOf(actor)
       : null;
@@ -5981,23 +6862,39 @@ function tick() {
   if (options.autosave && state.playSeconds % (options.autosave * 60) === 0) writeSave(game.slot);
   if (state.ticks % 10 === 1 && planAutomaticProduction()) renderSites();
   const r = rates();
-  feedWorkers(state.speed);
+  const productionTime = state.speed * manorBonusMultiplier('administration');
+  feedWorkers(state.speed, productionTime);
   // Não refaz com uma lista aberta ou o mouse em cima de um controle: a escolha da vaga não pode ser engolida.
-  if (!$('#inventory-layer').hidden && state.ticks % 5 === 0 && !document.querySelector('#inventory-content :is(select:focus, select:hover, button:hover)')) renderManorInventory();
+  if (!$('#inventory-layer').hidden && manorWindowView === 'inventory' && state.ticks % 5 === 0 && !document.querySelector('#inventory-content :is(select:focus, select:hover, button:hover)')) renderManorInventory();
   progressConstruction(state.speed);
+  advanceManorProjects(state.speed);
+  advanceManorVisits(state.speed);
   state.grain = totalFood();
   if ((state.tab === 'food' || state.tab === 'market') && !document.querySelector('#panel-view :is(button:hover, select:hover, select:focus)')) renderPanel({ keepInspector: true });
+  if (state.tab === 'heroes' && state.ticks % 5 === 0 && !document.querySelector('#panel-view :is(button:hover, button:focus)')) renderPanel({ keepInspector: true });
   if (state.tab === 'economy' && state.ticks % 10 === 0 && !document.querySelector('#panel-view button:hover, #panel-view input:focus, #panel-view details[open]')) renderPanel({ keepInspector: true });
   state.timber += r.timber * state.speed;
   state.stone = (state.stone || 0) + r.stone * state.speed;
-  advanceMines(state.speed);
-  processMetalworks(state.speed);
-  processMilitaryIndustries(state.speed);
+  state.marble = (state.marble || 0) + r.marble * state.speed;
+  advanceMines(productionTime);
+  processMetalworks(productionTime);
+  processMilitaryIndustries(productionTime);
   if (state.selectedSite != null && state.buildings.some(building => building.site === state.selectedSite && (building.type === 'blacksmith' || militaryLevel(building) || SIEGE_DEPLOYMENTS[building.type]))
       && !document.querySelector('#site-inspector :is(button:hover, select:hover, select:focus)')) renderInspector();
   accrueTavern(state.speed);
-  if (state.minutes % 60 < state.speed) { shopAtArmory(); shopAtMarket(); processDemands(); processBounties(); flushTavernSales(); ensureCollector(); syncTaxOffices(); }
-  state.minutes += state.speed;
+  if (state.minutes % 60 < state.speed) {
+    if (state.heroes.some(hero => hero.alive && heroSatiety(hero) <= HERO_NEEDS.seekAt)) prepareTavernMeals();
+    prepareHeroMedicine();
+    shopAtArmory(); shopAtMarket(); processDemands(); processBounties(); flushTavernSales(); ensureCollector(); syncTaxOffices();
+  }
+  for (let minute = 0; minute < state.speed; minute++) {
+    state.minutes++;
+    advanceHeroNeeds(1);
+  }
+  if (state.nextCollectorAt != null) {
+    ensureCollector();
+    syncTaxOffices();
+  }
   advanceForests();
   const prevHour = Math.floor((state.minutes - state.speed) / 60);
   const currentHour = Math.floor(state.minutes / 60);
@@ -6849,6 +7746,7 @@ function shopAtArmory() {
   if (!tier) return;
   const day = Math.floor(state.minutes / 1440);
   [...state.heroes, ...state.workers].filter(actor => actor.alive && actor.buildSite == null && !(actor.drinkUntil > state.minutes) && actor.lastShopDay !== day).forEach(actor => {
+    if (actor.className !== 'Peasant' && heroSatiety(actor) <= HERO_NEEDS.seekAt) return;
     if (Math.random() > 0.3) return;
     const buy = bestPurchase(actor, tier);
     if (!buy || !completeArmoryPurchase(actor, buy)) return;
@@ -7077,7 +7975,8 @@ function shopAtMarket() {
     for (const market of markets) {
       const entry = marketEntries(market).find(stock => {
         const good = MARKET_GOODS.find(item => item.id === stock.key);
-        return good && good.buy <= purseOf(actor);
+        return good && availableMarketFood(market, stock) >= 1 && good.buy <= purseOf(actor)
+          && (actor.className === 'Peasant' || (!HERO_FOOD[stock.key] && heroSatiety(actor) > HERO_NEEDS.seekAt));
       });
       if (!entry) continue;
       const good = MARKET_GOODS.find(item => item.id === entry.key);
@@ -7204,6 +8103,8 @@ const isFemalePeasant = actor => actor.spriteId === 'female-peasant';
 function tableFor(actor) {
   if (actor === 'heir') return EMBER_CLASSES.captain;
   if (actor.className === 'Bandit') return EMBER_CLASSES[actor.kind === 'crossbow' ? 'brigandCrossbowman' : 'rogue'];
+  if (actor.kind === 'corrosive-slime') return CORROSIVE_SLIME_TABLE;
+  if (actor.kind === 'giant-spider') return GIANT_SPIDER_TABLE;
   if (actor.className === 'Monster') return SKELETON_TABLE;
   if (actor.className === 'Peasant') return EMBER_CLASSES[isFemalePeasant(actor) ? 'villagerF1' : 'peasant1'];
   return EMBER_CLASSES[CLASS_TABLE[actor.guildForm || actor.prestige] || CLASS_TABLE[actor.className]] || EMBER_CLASSES.swordsman;
@@ -7276,7 +8177,7 @@ function peasantName(female) {
   const firsts = FIRST_NAMES.filter((_, i) => (i % 2 === 1) === female);
   return personName(firsts, PEASANT_EPITHETS);
 }
-const actorLabel = actor => actor.className === 'Wildlife' ? `${WILDLIFE_NAMES[actor.kind] || 'Animal selvagem'}` : actor.className === 'Monster' ? `Caveira · nível ${actor.level || 1}` : actor.className === 'Bandit' ? (actor.kind === 'crossbow' ? 'Ladrão de besta' : 'Ladrão de espada') : actor.className === 'Peasant' ? (isFemalePeasant(actor) ? 'Camponesa' : 'Camponês') : `${actor.className}${actor.guildForm && actor.guildForm !== actor.className ? ` · ${actor.guildForm}` : actor.prestige ? ` · ${actor.prestige}` : ''}`;
+const actorLabel = actor => actor.className === 'Wildlife' ? `${WILDLIFE_NAMES[actor.kind] || 'Animal selvagem'}` : actor.kind === 'giant-spider' ? `Aranha gigante · nível ${actor.level || 1}` : actor.kind === 'corrosive-slime' ? `Slime corrosivo · nível ${actor.level || 1}` : actor.className === 'Monster' ? `Caveira · nível ${actor.level || 1}` : actor.className === 'Bandit' ? (actor.kind === 'crossbow' ? 'Ladrão de besta' : 'Ladrão de espada') : actor.className === 'Peasant' ? (actor.profession === 'collector' ? 'Cobrador' : isFemalePeasant(actor) ? 'Camponesa' : 'Camponês') : `${actor.className}${actor.guildForm && actor.guildForm !== actor.className ? ` · ${actor.guildForm}` : actor.prestige ? ` · ${actor.prestige}` : ''}`;
 const findActor = id => [...state.heroes, ...state.workers, ...(state.bandits || [])].find(actor => String(actor.id) === String(id)) || null;
 function openActorSheet(actorId) {
   const actor = findActor(actorId);
@@ -7327,6 +8228,8 @@ const FOOD_TYPES = [
   { id: 'garlicBoar', name: 'Javali ao Alho', art: 'garlic-boar', icon: 'garlic-boar-v01.png', meat: true, mood: 3, feeds: 4, note: 'Javali assado com alho no açougue.' },
   { id: 'roastElk', name: 'Alce Assado', art: 'roast-elk', icon: 'roast-elk-v01.png', meat: true, mood: 2, feeds: 2, note: 'Carne de alce assada no açougue.' },
   { id: 'elkStew', name: 'Ensopado de Alce', art: 'elk-stew', icon: 'elk-stew-v01.png', meat: true, mood: 3, feeds: 4, note: 'Ensopado de alce com leite e batatas, feito no açougue.' },
+  { id: 'elkGarlic', name: 'Alce ao Alho', art: 'garlic-boar', icon: 'elk-garlic-roast-icon-v01.png', meat: true, mood: 3, feeds: 4, note: 'Alce assado com alho no açougue.' },
+  { id: 'elkPie', name: 'Torta Rústica de Alce', icon: 'elk-pie-icon-v01.png', baked: true, meat: true, mood: 4, feeds: 5, note: 'Alce, cebola e ovo assados em massa na padaria.' },
   { id: 'garlicFlatbread', name: 'Pão achatado de alho', icon: 'icon-food-garlic-flatbread-photo-v01.webp', baked: true, mood: 2, feeds: 1, note: 'Farinha e alho assados juntos na padaria.' },
   { id: 'onionFlatbread', name: 'Pão de cebola', icon: 'onion-industry-v01/onion-flatbread.png', baked: true, mood: 2, feeds: 1, note: 'Pão rústico assado com cebola.' },
   { id: 'onionTart', name: 'Torta de cebola e queijo', icon: 'onion-industry-v01/onion-tart.png', baked: true, mood: 3, feeds: 3, note: 'Cebolas e queijo assados em massa com ovos.' },
@@ -7349,6 +8252,339 @@ const FOOD_TYPES = [
 ];
 const foodIcon = food => food.icon || `${food.art}-v01.webp`;
 const foodFeeds = id => FOOD_TYPES.find(food => food.id === id)?.feeds ?? 1;
+const HERO_NEEDS = {
+  hungerPerHour: 5, seekAt: 40, emergencyAt: 20, reservationMinutes: 120,
+  starvationHpPerHour: .12, staminaPerMinute: 2, attackStamina: 2,
+  lodgingPrice: 6, lodgingMinutes: 60, healingPrice: 8, healingFraction: .35,
+  activity: { sleeping: .5, resting: .75, idle: 1, walking: 1.25, exploring: 1.5, combat: 2 },
+  bands: [
+    [80, 'Bem alimentado', 1.05, 1, 1], [60, 'Satisfeito', 1, 1, 1],
+    [40, 'Com fome', .95, 1, 1], [20, 'Faminto', 1, .85, .90],
+    [Number.MIN_VALUE, 'Desnutrido', 1, .70, .80], [0, 'Inanição', 1, 1, 1],
+  ],
+  monsterGold: { 1: [2, 5], 2: [4, 10], 3: [8, 20], 4: [15, 35], 5: [25, 60], 6: [50, 100], elite: [100, 250], boss: [250, 1000] },
+};
+// Cadastro comercial de alimentos próprios para consumo. Farinha, carne crua e ovos crus ficam fora.
+const HERO_FOOD = Object.fromEntries([
+  [12, 2, ['garlic', 'onion']], [16, 3, ['carrot', 'tomato', 'milk']],
+  [28, 5, ['bread', 'garlicFlatbread', 'onionFlatbread', 'potatoLoaf']],
+  [35, 6, ['cheese', 'vegetablePie', 'tomatoTart', 'onionTart', 'fish']],
+  [40, 7, ['bacon', 'sausage', 'nuggets', 'wings', 'hamburger', 'fishPie']],
+  [45, 8, ['steak', 'roastBoar', 'roastElk', 'quiche', 'stuffedTomatoes']],
+  [50, 10, ['parmesanSteak', 'garlicBoar', 'elkStew', 'elkGarlic', 'elkPie', 'onionBaconPie', 'porkStew', 'chickenStew', 'beefStew', 'fishStew', 'hunterPlatter', 'farmersFeast']],
+  [50, 10, ['tavernMeal']], [75, 16, ['tavernFeast']],
+].flatMap(([satiety, price, ids]) => ids.map(id => [id, { satiety, price, kind: 'consumable_food' }])));
+const TAVERN_MEALS = {
+  tavernMeal: { name: 'Refeição simples', ingredients: { bread: 1, carrot: 1 } },
+  tavernFeast: { name: 'Refeição completa', ingredients: { bread: 1, cheese: 1, sausage: 1 } },
+};
+const heroFoodName = id => TAVERN_MEALS[id]?.name || commodityName(id);
+const heroSatiety = hero => Math.max(0, Math.min(100, hero.satiety ?? 100));
+const heroHungerBand = hero => HERO_NEEDS.bands.find(([minimum]) => heroSatiety(hero) >= minimum);
+const heroStamina = hero => Math.min(100 * heroHungerBand(hero)[3], hero.stamina ?? 100);
+const heroNeedsHTML = hero => `<div><dt>Saciedade</dt><dd>${formatMass(heroSatiety(hero))}/100 · ${heroHungerBand(hero)[1]}</dd></div><div><dt>Stamina</dt><dd>${Math.floor(heroStamina(hero))}/${Math.round(100 * heroHungerBand(hero)[3])}</dd></div>${hero.foodOrder ? `<div><dt>Refeição reservada</dt><dd>${heroFoodName(hero.foodOrder.id)}</dd></div>` : ''}`;
+
+function heroActivity(hero) {
+  if (hero.combatTarget) return 'combat';
+  if (hero.sleepUntil > state.minutes) return 'sleeping';
+  if (hero.restUntil > state.minutes || isDrinking(hero)) return 'resting';
+  if (hero.bountyId || (!isSingleMap() && hero.mapId === 'wilds')) return 'exploring';
+  return hero.route?.length || hero.finalPoint ? 'walking' : 'idle';
+}
+
+function reservedHeroFood(site, key, except = null) {
+  return state.heroes.filter(hero => hero !== except && hero.alive && hero.foodOrder?.site === site &&
+    hero.foodOrder.key === key && hero.foodOrder.expires > state.minutes).length;
+}
+const availableBuildingFood = (building, key) => Math.max(0, (building[key] || 0) - reservedHeroFood(building.site, key));
+const foodMarketKey = entry => `market:${entry.owner}:${entry.key}`;
+const availableMarketFood = (building, entry) => Math.max(0, entry.qty - (entry.instance ? 0 : reservedHeroFood(building.site, foodMarketKey(entry))));
+
+function heroFoodOffers(building) {
+  if (!isDone(building) || building.sellsFood === false) return [];
+  const offers = [];
+  const add = (id, key, qty, price = HERO_FOOD[id]?.price, entry = null) => {
+    if (HERO_FOOD[id]?.kind === 'consumable_food' && qty >= 1 && price > 0) offers.push({ id, key, qty, price, entry });
+  };
+  const produced = building.type === 'farm' ? farmFoodId(building) : building.produce;
+  add(building.stockFood || produced, 'stock', building.stock);
+  add(building.stockFood2, 'stock2', building.stock2);
+  if (building.type === 'farm') add(farmType(building.produce).secondary, 'secondaryStock', building.secondaryStock);
+  for (const [id, qty] of Object.entries(building.foodForSale || {})) add(id, `menu:${id}`, qty);
+  if (building.type === 'market') for (const entry of marketEntries(building)) {
+    if (!entry.instance) add(entry.key, foodMarketKey(entry), entry.qty, MARKET_GOODS.find(good => good.id === entry.key)?.buy, entry);
+  }
+  return offers;
+}
+
+function prepareTavernMeals() {
+  for (const tavern of state.buildings.filter(building => building.type === 'tavern' && isDone(building) && building.sellsFood !== false)) {
+    const menu = tavern.foodForSale ||= {};
+    for (const [id, { ingredients }] of Object.entries(TAVERN_MEALS)) {
+      const inputs = Object.entries(ingredients);
+      if ((menu[id] || 0) >= 2 || !inputs.every(([food, qty]) => stockOf(food) >= qty)) continue;
+      for (const [food, qty] of inputs) changeCommodity(food, -qty);
+      menu[id] = (menu[id] || 0) + 1;
+    }
+  }
+}
+
+function eatHeroFood(hero) {
+  const inventory = hero.personalFood ||= {};
+  const id = Object.keys(inventory).filter(id => inventory[id] >= 1 && HERO_FOOD[id])
+    .sort((a, b) => HERO_FOOD[b].satiety - HERO_FOOD[a].satiety)[0];
+  if (!id) return false;
+  if (--inventory[id] === 0) delete inventory[id];
+  hero.satiety = Math.min(100, heroSatiety(hero) + HERO_FOOD[id].satiety);
+  hero.lastMeal = id;
+  return true;
+}
+
+function clearHeroFoodOrder(hero) {
+  if (!hero.foodOrder) return;
+  hero.foodOrder = null;
+  if (!hero.combatTarget) {
+    hero.route = []; hero.finalPoint = null; hero.terrainRoute = null; hero.wait = 0;
+  }
+}
+
+function resumeHeroFoodTrip(hero) {
+  const trip = hero.resumeAfterMeal;
+  if (!trip) return false;
+  if (travelToMap(hero, trip.mapId, trip.mapSet)) return true;
+  hero.resumeAfterMeal = null;
+  hero.task = trip.task;
+  const point = { x: trip.x, y: trip.y - 1.2 };
+  if (isAt(hero, point)) return false;
+  if (!isSingleMap() && trip.mapId === 'wilds') walkTo(hero, point);
+  else routeToPoint(hero, point);
+  return true;
+}
+
+function heroFoodEmergency(id) {
+  return !!state.heroEmergencyRations && stockOf(id) >= 1;
+}
+
+function chooseHeroFood(hero) {
+  let best = null;
+  const need = 100 - heroSatiety(hero);
+  for (const building of [...state.buildings, ...Object.values(state.fishVendors || {})]) {
+    if (!isSingleMap() && (hero.mapSet || 1) !== (building.mapSet || state.mapSet || 1)) continue;
+    const offers = heroFoodOffers(building);
+    if (!offers.length) continue;
+    const distance = taskDistance(hero, building);
+    for (const offer of offers) {
+      if (offer.price > purseOf(hero) || offer.qty - reservedHeroFood(building.site, offer.key) < 1) continue;
+      const quality = FOOD_TYPES.find(food => food.id === offer.id)?.mood || (offer.id === 'tavernFeast' ? 5 : 2);
+      const score = Math.min(need, HERO_FOOD[offer.id].satiety) + 2 * quality - offer.price * 2 - distance * .2;
+      if (!best || score > best.score) best = { site: building.site, id: offer.id, key: offer.key, price: offer.price, score };
+    }
+  }
+  if (best || !state.heroEmergencyRations || heroSatiety(hero) > HERO_NEEDS.emergencyAt) return best;
+  const food = FOOD_TYPES.filter(food => HERO_FOOD[food.id] && heroFoodEmergency(food.id) &&
+    stockOf(food.id) - reservedHeroFood('municipal', food.id) >= 1)
+    .sort((a, b) => HERO_FOOD[b.id].satiety - HERO_FOOD[a.id].satiety)[0];
+  return food ? { site: 'municipal', key: food.id, id: food.id, price: 0 } : null;
+}
+
+function heroFoodStep(hero) {
+  const order = hero.foodOrder;
+  if (!order) return false;
+  const emergency = order.site === 'municipal';
+  const building = emergency ? MANOR() : state.buildings.find(site => site.site === order.site) || state.fishVendors?.[order.site];
+  const offer = building && !emergency && heroFoodOffers(building).find(item => item.id === order.id && item.key === order.key);
+  if (!building || !isDone(building) || order.expires <= state.minutes || (emergency ? !heroFoodEmergency(order.id) :
+    !offer || offer.price !== order.price || offer.qty - reservedHeroFood(order.site, order.key, hero) < 1 || purseOf(hero) < order.price)) {
+    clearHeroFoodOrder(hero);
+    return false;
+  }
+  hero.task = emergency ? 'Buscando ração no Casarão' : `Indo comprar ${heroFoodName(order.id)}`;
+  const mapSet = building.mapSet || hero.mapSet || 1;
+  if (travelToMap(hero, buildingMapId(building), mapSet)) return true;
+  if (!isAt(hero, building)) {
+    if (buildingMapId(building) === 'wilds' && !isSingleMap()) walkTo(hero, building);
+    else routeToPoint(hero, building);
+    return true;
+  }
+  if (emergency) changeCommodity(order.id, -1);
+  else {
+    hero.purse = money(purseOf(hero) - order.price);
+    if (offer.entry) {
+      removeMarketStock(building, offer.entry, 1);
+      recordMarketSale(order.id, 1);
+    } else if (order.key.startsWith('menu:')) building.foodForSale[order.id]--;
+    else building[order.key]--;
+    if (offer.entry?.owner === 'merchant') recordMerchantSale(building, order.price, 'food', heroFoodName(order.id));
+    else recordSale(building, order.price, 'food', heroFoodName(order.id));
+  }
+  const inventory = hero.personalFood ||= {};
+  inventory[order.id] = (inventory[order.id] || 0) + 1;
+  eatHeroFood(hero);
+  clearHeroFoodOrder(hero);
+  hero.task = `Comeu ${heroFoodName(order.id)}`;
+  return true;
+}
+
+function heroIncomeStep(hero) {
+  if (heroSatiety(hero) > HERO_NEEDS.seekAt) { hero.hungerHunt = null; return false; }
+  const mission = considerBounties(hero);
+  if (mission) { bountyStep(hero, mission); return true; }
+  const goods = Object.keys(hero.workshopLoot || {}).filter(id => hero.workshopLoot[id] >= 1);
+  const sale = MARKET_GOODS.find(good => goods.includes(good.id) && good.sell > 0 && state.merchantGold >= good.sell);
+  const market = sale && marketBuildings().filter(building => isDone(building) && marketUsed(building) < marketCapacity(building))
+    .sort((a, b) => distanceTo(hero, a) - distanceTo(hero, b))[0];
+  if (market) {
+    hero.task = 'Indo vender saque no Mercado';
+    if (travelToMap(hero, buildingMapId(market), market.mapSet || hero.mapSet || 1)) return true;
+    if (!isAt(hero, market)) { routeToPoint(hero, market); return true; }
+    const entry = marketEntry(market, sale.id, 'merchant', undefined);
+    if (entry) entry.qty++;
+    else (market.marketStock ||= []).push({ key: sale.id, owner: 'merchant', qty: 1 });
+    if (--hero.workshopLoot[sale.id] <= 0) delete hero.workshopLoot[sale.id];
+    if (!Object.keys(hero.workshopLoot).length) hero.workshopLoot = null;
+    state.merchantGold = money(state.merchantGold - sale.sell);
+    lootHero(hero, sale.sell);
+    return true;
+  }
+  // Só arqueiros caçam, e só quando não há carne esperando no chão.
+  if (!heroCanHunt(hero) || pendingGroundMeat() >= 3) { hero.hungerHunt = null; return false; }
+  const prey = (state.bandits || []).filter(actor => actor.alive && isWildlife(actor) && (actor.mapSet || 1) === (hero.mapSet || 1))
+    .sort((a, b) => distanceTo(hero, a) - distanceTo(hero, b))[0];
+  hero.hungerHunt = prey?.id || null;
+  if (!prey) return false;
+  hero.task = 'Caçando para pagar comida';
+  travelToMap(hero, prey.mapId || 'city', prey.mapSet || 1);
+  return true;
+}
+
+function heroPaidServiceStep(hero) {
+  if (hero.sleepUntil > state.minutes) {
+    hero.task = 'Dormindo na hospedagem'; hero.wait = 1;
+    return true;
+  }
+  if (heroSatiety(hero) <= HERO_NEEDS.seekAt) return false;
+  const heal = hpOf(hero) < maxHpOf(hero) * .55;
+  const rest = heroStamina(hero) < 30;
+  if (!heal && !rest) return false;
+  const reserve = Math.min(...Object.values(HERO_FOOD).map(food => food.price));
+  const options = [];
+  for (const building of state.buildings) {
+    if (!isDone(building) || (!isSingleMap() && (building.mapSet || 1) !== (hero.mapSet || 1))) continue;
+    if (heal && building.type === 'healer') options.push({ building, price: HERO_NEEDS.healingPrice, kind: 'heal', category: 'health' });
+    if (rest && ['hotel', 'tavern'].includes(building.type)) options.push({ building, price: HERO_NEEDS.lodgingPrice, kind: 'rest', category: 'services' });
+    for (const entry of marketEntries(building)) {
+      if (!heal || entry.instance || entry.qty < 1 || !HERO_HEALING_POTIONS[entry.key]) continue;
+      options.push({ building, entry, price: HERO_HEALING_POTIONS[entry.key][0], kind: 'potion', category: 'health' });
+    }
+    for (const [id, qty] of Object.entries(building.medicineForSale || {})) {
+      if (heal && qty >= 1 && HERO_HEALING_POTIONS[id]) options.push({ building, id, price: HERO_HEALING_POTIONS[id][0], kind: 'potion', category: 'health' });
+    }
+  }
+  const offer = options.filter(item => item.price + reserve <= purseOf(hero))
+    .sort((a, b) => distanceTo(hero, a.building) + a.price - distanceTo(hero, b.building) - b.price)[0];
+  if (!offer) return false;
+  const { building, price, kind, category, entry } = offer;
+  const potion = offer.id || entry?.key;
+  const label = kind === 'rest' ? 'Hospedagem' : kind === 'heal' ? 'Serviço de cura' : APOTHECARY_RECIPES.find(recipe => recipe.id === potion).name;
+  if (travelToMap(hero, buildingMapId(building), building.mapSet || hero.mapSet || 1)) return true;
+  if (!isAt(hero, building)) { routeToPoint(hero, building); hero.task = `Indo pagar por ${label.toLowerCase()}`; return true; }
+  hero.purse = money(purseOf(hero) - price);
+  if (entry) removeMarketStock(building, entry, 1);
+  else if (potion) building.medicineForSale[potion]--;
+  if (entry?.owner === 'merchant') recordMerchantSale(building, price, category, label);
+  else recordSale(building, price, category, label);
+  if (kind === 'rest') { hero.sleepUntil = state.minutes + HERO_NEEDS.lodgingMinutes; hero.wait = 1; }
+  else hero.hp = Math.min(maxHpOf(hero), hpOf(hero) + maxHpOf(hero) * (potion ? HERO_HEALING_POTIONS[potion][1] : HERO_NEEDS.healingFraction));
+  return true;
+}
+
+const HERO_HEALING_POTIONS = { minorHealingPotion: [6, .25], greaterHealingPotion: [12, .55], supremeHealingPotion: [20, 1] };
+
+function heroHerbStep(hero) {
+  if (!HEALER_CLASSES.includes(classOf(hero)) || heroSatiety(hero) <= HERO_NEEDS.seekAt) return false;
+  if (!state.buildings.some(site => isDone(site) && (site.type === 'healer' || HEALTH_BUILDINGS.has(site.type)))) return false;
+  if (hero.herbLoad) {
+    if (travelToMap(hero, 'city', hero.mapSet || 1)) return true;
+    const store = nearestStorage(hero);
+    if (!isAt(hero, store)) { walkTo(hero, store); return true; }
+    if (storedUnits() + 1 > storageCap()) { hero.wait = 3; return true; }
+    changeCommodity(hero.herbLoad, 1);
+    hero.herbLoad = null;
+    return true;
+  }
+  if (stockOf('menderleaf') >= 2) return false;
+  const node = WILD_HERB_NODES.find(plant => plant.herb === 'menderleaf' &&
+    (isSingleMap() || plant.mapSet === (hero.mapSet || 1)) && (state.herbRegrowth?.[plant.id] || 0) <= state.minutes);
+  if (!node) return false;
+  hero.task = 'Coletando ervas para o curandeiro';
+  if (travelToMap(hero, 'wilds', node.mapSet)) return true;
+  if (!isAt(hero, node)) { if (isSingleMap()) routeToPoint(hero, node); else walkTo(hero, node); return true; }
+  (state.herbRegrowth ||= {})[node.id] = state.minutes + 180;
+  hero.herbLoad = node.herb;
+  renderLairs();
+  return true;
+}
+
+function prepareHeroMedicine() {
+  if (!state.heroes.some(hero => hero.alive && hpOf(hero) < maxHpOf(hero) * .55)) return;
+  for (const building of state.buildings.filter(site => isDone(site) && (site.type === 'healer' || HEALTH_BUILDINGS.has(site.type)))) {
+    const stock = building.medicineForSale ||= {};
+    for (const recipe of APOTHECARY_RECIPES) {
+      if (!HERO_HEALING_POTIONS[recipe.id] || (stock[recipe.id] || 0) >= 1 || recipe.level > (building.level || 0) + 1) continue;
+      const inputs = Object.entries(recipe.needs);
+      if (!inputs.every(([id, qty]) => stockOf(id) >= qty)) continue;
+      for (const [id, qty] of inputs) changeCommodity(id, -qty);
+      stock[recipe.id] = 1;
+    }
+  }
+}
+
+function advanceHeroNeeds(minutes) {
+  for (const hero of state.heroes) {
+    if (!hero.alive) continue;
+    const activity = heroActivity(hero);
+    const before = heroSatiety(hero);
+    const loss = HERO_NEEDS.hungerPerHour * HERO_NEEDS.activity[activity] / 60;
+    hero.satiety = Math.max(0, before - loss * minutes);
+    const [, , regen, capacity] = heroHungerBand(hero);
+    hero.stamina = Math.min(100 * capacity, heroStamina(hero) + HERO_NEEDS.staminaPerMinute * regen * minutes);
+    if (hero.satiety === 0) {
+      hero.hp = hpOf(hero) - maxHpOf(hero) * HERO_NEEDS.starvationHpPerHour * Math.max(0, minutes - before / loss) / 60;
+      if (hero.hp <= 0) { killActor(hero, null); continue; }
+    }
+    if (hero.foodOrder && (hero.foodOrder.expires <= state.minutes ||
+        (hero.foodOrder.site === 'municipal' && !heroFoodEmergency(hero.foodOrder.id)))) clearHeroFoodOrder(hero);
+    if (hero.satiety > HERO_NEEDS.seekAt || activity === 'combat' || hero.foodOrder) continue;
+    if (eatHeroFood(hero)) continue;
+    const order = chooseHeroFood(hero);
+    if (!order) continue;
+    const destination = hero.finalPoint || PATH_NODES[hero.route?.at(-1)];
+    if (destination && !hero.bountyId && !hero.tavernTripSite && !hero.resumeAfterMeal) {
+      hero.resumeAfterMeal = { x: destination.x, y: destination.y, mapId: hero.mapId || 'city', mapSet: hero.mapSet || 1, task: hero.task };
+    }
+    if (hero.drinkUntil > state.minutes || hero.tavernTripSite != null) interruptTavernVisit(hero);
+    hero.sleepUntil = 0; hero.hungerHunt = null;
+    hero.foodOrder = { ...order, expires: state.minutes + HERO_NEEDS.reservationMinutes };
+    hero.route = []; hero.finalPoint = null; hero.terrainRoute = null; hero.wait = 0;
+  }
+}
+
+function distributeMonsterGold(victim, killer) {
+  if (!isHostile(victim) && !isWildlife(victim)) return;
+  const participants = state.heroes.filter(hero => hero.alive && (hero === killer || victim.goldParticipants?.includes(hero.id)));
+  if (!participants.length) return;
+  const rank = victim.boss ? 'boss' : victim.elite ? 'elite' : victim.tier || Math.max(1, Math.min(6, victim.level || 1));
+  const [low, high] = HERO_NEEDS.monsterGold[rank] || HERO_NEEDS.monsterGold[1];
+  const cents = 100 * (low + Math.floor(Math.random() * (high - low + 1)));
+  const share = Math.floor(cents / participants.length);
+  participants.forEach((hero, i) => lootHero(hero, (share + (i < cents % participants.length ? 1 : 0)) / 100));
+}
+
+function recordHeroCombatContribution(hero, opponent) {
+  if (!state.heroes.includes(hero) || !opponent?.alive || (!isHostile(opponent) && !isWildlife(opponent))) return;
+  const participants = opponent.goldParticipants ||= [];
+  if (!participants.includes(hero.id)) participants.push(hero.id);
+}
 const recipeStockText = (recipe, stock) => Object.entries(recipeNeeds(recipe)).map(([id, qty]) => `${format(stock[id] || 0)} de ${foodName(id)}${qty > 1 ? ` (precisa ${qty})` : ''}`).join(' · ');
 const RATIONS = [
   { label: 'Nenhuma', mult: 0, mood: -20 }, { label: 'Meia', mult: 0.5, mood: -8 }, { label: 'Normal', mult: 1, mood: 0 },
@@ -7407,14 +8643,14 @@ const STORAGE_LEVELS = [
 ];
 const depots = () => state.buildings.filter(building => building.type === 'depot' && isDone(building));
 const depotCap = depot => STORAGE_LEVELS[depot.level || 0].cap;
-const storageCap = () => MANOR_STORAGE + depots().reduce((sum, depot) => sum + depotCap(depot), 0);
+const storageCap = () => MANOR_STORAGE + depots().reduce((sum, depot) => sum + depotCap(depot), 0) + manorFurnitureCapacity();
 const reservedWorkshopSpace = () => state.buildings.reduce((sum, building) => sum + militaryReservedSpace(building)
   + Object.entries(building.metalJob?.output || {}).reduce((n, [id, qty]) => n + qty * workshopSpace(id), 0), 0);
 const reservedWeaponSpace = () => state.buildings.reduce((sum, building) => {
   const job = building.weaponOrder || building.weaponJob || building.repairJob;
   return job?.output ? sum : sum + Object.entries(job?.reserved || {}).reduce((units, [id, qty]) => units + qty * workshopSpace(id), 0);
 }, 0);
-const storedUnits = () => reservedWeaponSpace() + Object.values(state.workshopStock).reduce((sum, qty) => sum + qty, 0) + totalFood() + (state.items?.length || 0) + remainsCount() + (state.stone || 0) + (state.marble || 0) + metalStorageUnits() + (state.charcoal || 0) / 100 + reservedWorkshopSpace() + quarryMaterialMass() + (state.buildings || []).reduce((sum, pit) => sum + (pit.type === 'quarry' ? (pit.stockStone || 0) + (pit.stockMarble || 0) + (pit.sharedCart?.cargo ? pit.sharedCart.cargo.massKg || 0 : 0) : 0), 0);
+const storedUnits = () => reservedWeaponSpace() + Object.values(state.workshopStock).reduce((sum, qty) => sum + qty, 0) + totalFood() + (state.items?.length || 0) + remainsCount() + (state.stone || 0) + (state.marble || 0) + metalStorageUnits() + (state.charcoal || 0) / 100 + reservedWorkshopSpace() + quarryMaterialMass() + (state.buildings || []).reduce((sum, pit) => sum + (pit.type === 'quarry' && pit.sharedCart?.cargo ? pit.sharedCart.cargo.massKg || 0 : 0), 0);
 function upgradeDepot(site) {
   const depot = state.buildings.find(building => building.site === site && building.type === 'depot');
   const next = depot && STORAGE_LEVELS[(depot.level || 0) + 1];
@@ -7638,7 +8874,7 @@ function butcherRoutine(actor, butcher) {
     const fullLoad = foodLoad(actor);
     const canProcess = butcherCanProcess(butcher);
     const carryFrom = (key, foodKey, fallbackId) => {
-      const avail = butcher[key] || 0;
+      const avail = availableBuildingFood(butcher, key);
       if (avail >= fullLoad - 1e-6 || (avail > 0 && !canProcess)) {
         const qty = Math.min(fullLoad, avail);
         butcher[key] -= qty;
@@ -7711,10 +8947,17 @@ function fishingRoutine(actor, spot) {
     const qty = Math.min(Math.floor(actor.fishingProgress), foodLoad(actor), fishingStock(spot));
     actor.fishingProgress -= qty;
     state.fishingStock[spot.site] -= qty;
-    actor.carrying = { food: 'fish', qty };
+    const vendors = state.fishVendors ||= {};
+    const hungry = state.heroes.some(hero => hero.alive && (hero.mapSet || 1) === mapSet && heroSatiety(hero) <= HERO_NEEDS.seekAt);
+    const vendor = hungry && (vendors[spot.site] ||= { ...spot, x: point.x, y: point.y, produce: 'fish', stock: 0 });
+    const offered = vendor ? Math.min(qty, Math.max(0, 3 - vendor.stock)) : 0;
+    if (offered) vendor.stock += offered;
+    actor.carrying = qty > offered ? { food: 'fish', qty: qty - offered } : null;
     actor.fishingBank = null;
     gainSkill(actor, 'fishing', 0.3); actor.task = `Pescou ${format(qty)} de peixe`;
-    travelToMap(actor, 'city', mapSet); return;
+    if (actor.carrying) travelToMap(actor, 'city', mapSet);
+    else actor.wait = 3;
+    return;
   }
   gainSkill(actor, 'fishing', 0.2); actor.task = 'Pescando no riacho das Wilds';
   actor.action = 'work'; actor.frame = 0;
@@ -7729,7 +8972,7 @@ function releaseForestAssignment(actorId) {
 function dispatchForestLoad(actor) {
   releaseForestAssignment(actor.id);
   if (!(actor.forestWood > 0)) return;
-  actor.carrying = { materials: { timber: actor.forestWood } };
+  actor.carrying = { materials: { timber: actor.forestWood }, visualOnly: true };
   actor.forestWood = 0;
   actor.wait = 0;
   actor.actionTime = 0;
@@ -7753,6 +8996,7 @@ function creditForestCut(actor, assignment) {
   else if (available === 0) tree.resistance -= state.speed;
 
   if (tree.resistance <= 1e-8) {
+    playForestImpact(tree, actor);
     const region = forestRegion(buildingMapId(camp), isSingleMap() ? currentMapSet : (camp.mapSet || 1));
     tree.pile = Math.max(0, forestYield(tree) - tree.harvested);
     region.count--;
@@ -7786,7 +9030,7 @@ function advanceForests() {
     for (let i = 0; i < (region.mapId === 'wilds' ? 3 : 2); i++) spawnForestTree(region);
     changed = true;
   }
-  if (changed) renderScatterTrees();
+  if (changed || Math.floor(state.minutes / 60) !== Math.floor((state.minutes - state.speed) / 60)) renderScatterTrees();
 }
 
 function forestryRoutine(actor, camp) {
@@ -7876,6 +9120,11 @@ function forestryRoutine(actor, camp) {
     actor.wait = 0.65;
   } else {
     assignment.swing = true;
+    const sprite = forestSprites.get(tree.id);
+    if (sprite && options.trees !== 0 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const angle = actor.x <= tree.x ? 1 : -1;
+      sprite.animate([{ rotate: '0deg' }, { rotate: angle * 0.9 + 'deg' }, { rotate: '0deg' }], { duration: 220, easing: 'ease-out' });
+    }
     actor.task = 'Cortando o tronco · ' + format(actor.forestWood || 0) + ' de madeira na carga';
     actor.side = actor.x > tree.x ? 'left' : 'right';
     actor.wait = 2 / taskSpeed(actor, camp);
@@ -7918,10 +9167,12 @@ function lumberDeliveryRoutine(actor, camp) {
   actor.lumberTarget = null;
   grove.logs -= qty;
   renderLairs();
-  actor.carrying = { materials: { [grove.id]: qty } };
+  actor.carrying = { materials: { [grove.id]: qty }, visualOnly: true };
   gainTrade(actor, 'lumber');
   travelToMap(actor, 'city', WILDLIFE_MAP_SET);
 }
+const groundMeatFor = actor => (state.wildMeatPiles || []).some(pile => pile.qty > 0 && (isSingleMap() || (pile.mapSet || huntMapSet()) === huntMapSet()) && !((actor.pileSkip?.[pile.id] || 0) > (actor.pileClock || 0)))
+  || (state.remainsPiles || []).some(pile => pile.materials && (isSingleMap() || (pile.mapSet || 1) === huntMapSet()) && !((actor.pileSkip?.[pile.id] || 0) > (actor.pileClock || 0)));
 function hunterRoutine(actor) {
   const currentMapId = actor.mapId || 'city';
   const targetMapSet = huntMapSet();
@@ -8022,16 +9273,16 @@ function hunterRoutine(actor) {
 
   // Se não há coleta no mapa atual mas há no outro mapa, viaja para lá buscar
   if (meatOther.length || remainsOther.length) {
-    const destMap = meatOther[0]?.mapId || remainsOther[0]?.mapId || 'wilds';
+    const destMap = meatOther[0]?.mapId || remainsOther[0]?.mapId || 'city';
     actor.task = 'Indo buscar coletas na mata';
     travelToMap(actor, destMap, targetMapSet);
     return;
   }
 
-  // 4. Sem nada para recolher no chão: vai para o mapa de caça se não estiver nele
-  if (!isSingleMap() && (currentMapId !== 'wilds' || (actor.mapSet || 1) !== targetMapSet)) {
-    actor.task = 'Indo caçar nas Wilds';
-    travelToMap(actor, 'wilds', targetMapSet);
+  // 4. Sem nada para recolher no chão: vai para o mapa de caça (a cidade) se não estiver nele
+  if (!isSingleMap() && (currentMapId !== 'city' || (actor.mapSet || 1) !== targetMapSet)) {
+    actor.task = 'Indo caçar no campo';
+    travelToMap(actor, 'city', targetMapSet);
     return;
   }
   if (!isSingleMap()) actor.mapSet = targetMapSet;
@@ -8042,7 +9293,7 @@ function hunterRoutine(actor) {
     actor.task = `Caçando ${animal.name}`;
     return;
   }
-  actor.task = actor.huntMode === 'auto' ? 'Aguardando caça ou demanda' : 'Procurando caça nas Wilds';
+  actor.task = actor.huntMode === 'auto' ? 'Aguardando caça ou demanda' : 'Procurando caça no campo';
   actor.wait = 2 + Math.random() * 2;
 }
 // O ingrediente que mais falta no forno e que o depósito tem. Conta o que outro padeiro já está trazendo.
@@ -8074,7 +9325,7 @@ function bakeRoutine(actor, bakery) {
     const fullLoad = foodLoad(actor);
     const canBake = bakeryCanBake(bakery);
     const carryFrom = (key, foodKey, fallbackId) => {
-      const avail = bakery[key] || 0;
+      const avail = availableBuildingFood(bakery, key);
       if (avail >= fullLoad - 1e-6 || (avail > 0 && !canBake)) {
         const qty = Math.min(fullLoad, avail);
         bakery[key] -= qty;
@@ -8160,6 +9411,12 @@ function setManorJob(kind, workerId) {
   state.manorJobs ||= { wood: null, stone: null };
   clearManorJob(manorJobWorker(kind));
   const worker = workerId ? state.workers.find(item => item.alive && String(item.id) === String(workerId) && item.profession !== 'collector') : null;
+  // A vaga só muda quando o jogador libera: quem já tem posto (ou a outra vaga do Casarão) não é tirado de lá por esta escolha.
+  if (worker && !workerIsAvailable(worker)) {
+    say(`${worker.name} já tem trabalho. Tire ele do posto atual antes de escalar aqui.`);
+    if (!$('#inventory-layer').hidden) renderManorWindow();
+    return;
+  }
   if (worker) {
     clearManorJob(worker);
     // Quem estava numa pedreira ou mina devolve a ferramenta.
@@ -8174,7 +9431,7 @@ function setManorJob(kind, workerId) {
     state.manorJobs[kind] = worker.id;
     say(`${worker.name} vai ${kind === 'wood' ? 'buscar madeira na mata' : 'buscar pedra nas rochas'} para o Casarão.`);
   } else say(`Ninguém mais ${kind === 'wood' ? 'busca madeira' : 'busca pedra'} para o Casarão.`);
-  if (!$('#inventory-layer').hidden) renderManorInventory();
+  if (!$('#inventory-layer').hidden) renderManorWindow();
   renderPanel(); updateHud();
 }
 function manorGatherRoutine(actor) {
@@ -8201,9 +9458,10 @@ function manorGatherRoutine(actor) {
 }
 // Seção do menu do Casarão: as duas vagas, quem está em cada uma e o que está fazendo agora.
 function manorJobsHTML() {
-  const people = state.workers.filter(worker => worker.alive && worker.profession !== 'collector').sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
   const rows = Object.entries(MANOR_GATHER).map(([kind, job]) => {
     const current = manorJobWorker(kind);
+    // Só quem está sem trabalho aparece para ser escalado; o da própria vaga fica na lista para poder ser liberado ("Ninguém").
+    const people = state.workers.filter(worker => worker === current || workerIsAvailable(worker)).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
     const rate = manorGatherRate(kind);
     const bonus = current ? rate - MANOR_BASE_RATE : 0;
     const rateNote = current
@@ -8238,13 +9496,12 @@ function pitRoutine(actor, pit) {
     const isMarble = (pit.stockMarble || 0) > 0 && ((pit.stockStone || 0) <= 0 || pit.quarryOrder === 'marble');
     const fullLoad = (pit.level ? 40 : 20) * (actor.handcart ? 2 : 1);
     const face = selectedQuarryFace(pit);
-    const stalled = productionPaused(pit) || isMarble !== (pit.quarryOrder === 'marble') || !['rubble', 'marble'].includes(pit.quarryOrder || 'rubble') || !face || face.looseMassKg <= 0 || (stoneDepositForPit(pit)?.remainingUnits || 0) <= 0;
+    const stalled = isMarble !== (pit.quarryOrder === 'marble') || !['rubble', 'marble'].includes(pit.quarryOrder || 'rubble') || !face || face.looseMassKg <= 0 || (stoneDepositForPit(pit)?.remainingUnits || 0) <= 0;
     const qty = Math.min(fullLoad, isMarble ? (pit.stockMarble || 0) : (pit.stockStone || 0));
     if (qty > 0 && !stalled && qty < fullLoad - 1e-6) { pit.workStatus = 'Juntando carga na bancada'; actor.task = `Juntando ${isMarble ? 'mármore' : 'pedra'}: ${formatMass(qty)} de ${fullLoad} kg`; actor.wait = 2; actor.actionTime = 2; actor.actionClock = 0; return; }
     if (qty > 0) {
       if (isMarble) pit.stockMarble -= qty; else pit.stockStone -= qty;
-      tool.durability = Math.max(0, tool.durability - qty / 20);
-      actor.carrying = isMarble ? { marbleQty: qty, fromPit: pit.site } : { stoneQty: qty, fromPit: pit.site };
+      actor.carrying = isMarble ? { marbleQty: qty, fromPit: pit.site, visualOnly: true } : { stoneQty: qty, fromPit: pit.site, visualOnly: true };
       actor.task = `Levando ${formatMass(qty)} ${isMarble ? 'mármore' : 'pedra de construção'}`;
       travelToMap(actor, 'city', pit.mapSet || 2); return;
     }
@@ -8261,7 +9518,6 @@ function pitRoutine(actor, pit) {
   }
   const seam = selectedSeam(pit);
   if (!seam || (seam.remainingGrams <= 0 && !pit.stockGrams)) { pit.workStatus = 'Veio esgotado'; actor.task = 'Veio esgotado'; actor.wait = 3; return; }
-  if (productionPaused(pit) && !pit.stockGrams) { actor.task = pit.autoStatus; actor.wait = 3; return; }
   if (!isAt(actor, pit)) { actor.task = `Indo à frente de ${oreName(seam.mineral)}`; walkTo(actor, pit); return; }
   const tool = assignExtractionTool(actor, pit);
   if (!tool) { pit.workStatus = 'Sem picareta disponível'; actor.task = 'Falta picareta'; actor.wait = 3; return; }
@@ -8271,8 +9527,7 @@ function pitRoutine(actor, pit) {
   if (loadGrams > 0 && loadGrams < fullGrams - 1e-6 && seam.remainingGrams > 0 && !productionPaused(pit)) { pit.workStatus = 'Juntando carga no posto'; actor.task = `Juntando ${oreName(seam.mineral)}: ${formatMass(loadGrams / 1000)} de ${formatMass(fullGrams / 1000)} kg`; actor.wait = 2; actor.actionTime = 2; actor.actionClock = 0; gainSkill(actor, 'mining', 0.05); return; }
   if (loadGrams > 0) {
     pit.stockGrams -= loadGrams;
-    tool.durability = Math.max(0, tool.durability - loadGrams / 20000);
-    actor.carrying = { ore: MINERAL_SEAMS[seam.mineral]?.id || 'ironOre', mineral: seam.mineral, seamId: seam.id, occurrence: seam.occurrence || 'ore-lot', qtyGrams: loadGrams, assayPpm: seam.gradePpm, fromPit: pit.site };
+    actor.carrying = { ore: MINERAL_SEAMS[seam.mineral]?.id || 'ironOre', mineral: seam.mineral, seamId: seam.id, occurrence: seam.occurrence || 'ore-lot', qtyGrams: loadGrams, assayPpm: seam.gradePpm, fromPit: pit.site, visualOnly: true };
     actor.task = `Levando ${(loadGrams / 1000).toFixed(1)} kg de ${oreName(seam.mineral)}`;
     gainTrade(actor, pit.type); travelToMap(actor, 'city', pit.mapSet || 2); return;
   }
@@ -8290,6 +9545,7 @@ function deliverLoad(actor) {
   const load = actor.carrying;
   actor.carrying = null;
   if (!load) return;
+  if (load.visualOnly) { gainSkill(actor, 'hauling', 0.25); return; }
   if (load.materials && !depositWorkshopLoad(load.materials)) { actor.carrying = load; actor.wait = 2; return; }
   gainSkill(actor, 'hauling', 0.25);
   if (load.materials && !load.food) return;
@@ -8350,7 +9606,7 @@ function deliverLoad(actor) {
   if (put >= load.qty - 1e-6) state.storageWarned = false;
 }
 const foodName = id => (FOOD_TYPES.find(food => food.id === id)?.name || id).toLowerCase();
-const workPlaceName = building => building.type === 'manor' ? 'no Casarão' : building.type === 'fishing' ? `em ${building.name}` : building.type === 'hunting' ? 'nas Wilds, caçando e recolhendo carne' : building.type === 'mill' ? 'no moinho' : building.type === 'emberLab' ? 'no Laboratório de Ember' : building.type === 'lumber' ? 'na Cabana do Lenhador' : building.type === 'quarry' ? 'na Pedreira' : building.type === 'mine' ? 'no Campo de Mineração' : `no ${buildingName(building)}`;
+const workPlaceName = building => building.type === 'manor' ? 'no Casarão' : building.type === 'fishing' ? `em ${building.name}` : building.type === 'hunting' ? 'no campo perto da cidade, caçando e recolhendo carne' : building.type === 'mill' ? 'no moinho' : building.type === 'emberLab' ? 'no Laboratório de Ember' : building.type === 'lumber' ? 'na Cabana do Lenhador' : building.type === 'quarry' ? 'na Pedreira' : building.type === 'mine' ? 'no Campo de Mineração' : `no ${buildingName(building)}`;
 function walkTo(actor, point) {
   if (actor.className === 'Peasant' && (actor.mapId || 'city') === 'city') routeToPoint(actor, point);
   else if (!isSingleMap() && (actor.mapId || 'city') === 'wilds') {
@@ -8375,7 +9631,7 @@ function haulRoutine(actor, workplace) {
   if (isAt(actor, workplace)) {
     if (mill && actor.carrying?.food === 'wheat') { workplace.input = (workplace.input || 0) + actor.carrying.qty; actor.carrying = null; }
     const secondaryId = !mill && workplace.type === 'farm' ? farmType(workplace.produce).secondary : null;
-    const secondaryStock = workplace.secondaryStock || 0;
+    const secondaryStock = availableBuildingFood(workplace, 'secondaryStock');
     if (workplace.hornStock > 0 && storedUnits() + 1 <= storageCap() + 1e-6) {
       const horns = Math.min(workplace.hornStock, Math.max(1, Math.floor(foodLoad(actor))), Math.floor(storageCap() - storedUnits() + 1e-6));
       workplace.hornStock -= horns;
@@ -8384,7 +9640,7 @@ function haulRoutine(actor, workplace) {
       return;
     }
     const foodId = mill ? 'flour' : secondaryId && (secondaryStock >= 1 || (productionPaused(workplace) && secondaryStock > 1e-6)) ? secondaryId : farmFoodId(workplace);
-    const availableStock = mill ? workplace.stock || 0 : foodId === secondaryId ? secondaryStock : workplace.stock || 0;
+    const availableStock = !mill && foodId === secondaryId ? secondaryStock : availableBuildingFood(workplace, 'stock');
     // Moinho: mói até o trigo acabar e sai com a carga cheia de farinha, ou com o que tiver quando o trigo acabou.
     const millDone = mill && (workplace.input || 0) <= 1e-6;
     if (mill ? availableStock >= foodLoad(actor) - 1e-6 || (availableStock >= 0.5 && millDone) : availableStock >= 1 || (productionPaused(workplace) && availableStock > 1e-6)) {
@@ -8557,14 +9813,14 @@ function happinessLabel(value) {
 }
 
 // Uma vez por segundo de jogo: produz, serve a mesa e anota o alvo de felicidade da semana.
-function feedWorkers(dt) {
+function feedWorkers(dt, productionTime = dt) {
   state.buildings.filter(building => building.type === 'farm' && isDone(building)).forEach(farm => {
     if (productionPaused(farm)) return;
-    farm.stock = Math.min(FARM_STOCK_CAP, (farm.stock || 0) + farmOutput(farm) * (1 + crewWork(farm)) * dt);
+    farm.stock = Math.min(FARM_STOCK_CAP, (farm.stock || 0) + farmOutput(farm) * (1 + crewWork(farm)) * productionTime);
     const secondary = farmType(farm.produce).secondary;
     if (secondary) {
       const before = farm.secondaryStock || 0;
-      farm.secondaryStock = Math.min(FARM_STOCK_CAP, before + farmSecondaryRate(farm) * (1 + crewWork(farm)) * dt);
+      farm.secondaryStock = Math.min(FARM_STOCK_CAP, before + farmSecondaryRate(farm) * (1 + crewWork(farm)) * productionTime);
       if (secondary !== 'beef') return;
       farm.hornProgress = (farm.hornProgress || 0) + (farm.secondaryStock - before);
       const horns = Math.floor(farm.hornProgress + 1e-9);
@@ -8572,9 +9828,9 @@ function feedWorkers(dt) {
       farm.hornStock = (farm.hornStock || 0) + horns;
     }
   });
-  grindWheat(dt);
-  bakeFood(dt);
-  processButcher(dt);
+  grindWheat(productionTime);
+  bakeFood(productionTime);
+  processButcher(productionTime);
   refineRemains(dt);
   const ration = RATIONS[state.ration];
   const demand = foodDemand() * dt;
@@ -9191,6 +10447,36 @@ function openBountyPopup(target, event) {
   bountyPopup.style.left = `${left}px`;
   bountyPopup.style.top = `${top}px`;
 }
+// Informações do botão direito no mapa: ficha do covil e balão pequeno com o conteúdo de pilhas e ouro.
+function openLairInfo(lair) {
+  state.selectedBuild = null;
+  state.selectedSite = null;
+  state.demolishArmed = null;
+  selectedLairId = lair.id;
+  renderSites();
+  renderPanel();
+  $('#site-inspector').scrollTop = 0;
+}
+let mapInfoPop = null;
+function closeMapInfo() { if (mapInfoPop) mapInfoPop.hidden = true; }
+function showMapInfo(title, rows, event) {
+  if (!mapInfoPop) {
+    mapInfoPop = document.createElement('div');
+    mapInfoPop.className = 'rate-pop map-info-pop';
+    mapInfoPop.hidden = true;
+    mapInfoPop.setAttribute('role', 'tooltip');
+    document.body.append(mapInfoPop);
+    document.addEventListener('pointerdown', closeMapInfo, true);
+    document.addEventListener('keydown', event => { if (event.key === 'Escape') closeMapInfo(); });
+    document.addEventListener('wheel', closeMapInfo, { passive: true });
+  }
+  mapInfoPop.innerHTML = `<b>${title}</b>${rows.map(([label, value]) => `<div class="rate-pop-row"><span>${label}</span><em>${value}</em></div>`).join('')}`;
+  mapInfoPop.hidden = false;
+  const left = Math.max(6, Math.min(window.innerWidth - mapInfoPop.offsetWidth - 6, event.clientX + 14));
+  const top = Math.max(6, Math.min(window.innerHeight - mapInfoPop.offsetHeight - 6, event.clientY + 10));
+  mapInfoPop.style.left = `${left}px`;
+  mapInfoPop.style.top = `${top}px`;
+}
 // Economia: tudo o que entra e sai, por segundo (comida e madeira) e por dia (ouro).
 function economyPanelHTML() {
   const per = value => `${rateNumber(value)}/s`;
@@ -9209,7 +10495,7 @@ function economyPanelHTML() {
   butchers.forEach(building => { const recipe = butcherActiveRecipe(building); produced[recipe.id] += butcherRate(building) * (1 + crewWork(building)) * recipeOutput(recipe); });
   produced.fish += fishers.reduce((sum, worker) => sum + FISHING_RATE * (1 + skillOf(worker, 'fishing') / 100), 0);
   const milling = mills.reduce((sum, mill) => sum + millRate(mill) * (1 + crewWork(mill)), 0);
-  const woodRates = camps.map(camp => camp.grove || productionPaused(camp) ? 0 : lumberRateOf(camp));
+  const woodRates = camps.map(camp => lumberRateOf(camp) * manorBonusMultiplier('administration'));
 
   const taxes = dailyTaxEstimate();
   const wages = dailyWages();
@@ -9232,7 +10518,7 @@ function economyPanelHTML() {
     </dl></div>
     ${kingdomTaxHTML()}
     <div class="econ-block"><div class="food-label">MADEIRA POR SEGUNDO</div><dl class="econ-lines">
-      ${camps.map((camp, i) => row(`Cabana do Lenhador ${camps.length > 1 ? i + 1 : ''}`, per(woodRates[i]), `${lumberCrew(camp).length} de 3 lenhadores escalados · potencial durante o corte`)).join('')}
+      ${camps.map((camp, i) => row(`Cabana do Lenhador ${camps.length > 1 ? i + 1 : ''}`, per(woodRates[i]), `${lumberCrew(camp).length} de 3 lenhadores · crédito contínuo no estoque`)).join('')}
       ${row('Casarão · madeira', per(manorGatherRate('wood')), manorJobWorker('wood') ? `${manorJobWorker('wood').name} · base ${fineRate(MANOR_BASE_RATE)}/s + bônus` : `base ${fineRate(MANOR_BASE_RATE)}/s · ninguém escalado`)}
       ${row('<b>Crédito contínuo do Casarão</b>', `<b>${per(manorGatherRate('wood'))}</b>`, `${format(state.timber)} no estoque`)}
     </dl></div>
@@ -9273,6 +10559,7 @@ function foodPanelHTML() {
       <p class="storage-items">Cada camponês come ${hn(WORKER_UPKEEP)} de provisão por segundo na ração normal. Meia come metade; dobrada, o dobro; tripla, o triplo.</p>
       <p class="storage-items">A provisão se mede em pão. ${[1, 2, 3, 4, 5].map(n => `${FOOD_TYPES.filter(food => !food.raw && food.feeds === n).map(food => food.name.toLowerCase()).join(', ')} alimentam ${n}×`).join('; ')}: quanto mais alimenta, menos sai do estoque.</p>
       <p class="ration-effect">Efeito na felicidade do povo: a ração <b>${RATIONS[state.ration].label.toLowerCase()}</b> ${RATIONS[state.ration].mood > 0 ? 'deixa o povo mais feliz' : RATIONS[state.ration].mood < 0 ? 'deixa o povo mais triste' : 'não muda a felicidade'} (${RATIONS[state.ration].mood > 0 ? '+' : RATIONS[state.ration].mood < 0 ? '−' : ''}${Math.abs(RATIONS[state.ration].mood)}). Quanto mais comida, mais feliz o povo, e mais rápido o estoque acaba. Se a comida servida não der para todos, a fome tira até 40.</p></div>
+    <div class="food-block"><button type="button" class="hut-upgrade" data-hero-rations aria-pressed="${!!state.heroEmergencyRations}">Rações emergenciais para heróis · ${state.heroEmergencyRations ? 'Autorizadas' : 'Desativadas'}</button><p class="storage-items">São retiradas do estoque municipal e recolhidas no Casarão por heróis sem acesso a uma refeição comprada.</p></div>
     <div class="food-label">CARDÁPIO</div>
     <div class="food-list">${[...FOOD_TYPES].sort((a, b) => a.name.localeCompare(b.name, 'pt-BR')).map(food => { const on = !!state.diet[food.id]; const stock = state.food[food.id] || 0; return `<div class="food-row${on ? ' on' : ''}${stock <= 0 ? ' empty' : ''}">
         <img src="public/art/${foodIcon(food)}" alt=""><span class="food-name"><b>${food.name}</b><small>${food.raw ? '' : `Alimenta ${food.feeds}×. `}${food.note}</small></span>
@@ -9396,16 +10683,30 @@ function spawnLairCreature(lair) {
     'nekomata-den': { kind: 'nekomata', spriteId: 'nekomata', name: 'Nekomata' },
     'goblin-den': { kind: 'goblin', spriteId: 'mordavian-goblin-v01', name: 'Goblin' },
     'troll-den': { kind: 'troll', spriteId: 'mordavian-troll-v01', name: 'Troll' },
+    'corrosive-slime-den': { kind: 'corrosive-slime', spriteId: 'mordavian-corrosive-slime-v01', name: 'Slime corrosivo' },
+    'giant-spider-den': { kind: 'giant-spider', spriteId: 'mordavian-giant-spider-v01', name: 'Aranha gigante' },
   };
   const creature = creatureByDen[lair.kind];
   if (!creature) return;
   const { kind, spriteId, name } = creature;
   const n = (state.bandits || []).filter(actor => actor.kind === kind && actor.lairId === lair.id).length + 1;
+  if (kind === 'corrosive-slime' && (state.bandits || []).filter(actor => actor.alive && actor.lairId === lair.id).length >= CORROSIVE_SLIME.spawnCap) return;
+  if (kind === 'giant-spider' && (state.bandits || []).some(actor => actor.alive && actor.lairId === lair.id)) return;
   const monster = { id: `${kind}-${lair.id}-${state.minutes}`, className: 'Monster', kind, spriteId, mapId: lair.mapId || 'wilds', mapSet: lair.mapSet || 1, lairId: lair.id, name: `${name} ${n}`, level: lair.level || 1, alive: true, x: lair.x, y: lair.y, mode: 'approach-road', bornAt: state.minutes };
   if (isGoblinNest(lair)) {
     const base = attributesAt(tableFor(monster), monster.level);
     monster.fixedStats = { ...base, hp: base.hp * 2, atk: base.atk * 2, mag: base.mag * 2, def: base.def * 2 };
     monster.name = `Goblin do Ninho ${n}`;
+  } else if (kind === 'troll') {
+    const base = attributesAt(tableFor(monster), monster.level);
+    monster.fixedStats = {
+      hp: Math.round(base.hp * 1.25),
+      atk: Math.round(base.atk * 1.25),
+      mag: Math.round(base.mag * 1.25),
+      def: Math.round(base.def * 1.25),
+      dex: Math.round(base.dex * 1.25),
+      mov: Math.round(base.mov * 1.25),
+    };
   }
   assignMonsterRouteLane(monster); monsterWildsExit(monster);
   state.bandits.push(monster);
@@ -9426,12 +10727,40 @@ function skeletonEta(monster) {
   for (let i = monster.leg || 0; i < SKELETON_PATH.length; i++) { const node = PATH_NODES[SKELETON_PATH[i]]; dist += Math.hypot(node.x - from.x, node.y - from.y); from = node; }
   return dist / SKELETON_SPEED;
 }
+const isSpiderWebbed = actor => actor.spiderWebUntil > state.minutes;
+
+function spiderWebStep(spider, foe, delta, reducedMotion) {
+  if (!spider.webCast) {
+    if (spider.webUsed || !state.heroes.includes(foe) || spider.cooldown > 0 || (foe.mapSet || 1) !== (spider.mapSet || 1) ||
+        distanceTo(spider, foe) > GIANT_SPIDER.webRange || siegeBarrierBetween(spider, foe)) return false;
+    faceToward(spider, foe);
+    spider.webUsed = true;
+    spider.webCast = { targetId: foe.id, elapsed: 0 };
+  }
+  const cast = spider.webCast;
+  cast.elapsed += delta;
+  spider.action = 'web';
+  spider.frame = reducedMotion ? 0 : Math.min(3, Math.floor(cast.elapsed / GIANT_SPIDER.webWindup * 4));
+  if (cast.elapsed < GIANT_SPIDER.webWindup) return true;
+  const target = findActor(cast.targetId);
+  spider.webCast = null;
+  if (target?.alive && (target.mapId || 'city') === (spider.mapId || 'city') &&
+      (target.mapSet || 1) === (spider.mapSet || 1) && distanceTo(spider, target) <= GIANT_SPIDER.webRange && !siegeBarrierBetween(spider, target)) {
+    target.spiderWebUntil = Math.max(target.spiderWebUntil || 0, state.minutes + GIANT_SPIDER.webDuration);
+    say(`${spider.name} prendeu ${target.name} numa teia.`);
+  }
+  return true;
+}
+
 function monsterStep(monster, delta, reducedMotion) {
   ensureMonsterRouteLane(monster);
   monster.cooldown = (monster.cooldown || 0) - delta;
   monster.calm = Math.max(0, (monster.calm || 0) - delta);
-  const heroes = [...state.heroes, ...(window.Monarch?.allyTargets() || [])].filter(hero => hero.alive && (hero.mapId || 'city') === (monster.mapId || 'city') && distanceTo(monster, hero) < 6);
-  const foe = window.Monarch?.tauntTarget(monster) || heroes.sort((x, y) => distanceTo(monster, x) - distanceTo(monster, y))[0] || state.workers.find(worker => worker.alive && (worker.mapId || 'city') === (monster.mapId || 'city') && distanceTo(monster, worker) < 2.5) || null;
+  const heroes = [...state.heroes, ...(window.Monarch?.allyTargets() || [])].filter(hero => hero.alive && sameMapInstance(monster, hero) && distanceTo(monster, hero) < 6);
+  const taunted = window.Monarch?.tauntTarget(monster);
+  const foe = (taunted && sameMapInstance(monster, taunted) ? taunted : null) || heroes.sort((x, y) => distanceTo(monster, x) - distanceTo(monster, y))[0]
+    || state.workers.find(worker => worker.alive && sameMapInstance(monster, worker) && !workerIsWorkingIndoors(worker) && distanceTo(monster, worker) < 2.5) || null;
+  if (monster.kind === 'giant-spider' && spiderWebStep(monster, foe, delta, reducedMotion)) return;
   if (monster.kind === 'nekomata' && monster.attackAnim > 0) { animateAttack(monster, delta, reducedMotion); return; }
   if (foe) {
     if (distanceTo(monster, foe) > MELEE_RANGE) { animateWalk(monster, moveToward(monster, foe, SKELETON_SPEED * delta) > 0, delta, reducedMotion); return; }
@@ -9539,6 +10868,10 @@ const DEATH_MSG = [
 const isBandit = actor => actor.className === 'Bandit';
 const isWildlife = actor => actor.className === 'Wildlife';
 const classOf = actor => actor.guildForm || actor.prestige || actor.className;
+// Só Archer e Ranger caçam (Assassin não): nenhum outro herói abate javali ou alce.
+const heroCanHunt = hero => ['Archer', 'Ranger'].includes(classOf(hero));
+// Carne de caça esperando no chão: enquanto houver pilhas sem ninguém recolher, ninguém procura mais bicho para abater.
+const pendingGroundMeat = () => (state.wildMeatPiles || []).filter(pile => pile.qty > 0).length;
 // Atributos de luta: os da classe no nível, mais o equipamento.
 // Invocações do Monarca trazem os próprios atributos (fixedStats); auras e debuffs dele entram por último.
 // No camponês, os atributos das profissões também entram.
@@ -9555,6 +10888,7 @@ const distanceTo = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 const raidEntry = () => PATH_NODES[18] || PATH_NODES[9];
 
 function moveToward(actor, target, step) {
+  if (isSpiderWebbed(actor)) return 0;
   target = siegePassage(actor, target, step);
   target = { x: Math.max(2, Math.min(98, target.x)), y: Math.max(2, Math.min(198, target.y)) };
   let dx = target.x - actor.x, dy = target.y - actor.y;
@@ -9619,7 +10953,7 @@ function animateIdle(actor, delta, reducedMotion) {
   actor.idleClock = (actor.idleClock || 0) + delta;
   const idleRate = guildHeroArt(actor) ? 3.2 : 2.4;
   // As três formas do MoonWarden mantêm a pose de guarda em repouso.
-  actor.frame = reducedMotion || actor.className === 'MoonWarden' ? 0 : Math.floor(actor.idleClock * idleRate) % 4;
+  actor.frame = reducedMotion || actor.className === 'MoonWarden' || actor.kind === 'elk' ? 0 : Math.floor(actor.idleClock * idleRate) % 4;
 }
 
 function animateAttack(actor, delta, reducedMotion) {
@@ -9662,6 +10996,8 @@ function killActor(victim, killer) {
   if (victim.summon) { window.Monarch?.summonDied(victim); return; }
   victim.alive = false;
   victim.hp = 0;
+  distributeMonsterGold(victim, killer);
+  awardManorTrophy(victim, killer);
   if (victim.className === 'Peasant' && victim.handcart) {
     changeWorkshopStock('handcart', 1);
     victim.handcart = false;
@@ -9699,7 +11035,9 @@ function killActor(victim, killer) {
         taxLog({ kind: 'ouro levado do morto', amount: carried, victim: victim.name, bandit: killer.name });
       } else dropGold(victim, carried, `que ${victim.name} levava`);
     }
-    if (victim.profession === 'collector') state.nextCollectorAt = (Math.floor(state.minutes / 1440) + 1) * 1440;
+    if (victim.profession === 'collector' && (state.nextCollectorAt == null || state.nextCollectorAt <= state.minutes)) {
+      state.nextCollectorAt = state.minutes + COLLECTOR_RESPAWN_MINUTES;
+    }
   }
   if (isWildlife(victim)) {
     // Wildlife creates a meat pile above; skip hostile loot handling.
@@ -9721,12 +11059,6 @@ function killActor(victim, killer) {
         back = ` Recuperou ${qty} de ${commodityName(id)}.`;
       }
       if (qty < victim.loot.food.qty) taxLog({ kind: 'bens perdidos na recuperação', item: id, qty: victim.loot.food.qty - qty, instance });
-    }
-    // O que o ladrão tinha no bolso é de quem derrubou: o loot do herói.
-    if (killer && !isHostile(killer) && killer.className !== 'Peasant') {
-      const coins = 2 + Math.floor(Math.random() * 4) + 2 * (victim.level || 1);
-      lootHero(killer, coins);
-      back += ` ${killer.name} ficou com ${coins} de ouro do bolso dele.`;
     }
     say(`${killer ? killer.name : 'Alguém'} derrubou ${victim.name}.${back}`, `${victim.name} não volta mais pela estrada velha.`);
   } else if (victim.className === 'Monster') {
@@ -9783,6 +11115,32 @@ function wearCraftedWeapon(actor) {
   item.structuralCondition = Math.max(0, item.structuralCondition - 0.5);
   if (item.sharp && item.edgeCondition > 0) item.edgeCondition = Math.max(0, item.edgeCondition - item.wearMultiplier);
 }
+function rollSlimeEquipmentLoss(slime, hero) {
+  if (slime.kind !== 'corrosive-slime' || !state.heroes.includes(hero) || !hero.alive) return;
+  const checked = slime.corrosionCheckedHeroes ||= [];
+  if (checked.includes(hero.id)) return;
+  checked.push(hero.id);
+  const gear = gearOf(hero);
+  const equipped = slotsFor(hero).filter(({ slot }) => gearItem(gear[slot]));
+  if (!equipped.length || Math.random() >= CORROSIVE_SLIME.equipmentLossChance) return;
+  const { slot } = pick(equipped);
+  const id = gear[slot];
+  const name = gearItem(id).name;
+  delete gear[slot];
+  if (craftedWeapon(id)) {
+    const smith = state.buildings.find(building => building.repairJob?.weaponId === id);
+    if (smith) {
+      releaseWeaponMaterials(smith.repairJob.reserved || {});
+      smith.repairJob = null;
+      smith.weaponStatus = 'Reparo cancelado · arma corroída';
+    }
+    state.craftedWeapons = state.craftedWeapons.filter(weapon => weapon.id !== id);
+    state.items = state.items.filter(item => item !== id);
+  }
+  if (hero.hp != null) hero.hp = Math.min(hero.hp, maxHpOf(hero));
+  say(`O slime corroeu ${name}, de ${hero.name}. O equipamento foi perdido.`);
+  if (state.tab === 'heroes') renderPanel();
+}
 function strike(attacker, defender, powerOverride = null) {
   if (window.Monarch?.blocksAttack(attacker)) return;
   const hit = isHostile(attacker) ? siegeBarrierBetween(attacker, defender) : null;
@@ -9800,10 +11158,14 @@ function strike(attacker, defender, powerOverride = null) {
   const crit = boost?.crit || Math.random() < dexChance(a.dex, d.dex);
   const dodged = !boost?.crit && Math.random() < dexChance(d.dex, a.dex);
   let damage = dodged ? 0 : Math.max(1, Math.round(raw * (crit ? 1.5 + (boost?.critBonus || 0) : 1) * (0.8 + Math.random() * 0.4)));
+  if (damage > 0 && state.heroes.includes(attacker)) damage = Math.max(1, Math.round(damage * heroHungerBand(attacker)[4]));
   if (window.Monarch) damage = Monarch.adjustDamage(attacker, defender, damage, magic);
   if (!attacker.alive) return; // refletido pelo Santuário do Trono
+  if (damage > 0) recordHeroCombatContribution(attacker, defender);
   if (damage > 0 && !magic) wearCraftedWeapon(attacker);
   defender.hp = hpOf(defender) - damage;
+  if (attacker.kind === 'corrosive-slime') rollSlimeEquipmentLoss(attacker, defender);
+  else if (defender.kind === 'corrosive-slime') rollSlimeEquipmentLoss(defender, attacker);
   if (damage > 0 && defender.kind === 'nekomata' && defender.hp > 0) defender.nekoHitClock = 0;
   defender.calm = 5;
   attacker.calm = 5;
@@ -9889,6 +11251,7 @@ function healHit(healer, patient) {
   healer.mp -= spell.cost;
   const amount = healerHealAmount(healer, spell);
   patient.hp = Math.min(maxHpOf(patient), hpOf(patient) + amount);
+  if (patient.combatTarget) recordHeroCombatContribution(healer, findActor(patient.combatTarget));
   healerHealEffect(patient, spell === HEALER_SPELLS.mediumHeal);
   healer.calm = 5;
   const before = healer.level || 1;
@@ -9950,7 +11313,7 @@ function heroCombatStep(hero, delta, reducedMotion) {
   hero.calm = Math.max(0, (hero.calm || 0) - delta);
   const healer = HEALER_CLASSES.includes(classOf(hero));
   const mage = MAGE_CLASSES.includes(classOf(hero));
-  const hunterArcher = ['Archer', 'Ranger', 'Assassin'].includes(classOf(hero));
+  const hunterArcher = heroCanHunt(hero);
   const bandits = (state.bandits || []).filter(bandit => bandit.alive && !bandit.mfx?.convert && (bandit.className !== 'Wildlife' || hunterArcher));
   const mapId = hero.mapId || 'city', mapSet = hero.mapSet || 1;
   const enemiesHere = bandits.filter(enemy => (enemy.mapId || 'city') === mapId && (enemy.mapSet || 1) === mapSet);
@@ -9972,7 +11335,7 @@ function heroCombatStep(hero, delta, reducedMotion) {
   }
   if (!target && enemiesHere.length) {
     const near = enemiesHere.filter(enemy => distanceTo(hero, enemy) < AGGRO_RANGE).sort((x, y) => distanceTo(hero, x) - distanceTo(hero, y));
-    target = near[0] || enemiesHere.find(enemy => enemy.id === hero.respondTo) || null;
+    target = near[0] || enemiesHere.find(enemy => enemy.id === hero.respondTo || enemy.id === hero.hungerHunt) || null;
     if (!target) hero.respondTo = null;
   }
   if (!target) { if (hero.combatTarget) { hero.combatTarget = null; hero.route = []; hero.finalPoint = null; } return false; }
@@ -9989,21 +11352,22 @@ function heroCombatStep(hero, delta, reducedMotion) {
     return true;
   }
   faceToward(hero, target);
-  if (hero.cooldown <= 0) {
-    hero.cooldown = ATTACK_COOLDOWN;
-    hero.attackAnim = 0.5;
-    hero.actionClock = 0;
+  if (hero.cooldown <= 0 && heroStamina(hero) >= HERO_NEEDS.attackStamina) {
+    let attacked = true;
     if (heal) {
-      if (!healHit(hero, target)) animateIdle(hero, delta, reducedMotion);
+      attacked = healHit(hero, target);
     } else if (mage && !siegeBarrierBetween(hero, target) && castIgnite(hero, target)) {
       // Ignite usa o mesmo combate e a mesma camada de efeitos das magias do Healer.
     } else if (burningInRange && (hero.burningHandsCooldown || 0) <= 0) {
-      castBurningHands(hero, target, enemiesHere);
-    } else if (distanceTo(hero, target) <= MELEE_RANGE && !siegeBarrierBetween(hero, target)) {
+      attacked = castBurningHands(hero, target, enemiesHere);
+    } else if (distanceTo(hero, target) <= (hero.hungerHunt === target.id && RANGED_CLASSES.includes(classOf(hero)) ? SHOT_RANGE : MELEE_RANGE) && !siegeBarrierBetween(hero, target)) {
       strike(hero, target);
-    } else {
-      hero.cooldown = 0;
-      animateIdle(hero, delta, reducedMotion);
+    } else attacked = false;
+    if (attacked) {
+      hero.stamina = heroStamina(hero) - HERO_NEEDS.attackStamina;
+      hero.cooldown = ATTACK_COOLDOWN;
+      hero.attackAnim = 0.5;
+      hero.actionClock = 0;
     }
   }
   animateAttack(hero, delta, reducedMotion);
@@ -10013,7 +11377,7 @@ function heroCombatStep(hero, delta, reducedMotion) {
 // Camponês: não caça ladrão ou nekomata (muito forte, apenas heróis lutam com nekomatas).
 // Persegue exclusivamente javalis e alces.
 function huntingTarget(hunter) {
-  const animals = state.bandits.filter(animal => animal.alive && isWildlife(animal) && ['boar', 'elk'].includes(animal.kind) && (isSingleMap() || (animal.mapId || 'wilds') === 'wilds') && (animal.mapSet || 1) === huntMapSet());
+  const animals = state.bandits.filter(animal => animal.alive && isWildlife(animal) && ['boar', 'elk'].includes(animal.kind) && (animal.mapId || 'city') === 'city' && (animal.mapSet || 1) === huntMapSet());
   const score = animal => {
     const food = WILDLIFE_MEAT[animal.kind];
     const sinew = animal.kind === 'elk' ? (state.huntingDemand?.elk || 0) * 12 : 0;
@@ -10023,7 +11387,7 @@ function huntingTarget(hunter) {
     .sort((a, b) => (hunter.huntMode === 'auto' ? score(b) - score(a) : 0) || distanceTo(hunter, a) - distanceTo(hunter, b))[0];
 }
 function peasantHuntStep(worker, delta, reducedMotion) {
-  if (worker.profession !== 'hunter' || (!isSingleMap() && ((worker.mapId || 'city') !== 'wilds' || (worker.mapSet || 1) !== huntMapSet()))) return false;
+  if (worker.profession !== 'hunter' || (!isSingleMap() && ((worker.mapId || 'city') !== 'city' || (worker.mapSet || 1) !== huntMapSet()))) return false;
   if (worker.carrying) return false;
 
   // Prioridade absoluta para coleta no chão: se houver carne, materiais ou Dead Remains, não ataca presas vivas.
@@ -10054,11 +11418,12 @@ function peasantHuntStep(worker, delta, reducedMotion) {
 }
 
 function peasantDefenseStep(worker, delta, reducedMotion) {
+  if (worker.profession === 'hunter') return false;
   worker.calm = Math.max(0, (worker.calm || 0) - delta);
   worker.cooldown = (worker.cooldown || 0) - delta;
   if (!worker.calm) return false;
   // Camponeses não revidam nekomata: nekomata é forte demais e cabe apenas aos heróis derrotá-la.
-  const foe = (state.bandits || []).filter(bandit => bandit.alive && !bandit.mfx?.convert && bandit.kind !== 'nekomata' && distanceTo(worker, bandit) < MELEE_RANGE + 0.5)
+  const foe = (state.bandits || []).filter(bandit => bandit.alive && sameMapInstance(worker, bandit) && !bandit.mfx?.convert && bandit.kind !== 'nekomata' && distanceTo(worker, bandit) < MELEE_RANGE + 0.5)
     .sort((x, y) => distanceTo(worker, x) - distanceTo(worker, y))[0];
   if (!foe) return false;
   faceToward(worker, foe);
@@ -10070,7 +11435,8 @@ function peasantDefenseStep(worker, delta, reducedMotion) {
 // Ladrão: revida heróis por perto, ataca camponês colado (espada), senão rouba e foge.
 function wildlifeStep(animal, delta, reducedMotion) {
   animal.cooldown = (animal.cooldown || 0) - delta;
-  const nearby = [...state.heroes, ...state.workers].filter(actor => actor.alive && (isSingleMap() || ((actor.mapId || 'city') === 'wilds' && (actor.mapSet || 1) === (animal.mapSet || huntMapSet()))) && distanceTo(animal, actor) < (actor.className === 'Peasant' && actor.profession !== 'hunter' ? 2.5 : 6));
+  const nearby = [...state.heroes, ...state.workers].filter(actor => actor.alive && sameMapInstance(animal, actor)
+    && !workerIsWorkingIndoors(actor) && distanceTo(animal, actor) < (actor.className === 'Peasant' && actor.profession !== 'hunter' ? 2.5 : 6));
   const foe = nearby.sort((a, b) => distanceTo(animal, a) - distanceTo(animal, b))[0];
   if (foe) {
     if (distanceTo(animal, foe) > MELEE_RANGE) { animateWalk(animal, moveToward(animal, foe, 3.2 * delta) > 0, delta, reducedMotion); return; }
@@ -10083,12 +11449,17 @@ function wildlifeStep(animal, delta, reducedMotion) {
     animal.wait = Math.max(0, animal.wait - delta);
     animateIdle(animal, delta, reducedMotion); return;
   }
-  if (!animal.roamTarget && animal.roamClock >= WILDLIFE_NORTH_MIGRATION_EVERY) {
+  if (!animal.roamTarget && animal.mapId === 'wilds' && animal.roamClock >= WILDLIFE_NORTH_MIGRATION_EVERY) {
     animal.roamTarget = { x: 18 + Math.random() * 64, y: 22 + Math.random() * 32 };
     animal.roamClock = 0;
     animal.northMigration = true;
   }
-  if (!animal.roamTarget) animal.roamTarget = { x: 10 + Math.random() * 80, y: 18 + Math.random() * 155 };
+  // Na cidade, o bicho pasta perto do ponto onde nasceu e não passeia pelo meio da vila.
+  const home = animal.home ||= { x: animal.x, y: animal.y };
+  if (!animal.roamTarget) {
+    const zone = isSingleMap() ? null : WILDLIFE_ZONE;
+    animal.roamTarget = { x: Math.max(zone ? zone.x[0] : 8, Math.min(zone ? zone.x[1] : 92, home.x + (Math.random() - 0.5) * 24)), y: Math.max(zone ? zone.y[0] : 8, Math.min(zone ? zone.y[1] : 190, home.y + (Math.random() - 0.5) * 28)) };
+  }
   if (distanceTo(animal, animal.roamTarget) < 0.65) {
     animal.roamTarget = null; animal.northMigration = false; animal.wait = 1.8 + Math.random() * 3.6;
     animateIdle(animal, delta, reducedMotion); return;
@@ -10104,10 +11475,13 @@ function banditStep(bandit, delta, reducedMotion) {
   bandit.cooldown = (bandit.cooldown || 0) - delta;
   bandit.calm = Math.max(0, (bandit.calm || 0) - delta);
   const range = bandit.kind === 'crossbow' ? SHOT_RANGE : MELEE_RANGE;
-  const heroes = [...state.heroes, ...(window.Monarch?.allyTargets() || [])].filter(hero => hero.alive && distanceTo(bandit, hero) < (bandit.kind === 'crossbow' ? SHOT_RANGE + 2 : 7));
+  const heroes = [...state.heroes, ...(window.Monarch?.allyTargets() || [])].filter(hero => hero.alive && sameMapInstance(bandit, hero)
+    && distanceTo(bandit, hero) < (bandit.kind === 'crossbow' ? SHOT_RANGE + 2 : 7));
   // Provocação da Guarda Real: o ladrão só enxerga o guarda.
-  let foe = window.Monarch?.tauntTarget(bandit) || heroes.sort((x, y) => distanceTo(bandit, x) - distanceTo(bandit, y))[0] || null;
-  if (!foe && bandit.kind === 'sword') foe = state.workers.find(worker => worker.alive && distanceTo(bandit, worker) < 3) || null;
+  const taunted = window.Monarch?.tauntTarget(bandit);
+  let foe = (taunted && sameMapInstance(bandit, taunted) ? taunted : null) || heroes.sort((x, y) => distanceTo(bandit, x) - distanceTo(bandit, y))[0] || null;
+  if (!foe && bandit.kind === 'sword') foe = state.workers.find(worker => worker.alive && sameMapInstance(bandit, worker)
+    && !workerIsWorkingIndoors(worker) && distanceTo(bandit, worker) < 3) || null;
   if (foe) {
     if (distanceTo(bandit, foe) > range) {
       const moved = moveToward(bandit, foe, (bandit.kind === 'crossbow' ? 3.2 : 3.6) * delta);
@@ -10121,7 +11495,7 @@ function banditStep(bandit, delta, reducedMotion) {
   }
   const speed = (bandit.kind === 'crossbow' ? 3.2 : 3.6) * delta;
   // Cobrador com a bolsa cheia por perto: o ladrão larga o alvo e vai atrás dele.
-  const mark = bandit.mode === 'raid' ? aliveCollectors().find(collector => collector.taxBag > 0 && (collector.mapId || 'city') === 'city' && distanceTo(bandit, collector) < 9) : null;
+  const mark = bandit.mode === 'raid' ? aliveCollectors().find(collector => collector.taxBag > 0 && sameMapInstance(bandit, collector) && distanceTo(bandit, collector) < 9) : null;
   if (mark) {
     if (distanceTo(bandit, mark) > 0.8) { animateWalk(bandit, moveToward(bandit, mark, speed) > 0, delta, reducedMotion); return; }
     robCollector(bandit, mark);
@@ -10204,33 +11578,88 @@ function spawnBandits() {
   say(count === 1 ? 'Um ladrão apareceu na estrada velha. Ele não veio pedir informação.' : `${count} ladrões apareceram na estrada velha. Eles não vieram pedir informação.`);
 }
 
-function spawnWildlife(initialHerd = false) {
+// A caça vive no mapa da CIDADE, em campo aberto: longe das construções, da estrada, da água, dos troncos e do Casarão.
+// Assim os caçadores, os camponeses e os heróis alcançam a carne sem sair do mapa.
+// A caça fica só perto da PONTE, na parte de baixo do mapa da cidade, longe do meio da vila e da área onde se constrói
+// e onde os camponeses andam. Os pontos de nascimento ainda evitam água, troncos, construções e a estrada.
+const WILDLIFE_ZONE = { x: [14, 72], y: [114, 160] };
+const inWildlifeZone = point => isSingleMap() || (point.x >= WILDLIFE_ZONE.x[0] - 2 && point.x <= WILDLIFE_ZONE.x[1] + 2 && point.y >= WILDLIFE_ZONE.y[0] - 2 && point.y <= WILDLIFE_ZONE.y[1] + 6);
+function wildlifeSpawnPoint(mapSet) {
+  const zone = isSingleMap() ? null : WILDLIFE_ZONE;
+  const minX = zone ? zone.x[0] : 10, maxX = zone ? zone.x[1] : 90;
+  const minY = zone ? zone.y[0] : 70, maxY = zone ? zone.y[1] : 230;
+  const here = building => isSingleMap() || ((building.mapId || 'city') === 'city' && (building.mapSet || 1) === mapSet);
+  for (let tries = 0; tries < 120; tries++) {
+    const x = minX + Math.random() * (maxX - minX), y = minY + Math.random() * (maxY - minY);
+    if (Math.hypot(x - MANOR_DOOR.x, (y - MANOR_DOOR.y) * Y_TO_X_SCALE) < (zone ? 14 : 26)) continue;
+    if (state.buildings.some(building => here(building) && Math.hypot(building.x - x, (building.y - y) * Y_TO_X_SCALE) < 12)) continue;
+    if (!isSingleMap() && nearWater(x, y, 'city', mapSet, 8)) continue;
+    if (PATH_NODES.some(node => Math.hypot(node.x - x, (node.y - y) * Y_TO_X_SCALE) < 7)) continue;
+    if (forestTrunkAt(x, y, 'city', mapSet, 4)) continue;
+    return { x, y };
+  }
+  return zone ? { x: 78, y: 30 } : { x: pick([14, 86]), y: minY + 20 + Math.random() * 60 };
+}
+// Rebanho mínimo no campo da cidade. Bichos e carne que estavam nas Wilds (jogo em andamento antes dessa regra)
+// vêm para o campo da cidade, e se faltar bicho o campo é reposto na hora.
+const WILDLIFE_MIN_HERD = 4;
+let wildlifeHerdChecked = false;
+function ensureCityWildlife() {
+  wildlifeHerdChecked = true;
   const mapSet = huntMapSet();
-  const live = (state.bandits || []).filter(actor => isWildlife(actor) && actor.alive && (isSingleMap() || (actor.mapId || 'wilds') === 'wilds') && (actor.mapSet || 1) === mapSet).length;
+  let moved = false;
+  for (const animal of state.bandits || []) {
+    if (!isWildlife(animal) || !animal.alive || ((animal.mapId || 'city') === 'city' && inWildlifeZone(animal))) continue;
+    const point = wildlifeSpawnPoint(mapSet);
+    Object.assign(animal, { mapId: 'city', mapSet, x: point.x, y: point.y, home: { x: point.x, y: point.y }, roamTarget: null, route: [], finalPoint: null });
+    moved = true;
+  }
+  for (const pile of state.wildMeatPiles || []) {
+    if ((pile.mapId || 'city') === 'city') continue;
+    const point = wildlifeSpawnPoint(mapSet);
+    Object.assign(pile, { mapId: 'city', mapSet, x: point.x, y: point.y });
+    moved = true;
+  }
+  const live = (state.bandits || []).filter(actor => isWildlife(actor) && actor.alive && (actor.mapId || 'city') === 'city' && (actor.mapSet || 1) === mapSet).length;
+  if (live < WILDLIFE_MIN_HERD) spawnWildlife(false, WILDLIFE_MIN_HERD - live);
+  if (moved) { renderLairs(); renderHeroes(); }
+}
+function spawnWildlife(initialHerd = false, exact = null) {
+  const mapSet = huntMapSet();
+  const live = (state.bandits || []).filter(actor => isWildlife(actor) && actor.alive && (actor.mapId || 'city') === 'city' && (actor.mapSet || 1) === mapSet).length;
   const randomCount = Math.floor(Math.random() * (WILDLIFE_SPAWN_MAX + 1));
-  const count = Math.min(WILDLIFE_STAY_CAP - live, initialHerd && live === 0 ? Math.max(2, randomCount) : randomCount);
-  // Pontos de campo aberto de cada mapa: longe da água, dos penhascos, da estrada e dos covis.
-  const locations = isSingleMap()
-    ? [{ x: 80, y: 140 }, { x: 22, y: 210 }, { x: 74, y: 260 }, { x: 30, y: 310 }, { x: 68, y: 160 }]
-    : (huntMapSet() === 2
-      ? [{ x: 45, y: 100 }, { x: 60, y: 90 }, { x: 70, y: 108 }, { x: 25, y: 150 }, { x: 75, y: 160 }, { x: 35, y: 170 }, { x: 45, y: 190 }]
-      : [{ x: 16, y: 31 }, { x: 31, y: 55 }, { x: 48, y: 83 }, { x: 72, y: 42 }, { x: 79, y: 116 }, { x: 23, y: 143 }, { x: 54, y: 158 }, { x: 91, y: 88 }]);
+  const count = exact != null ? Math.max(0, Math.min(WILDLIFE_STAY_CAP - live, exact)) : Math.min(WILDLIFE_STAY_CAP - live, initialHerd && live === 0 ? Math.max(2, randomCount) : randomCount);
   for (let i = 0; i < count; i++) {
     const kind = initialHerd && live === 0 && i < 2 ? (i === 0 ? 'boar' : 'elk') : Math.random() < 0.58 ? 'boar' : 'elk';
-    const base = pick(locations);
+    const base = wildlifeSpawnPoint(mapSet);
     const stats = WILDLIFE_STATS[kind];
-    state.bandits.push({ id: `wildlife-${kind}-${state.minutes}-${Math.floor(Math.random() * 99999)}`, className: 'Wildlife', kind, spriteId: WILDLIFE_ART[kind], mapId: isSingleMap() ? 'city' : 'wilds', mapSet, name: `${WILDLIFE_NAMES[kind]} ${i + 1}`, level: 1, fixedStats: stats, hp: stats.hp, alive: true, x: base.x + Math.random() * 4 - 2, y: base.y + Math.random() * 5 - 2, action: 'idle', frame: Math.floor(Math.random() * 4), idleClock: Math.random() * 2, wait: 1 + Math.random() * 4, roamClock: Math.random() * WILDLIFE_NORTH_MIGRATION_EVERY, facing: 'front', side: 'right' });
+    state.bandits.push({ id: `wildlife-${kind}-${state.minutes}-${Math.floor(Math.random() * 99999)}`, className: 'Wildlife', kind, spriteId: WILDLIFE_ART[kind], mapId: 'city', mapSet, name: `${WILDLIFE_NAMES[kind]} ${i + 1}`, level: 1, fixedStats: stats, hp: stats.hp, alive: true, x: base.x, y: base.y, home: { x: base.x, y: base.y }, action: 'idle', frame: Math.floor(Math.random() * 4), idleClock: Math.random() * 2, wait: 1 + Math.random() * 4, roamClock: Math.random() * WILDLIFE_NORTH_MIGRATION_EVERY, facing: 'front', side: 'right' });
   }
-  if (count > 0) say(`${count} ${count === 1 ? 'animal apareceu' : 'animais apareceram'}${isSingleMap() ? ' na mata' : ' nas Wilds'}: javalis e alces podem ser caçados.`);
+  if (count > 0) say(`${count} ${count === 1 ? 'animal apareceu' : 'animais apareceram'} no campo perto da cidade: javalis e alces podem ser caçados.`);
 }
 
-const LAIR_SPAWN_EVERY = 720;
 // ==========================================================================
 // Covis de criaturas têm vida. Heróis derrubam por recompensa ("Destruir o covil") e o covil
 // deixa um Dead Remains, de grade D a A. Só herói recolhe. Ao deixar no depósito, o herói cobra
 // do cofre 1 de ouro pelas grades D e C e 2 pelas grades B e A. O Laboratório de Ember refina em Ember.
 // ==========================================================================
-const CREATURE_DENS = ['wolf-den', 'goblin-den', 'troll-den', 'nekomata-den'];
+const CORROSIVE_SLIME_TABLE = statTable(3, [29, 8, 0, 6, 2]);
+const GIANT_SPIDER_TABLE = statTable(4, [42, 11, 0, 7, 5]);
+const CREATURE_DENS = ['wolf-den', 'goblin-den', 'troll-den', 'nekomata-den', 'corrosive-slime-den', 'giant-spider-den'];
+
+function corrosiveSlimeDen(mapSet, minutes) {
+  const [x, y] = mapSet === 'tropicalone' ? [78, 115] : mapSet === 2 ? [16, 78] : [20, 103];
+  return { id: 'corrosive-slime-den', kind: 'corrosive-slime-den', name: 'Covil de Slimes Corrosivos',
+    level: 1, art: 'mordavia-corrosive-slime-den-v01.png', mapId: mapSet === 'tropicalone' ? 'city' : 'wilds',
+    mapSet, x, y, active: true, nextSpawnAt: minutes + CORROSIVE_SLIME.firstSpawnDelay };
+}
+
+function giantSpiderDen(mapSet, minutes) {
+  const [x, y] = mapSet === 'tropicalone' ? [82, 180] : mapSet === 2 ? [76, 62] : [77, 83];
+  return { id: 'giant-spider-den', kind: 'giant-spider-den', name: 'Covil da Aranha Gigante', level: 1,
+    art: 'mordavia-giant-spider-den-v02.png', mapId: mapSet === 'tropicalone' ? 'city' : 'wilds',
+    mapSet, x, y, active: true, nextSpawnAt: minutes + GIANT_SPIDER.firstSpawnDelay };
+}
 const LAIR_HP = { 1: 300, 2: 700 }; // por nível do covil
 const lairMaxHp = lair => LAIR_HP[lair.level || 1] || LAIR_HP[1];
 const lairHp = lair => Math.max(0, lairMaxHp(lair) - (lair.damage || 0));
@@ -10421,8 +11850,9 @@ function assignResponders() {
   const enemies = (state.bandits || []).filter(enemy => enemy.alive && enemy.className !== 'Wildlife' && (enemy.mapId || 'city') === 'city');
   heroes.forEach(hero => { if (hero.respondTo && !enemies.some(enemy => enemy.id === hero.respondTo)) hero.respondTo = null; });
   enemies.forEach(enemy => {
-    if (heroes.some(hero => hero.respondTo === enemy.id || hero.combatTarget === enemy.id)) return;
-    const free = heroes.filter(hero => !hero.respondTo && !hero.combatTarget);
+    const localHeroes = heroes.filter(hero => sameMapInstance(enemy, hero));
+    if (localHeroes.some(hero => hero.respondTo === enemy.id || hero.combatTarget === enemy.id)) return;
+    const free = localHeroes.filter(hero => !hero.respondTo && !hero.combatTarget);
     const pick = (free.filter(hero => !hero.bountyId).length ? free.filter(hero => !hero.bountyId) : free)
       .sort((a, b) => distanceTo(a, enemy) - distanceTo(b, enemy))[0];
     if (!pick) return;
@@ -10440,6 +11870,7 @@ function combatTick(minutesPassed) {
   const night = Math.floor(state.minutes / 1440);
   if (state.wildlifeSpawnDay == null) state.wildlifeSpawnDay = night;
   if (night > state.wildlifeSpawnDay) { const initialHerd = state.wildlifeSpawnDay < 0; state.wildlifeSpawnDay = night; spawnWildlife(initialHerd); }
+  if (!wildlifeHerdChecked || state.minutes % 60 < minutesPassed) ensureCityWildlife();
   const firstLevelCemetery = (state.lairs || []).find(lair => lair.active && lair.kind === 'cemetery' && lair.level === 1);
   if (state.minutes % 1440 >= 1320 && state.lastSkeletonDay !== night && firstLevelCemetery) { state.lastSkeletonDay = night; spawnSkeleton(firstLevelCemetery); }
   // Covis ativos soltam um bicho a cada 12 horas de jogo (12 minutos reais na velocidade 1).
@@ -10452,7 +11883,8 @@ function combatTick(minutesPassed) {
   });
   if (state.minutes % 1440 >= 1320 && state.lastZombieDay !== night && (state.lairs || []).some(lair => lair.active && lair.kind === 'cemetery' && lair.level === 2)) { state.lastZombieDay = night; spawnZombie(); }
   state.bandits = (state.bandits || []).filter(bandit => bandit.alive);
-  [...state.heroes, ...state.workers].filter(actor => actor.alive && actor.hp != null && (actor.calm || 0) <= 0).forEach(actor => {
+  [...state.heroes, ...state.workers].filter(actor => actor.alive && actor.hp != null && (actor.calm || 0) <= 0 &&
+    (actor.className === 'Peasant' || heroSatiety(actor) > 0)).forEach(actor => {
     actor.hp = Math.min(maxHpOf(actor), actor.hp + maxHpOf(actor) * 0.03 * minutesPassed);
   });
 }
@@ -10562,7 +11994,7 @@ function hydrateState(data) {
   if (data.nextRaidAt == null) loaded.nextRaidAt = loaded.minutes + RAID_EVERY;
   loaded.bandits.forEach(bandit => {
     bandit.route = []; bandit.finalPoint = null;
-    if (isWildlife(bandit)) { bandit.mapId = 'wilds'; bandit.mapSet = loaded.mapSet || 1; }
+    if (isWildlife(bandit)) { bandit.mapId = 'city'; bandit.mapSet = loaded.mapSet || 1; }
   });
   loaded.wildMeatPiles.forEach(pile => {
     if ((pile.mapId || 'wilds') === 'wilds') pile.mapSet = loaded.mapSet || 1;
@@ -10660,12 +12092,15 @@ function saveCard(slot, record, latest = false) {
 
 // Aplica o jogo escolhido na tela e começa a rodar.
 function startGame(newState, slot) {
+  wildlifeHerdChecked = false;
   selectedLairId = null;
   state = newState;
+  manorPlacement = null;
+  manorRoomSelected = 'hall';
   state.speed = [1, 2, 3].includes(Number(state.speed)) ? Number(state.speed) : 1;
+  currentMapSet = isTropicalOneMap(state.campaignMap) || state.mapSet === 'tropicalone' ? 'tropicalone' : (state.mapSet === 2 ? 2 : 1);
   ensureFarmWorkers();
   game.slot = slot;
-  currentMapSet = isSingleMap() ? 'tropicalone' : (state.mapSet === 2 ? 2 : 1);
   mapArt = isSingleMap() ? (state.campaignMap === 'tropicalone-happy' ? 9 : 8) : (state.campaignChapter ? (currentMapSet === 2 ? 2 : 1) : ({ 2: 3, 3: 4, 4: 5, 5: 6, 6: 7 }[state.freeMap] || 1));
   applyMapDimensions();
   worldScenario = loadScenario(state.scenario || 1);
@@ -10695,8 +12130,9 @@ function startGame(newState, slot) {
       building.sharedCart.cargoId ||= building.sharedCart.cargo?.id || null;
     }
   });
+  $('#hero-layer').replaceChildren();
+  $('#hero-layer-behind')?.replaceChildren();
   switchMap('city');
-  $('#hero-layer').innerHTML = '';
   $('#map-scene').style.setProperty('--mill-spin-duration', `${8 / state.speed}s`);
   updateClockSpeedUI();
   $$('.tab').forEach(tab => { const active = tab.dataset.tab === state.tab; tab.classList.toggle('active', active); tab.setAttribute('aria-selected', String(active)); });
@@ -10729,6 +12165,8 @@ function campaignState(chapter, heir, previous, campaignMap = 'gptropic') {
   } else if (definition.lairs) {
     fresh.lairs = chapterLairs(definition, fresh.minutes);
   }
+  fresh.lairs = fresh.lairs.filter(lair => !['corrosive-slime-den', 'giant-spider-den'].includes(lair.kind));
+  fresh.lairs.push(corrosiveSlimeDen(fresh.mapSet, fresh.minutes), giantSpiderDen(fresh.mapSet, fresh.minutes));
   fresh.missionsVersion = 2;
   fresh.goalSubStep = 0;
   if (previous) {
@@ -10917,7 +12355,7 @@ function economySnapshot(source) {
   });
   const ration = RATIONS[source.ration ?? 2] || RATIONS[2];
   const consumption = workers.length * WORKER_UPKEEP * ration.mult;
-  const woodRate = buildings.filter(building => building.type === 'lumber' && !building.grove).reduce((sum, camp) => {
+  const woodRate = buildings.filter(building => building.type === 'lumber').reduce((sum, camp) => {
     const crew = workers.filter(worker => worker.buildSite == null && (worker.workplace?.site ?? worker.workplace) === camp.site).length;
     return sum + LUMBER_RATE[Math.min(3, crew)];
   }, 0);
@@ -11075,9 +12513,9 @@ const HOWTO = [
     <p>Cada Mercado começa vazio. As mercadorias ocupam 1 vaga por unidade inteira. O mercador divide uma bolsa de 200 de ouro entre os Mercados da campanha.</p>
     <p>Use Auto para abastecer com excedentes conforme as vendas e as classes dos heróis. Em Manual, escolha cada transferência. Os prédios de produção têm seu próprio controle Auto e Manual.</p>` },
   { title: 'Madeira', html: () => `
-    <p>A Cabana do Lenhador aceita de 1 a 3 camponeses escalados no painel. As taxas abaixo valem durante o corte. A madeira chega ao estoque quando a carga é entregue.</p>
-    ${howTable(['Lenhadores', '1', '2', '3'], [['Madeira por segundo de corte', ...LUMBER_RATE.slice(1).map(hn)]])}
-    <p>Pedreira e Campo de Mineração aceitam dois camponeses no nível 1 e quatro no nível 2. A equipe corta reservas finitas e leva as cargas à City.</p>
+    <p>A Cabana do Lenhador aceita de 1 a 3 camponeses escalados no painel. A madeira é creditada continuamente ao estoque pela equipe, sem depender da distância até as árvores ou da entrega da carga.</p>
+    ${howTable(['Lenhadores', '1', '2', '3'], [['Produção contínua de madeira por segundo', ...LUMBER_RATE.slice(1).map(hn)]])}
+    <p>Pedreira e Campo de Mineração aceitam dois camponeses no nível 1 e quatro no nível 2. A extração credita pedra, mármore e minério continuamente enquanto houver equipe, ferramenta e reserva. As cargas que os trabalhadores levam à City são apenas visuais.</p>
     ${howFormula(`Produção = valor base × (1 + bônus da equipe)`)}
     <p>Quem está escalado numa cabana, pedreira ou mina trabalha lá em vez da fazenda.</p>` },
   { title: 'Camponeses', html: () => `
@@ -11204,17 +12642,25 @@ const HOWTO = [
 const SCREENS = {
   title() {
     const latest = latestSave();
-    return { cls: 'is-title', html: `<div class="title-screen">
-      <div class="title-logo"><h1>Wasteland Farming</h1><p class="title-sub">HERITAGE OF ASHES · A KINGDOM OF MORDAVIA FANTASY SIM</p><p class="title-epigraph">${titleLine}</p><p class="title-version">${GAME_VERSION}</p></div>
-      <nav class="menu-list" aria-label="Menu principal">
-        ${latest ? '<button type="button" class="primary" data-action="load">Continuar</button>' : ''}
-        <button type="button" class="${latest ? '' : 'primary'}" data-action="new">Novo jogo</button>
-        <button type="button" data-action="howto">Como jogar</button>
-        <button type="button" data-action="nobles">Nobres</button>
-        <button type="button" data-action="options">Opções</button>
-        <button type="button" data-action="debug">Debug</button>
-      </nav>
-      <p class="title-save">${latest ? `Slot ${latest.slot} · ${slotSummary(latest.record)}` : 'Nenhum jogo salvo ainda.'}</p>
+    const leaf = '<svg class="wf-leaf" viewBox="0 0 40 28" aria-hidden="true"><path d="M20 27V14"/><path d="M20 15C20 7 14 2 5 2c0 8 6 13 15 13z"/><path d="M20 15c0-8 6-13 15-13 0 8-6 13-15 13z"/></svg>';
+    return { cls: 'is-title', html: `<div class="title-screen wf-title">
+      <div class="title-logo wf-logo">
+        <h1 class="wf-logo-img"><img src="public/art/wasteland-farming-logo.png?v=1" alt="Wasteland Farming · Heritage of Ashes" draggable="false"></h1>
+      </div>
+      <div class="wf-bottom">
+        <nav class="wf-menu" aria-label="Menu principal">
+          <button type="button" data-action="new"><span>New Game</span></button>
+          <button type="button" data-action="load"${latest ? ` title="Slot ${latest.slot} · ${slotSummary(latest.record)}"` : ' disabled title="Nenhum jogo salvo ainda."'}><span>Continue</span></button>
+          <button type="button" data-action="options"><span>Settings</span></button>
+          <button type="button" data-action="exit-game"><span>Exit</span></button>
+        </nav>
+        <nav class="wf-extra" aria-label="Mais opções">
+          <button type="button" data-action="howto">Como jogar</button>
+          <button type="button" data-action="nobles">Nobres</button>
+          <button type="button" data-action="debug">Debug</button>
+        </nav>
+      </div>
+      <p class="title-version wf-version">${GAME_VERSION}</p>
     </div>` };
   },
   economy() {
@@ -11226,7 +12672,7 @@ const SCREENS = {
     const costs = BUILDINGS.map(building => `<tr><th>${building.name}</th><td>${building.cost} ouro</td><td>${building.wood} madeira</td></tr>`).join('');
     return { cls: menuMode(), html: `<section class="menu-card economy-card wide">
       <header class="menu-card-head"><span class="eyebrow">${game.slot ? `DIA ${Math.floor(source.minutes / 1440) + 1}` : latest ? 'ÚLTIMO SAVE' : 'REGRAS DO INÍCIO'}</span><h2>Economia do domínio</h2><p>${game.slot ? 'Valores atuais do jogo pausado.' : latest ? 'Valores gravados no save mais recente.' : 'Sem save: mostrando o início da partida. Produção e taxas mudam com as construções e moradores.'}</p></header>
-      <div class="economy-metrics"><div><small>OURO DISPONÍVEL</small><b>${format(source.gold || 0)}</b></div><div><small>MADEIRA</small><b>${format(source.timber || 0)}</b><em>${economyRate(e.woodRate)}/s durante o corte</em></div><div><small>PROVISÕES EM ESTOQUE</small><b>${format(e.stock)} / ${e.capacity}</b></div><div><small>IMPOSTO CONFIGURADO</small><b>${source.taxPercent ?? 5}%</b></div></div>
+      <div class="economy-metrics"><div><small>OURO DISPONÍVEL</small><b>${format(source.gold || 0)}</b></div><div><small>MADEIRA</small><b>${format(source.timber || 0)}</b><em>${economyRate(e.woodRate)}/s contínuos</em></div><div><small>PROVISÕES EM ESTOQUE</small><b>${format(e.stock)} / ${e.capacity}</b></div><div><small>IMPOSTO CONFIGURADO</small><b>${source.taxPercent ?? 5}%</b></div></div>
       <div class="economy-columns"><section><h3>Provisões por segundo</h3><dl class="economy-list">${foodRows}${demandRow}<div class="economy-net"><dt>Saldo líquido atual</dt><dd>${e.edible - e.consumption >= 0 ? '+' : '−'}${economyRate(Math.abs(e.edible - e.consumption))} /s</dd></div></dl></section>
         <section><h3>Próxima folha de pagamento</h3><dl class="economy-list"><div><dt>Camponeses · ${e.workers} × ${economyRate(wageTax(source.taxPercent ?? 5))} por dia</dt><dd>+${economyRate(e.workerTax)}</dd></div><div><dt>Salários · ${e.workers} × ${WORKER_WAGE}</dt><dd>−${economyRate(e.wages)}</dd></div><div class="economy-net"><dt>Salários líquidos estimados</dt><dd>${economyRate(e.wages - e.workerTax)} ouro</dd></div></dl><p class="economy-note">O imposto salarial fica reservado no cofre fiscal do empregador à meia-noite. A arrecadação chega ao tesouro quando o cobrador entrega a carga.</p></section></div>
       <section class="economy-costs"><h3>Gasto para construir</h3><div class="economy-table-wrap"><table><thead><tr><th>Construção</th><th>Ouro</th><th>Madeira</th></tr></thead><tbody>${costs}</tbody></table></div><p class="economy-note">Esses são custos únicos de construção. Melhorias têm custo próprio; comida é o consumo contínuo. Construções não geram ouro.</p></section>
@@ -11398,8 +12844,8 @@ const SCREENS = {
       ${HEALER_CLASSES.includes(classOf(actor)) ? healerAbilitiesHTML(actor) : ''}
       ${MAGE_CLASSES.includes(classOf(actor)) ? mageAbilitiesHTML(actor) : ''}
       ${actor.trait ? `<p class="sheet-about"><b>${actor.trait}.</b> ${TRAITS[actor.trait] || ''}</p>` : ''}
-      ${actor.className === 'Peasant' ? `<dl class="info-lines sheet-work"><div><dt>Ofício</dt><dd>${actor.alive ? `<select class="sheet-prof-select" data-profession="${actor.id}" aria-label="Ofício de ${actor.name}"${actor.profession === 'collector' ? ' disabled' : ''}><option value="">Nenhum, faz o que aparece</option>${actor.profession === 'collector' ? '<option value="collector" selected>Cobrador · ofício da mansão</option>' : ''}${actor.profession === 'fisher' ? '<option value="fisher" selected disabled>Pescador · atribuído no mapa</option>' : ''}${Object.entries(PROFESSIONS).filter(([id]) => id !== 'fisher' && id !== 'collector').map(([id, prof]) => `<option value="${id}"${actor.profession === id ? ' selected' : ''}>${isFemalePeasant(actor) ? prof.fem : prof.name}</option>`).join('')}</select>` : professionName(actor)}</dd></div><div><dt>Trabalha</dt><dd>${workplaceOf(actor) ? siteLabel(workplaceOf(actor)) : 'Em lugar nenhum'}</dd></div><div><dt>Mora</dt><dd>${homeOf(actor) ? siteLabel(homeOf(actor)) : 'Casarão'}</dd></div><div><dt>Agora</dt><dd>${peasantActivity(actor)}</dd></div><div><dt>Carregando</dt><dd>${carryingText(actor.carrying) || (actor.carrying ? 'Uma carga' : 'Nada nas mãos')}</dd></div><div><dt>Alcoolismo · penalidade</dt><dd>${Math.floor(alcoholismOf(actor))}/100</dd></div><div><dt>Bolsa</dt><dd>${format(purseOf(actor))} de ouro · salário ${WORKER_WAGE} por dia</dd></div></dl>` : `<dl class="info-lines sheet-work"><div><dt>Alcoolismo · penalidade</dt><dd>${Math.floor(alcoholismOf(actor))}/100</dd></div><div><dt>Bolsa</dt><dd>${format(purseOf(actor))} de ouro, ganho no loot</dd></div></dl>`}
-      ${actor.className === 'Peasant' ? `${tradesHTML(actor)}<div class="sheet-section-label">HABILIDADES</div><dl class="skill-grid">${SKILLS.map(skill => { const value = skillOf(actor, skill.id); return `<div><dt>${skill.name}</dt><dd><i style="width:${value}%"></i></dd><small>${Math.floor(value)}</small></div>`; }).join('')}</dl>` : ''}
+      ${actor.profession === 'collector' ? collectorSheetHTML(actor) : actor.className === 'Peasant' ? `<dl class="info-lines sheet-work"><div><dt>Ofício</dt><dd>${actor.alive ? `<select class="sheet-prof-select" data-profession="${actor.id}" aria-label="Ofício de ${actor.name}"${actor.profession === 'collector' ? ' disabled' : ''}><option value="">Nenhum, faz o que aparece</option>${actor.profession === 'collector' ? '<option value="collector" selected>Cobrador · ofício da mansão</option>' : ''}${actor.profession === 'fisher' ? '<option value="fisher" selected disabled>Pescador · atribuído no mapa</option>' : ''}${Object.entries(PROFESSIONS).filter(([id]) => id !== 'fisher' && id !== 'collector').map(([id, prof]) => `<option value="${id}"${actor.profession === id ? ' selected' : ''}>${isFemalePeasant(actor) ? prof.fem : prof.name}</option>`).join('')}</select>` : professionName(actor)}</dd></div><div><dt>Trabalha</dt><dd>${workplaceOf(actor) ? siteLabel(workplaceOf(actor)) : 'Em lugar nenhum'}</dd></div><div><dt>Mora</dt><dd>${homeOf(actor) ? siteLabel(homeOf(actor)) : 'Casarão'}</dd></div><div><dt>Agora</dt><dd>${peasantActivity(actor)}</dd></div><div><dt>Carregando</dt><dd>${carryingText(actor.carrying) || (actor.carrying ? 'Uma carga' : 'Nada nas mãos')}</dd></div><div><dt>Alcoolismo · penalidade</dt><dd>${Math.floor(alcoholismOf(actor))}/100</dd></div><div><dt>Bolsa</dt><dd>${format(purseOf(actor))} de ouro · salário ${WORKER_WAGE} por dia</dd></div></dl>` : `<dl class="info-lines sheet-work"><div><dt>Alcoolismo · penalidade</dt><dd>${Math.floor(alcoholismOf(actor))}/100</dd></div><div><dt>Bolsa</dt><dd>${format(purseOf(actor))} de ouro</dd></div>${heroNeedsHTML(actor)}</dl>`}
+      ${actor.className === 'Peasant' && actor.profession !== 'collector' ? `${tradesHTML(actor)}<div class="sheet-section-label">HABILIDADES</div><dl class="skill-grid">${SKILLS.map(skill => { const value = skillOf(actor, skill.id); return `<div><dt>${skill.name}</dt><dd><i style="width:${value}%"></i></dd><small>${Math.floor(value)}</small></div>`; }).join('')}</dl>` : ''}
       ${state.heroes.includes(actor) ? `<div class="sheet-section-label">INVENTÁRIO</div><dl class="info-lines sheet-work">${actor.inventory?.length ? Object.entries(actor.inventory.reduce((counts, grade) => { counts[grade] = (counts[grade] || 0) + 1; return counts; }, {})).map(([grade, count]) => `<div><dt>${remainsName(grade)}</dt><dd>${count}</dd></div>`).join('') : '<div><dt>Itens</dt><dd>Vazio</dd></div>'}</dl>` : ''}
       ${gearHTML(actor)}
       <p class="sheet-house">${actorOrigin(actor)}</p>
@@ -11540,7 +12986,8 @@ function renderMenu() {
   addMenuBack(current.name);
   fitMenu();
   const panel = $('#menu-panel');
-  (panel.querySelector('button.primary:not([disabled])') || panel.querySelector('button:not([disabled]):not(.menu-back)'))?.focus({ preventScroll: true });
+  // Tela inicial: nenhum botão começa selecionado; o destaque aparece só no hover/teclado.
+  if (current.name !== 'title') (panel.querySelector('button.primary:not([disabled])') || panel.querySelector('button:not([disabled]):not(.menu-back)'))?.focus({ preventScroll: true });
 }
 
 // Todo menu tem Voltar no canto superior esquerdo. Os botões "Voltar" que ficavam embaixo saem,
@@ -11677,6 +13124,11 @@ function initMenus() {
         break;
       }
       case 'load': showScreen('saves', { mode: 'load' }); break;
+      case 'exit-game': {
+        window.close();
+        setTimeout(() => { if (!window.closed) button.innerHTML = '<span>Feche a janela</span>'; }, 250);
+        break;
+      }
       case 'nobles': showScreen('nobles'); break;
       case 'howto': showScreen('howto', { section: 0 }); break;
       case 'howto-section':
@@ -12524,21 +13976,43 @@ function init() {
     const goldMarker = event.target.closest('.lair-marker.gold-pile');
     if (goldMarker) { event.stopPropagation(); openBountyPopup({ kind: 'gold', id: goldMarker.dataset.lair }, event); return; }
     // Restos, materiais (chifre, couro, toras) e carne no chão: o clique abre o pop-up para mandar um herói buscar.
+    // Carne e materiais no chão os camponeses recolhem sozinhos: sem recompensa (só informações, no botão direito).
+    // Restos de covil (Dead Remains) só heróis recolhem: esses ainda aceitam recompensa.
     const itemMarker = event.target.closest('.lair-marker.remains-pile');
-    if (itemMarker) { event.stopPropagation(); openBountyPopup({ kind: 'item', id: itemMarker.dataset.lair }, event); return; }
+    if (itemMarker) {
+      event.stopPropagation();
+      const pile = groundItemPile(itemMarker.dataset.lair);
+      if (pile && !pile.food && !pile.materials) openBountyPopup({ kind: 'item', id: itemMarker.dataset.lair }, event);
+      return;
+    }
     const marker = event.target.closest('.lair-marker:not(.remains-pile)');
     if (!marker) return;
     event.stopPropagation();
     const lair = (state.lairs || []).find(item => item.id === marker.dataset.lair && item.active);
     if (!lair) return;
-    if (CREATURE_DENS.includes(lair.kind)) openBountyPopup({ kind: 'den', id: lair.id }, event);
-    state.selectedBuild = null;
-    state.selectedSite = null;
-    state.demolishArmed = null;
-    selectedLairId = lair.id;
-    renderSites();
-    renderPanel();
-    $('#site-inspector').scrollTop = 0;
+    // Botão esquerdo no covil de criaturas: só a recompensa. As informações vêm com o botão direito.
+    if (CREATURE_DENS.includes(lair.kind)) { openBountyPopup({ kind: 'den', id: lair.id }, event); return; }
+    openLairInfo(lair);
+  });
+  // Botão direito: informações. Covil abre a ficha; pilha de carne, restos e ouro mostram o que tem dentro.
+  $('#lair-layer').addEventListener('contextmenu', event => {
+    if (state.selectedBuild || state.movingSite != null || state.placingBounty) return;
+    const marker = event.target.closest('.lair-marker');
+    if (!marker) return;
+    const id = marker.dataset.lair;
+    const gold = (state.goldPiles || []).find(pile => pile.id === id);
+    const pile = gold ? null : groundItemPile(id);
+    const lair = gold || pile ? null : (state.lairs || []).find(item => item.id === id && item.active);
+    if (!gold && !pile && !lair) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (lair) { openLairInfo(lair); return; }
+    if (gold) { showMapInfo('Ouro caído', [['Ouro', `${format(gold.gold)} de ouro`], ['Onde', gold.mapId === 'wilds' ? 'Nas Wilds' : 'Na cidade'], ['Origem', gold.source || 'desconhecida']], event); return; }
+    const rows = pile.food
+      ? [['Carne', `${format(pile.qty)} de ${foodName(pile.food)}`], ...(pile.materials ? [['Também rende', workshopLootName(pile.materials)]] : [])]
+      : [['Conteúdo', groundItemName(pile)]];
+    rows.push(['Onde', (pile.mapId || 'city') === 'wilds' ? 'Nas Wilds' : 'Na cidade']);
+    showMapInfo(pile.food ? (pile.food === 'boarMeat' ? 'Javali abatido' : pile.food === 'elkMeat' ? 'Alce abatido' : 'Carne no chão') : 'Itens no chão', rows, event);
   });
   $$('.tab').forEach(tab => tab.addEventListener('click', () => {
     state.tab = tab.dataset.tab;

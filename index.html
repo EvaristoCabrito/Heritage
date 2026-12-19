@@ -11,11 +11,11 @@
     <link rel="preload" as="image" href="public/art/healer-walk-v01.webp">
     <link rel="preload" as="image" href="public/art/peasant-walk-v01.webp">
     <link rel="preload" as="image" href="public/art/nekomata-media36-v01/nekomata-atlas-24x12-v02.png">
-    <link rel="stylesheet" href="app.css?v=432">
+    <link rel="stylesheet" href="app.css?v=439">
     <script defer src="data/scenarios/01-floresta.js"></script>
     <script defer src="data/peasant-professions.js"></script>
     <script defer src="data/military-industries.js?v=6"></script>
-    <script defer src="app.js?v=504"></script>
+    <script defer src="app.js?v=521"></script>
     <script defer src="gpu-2d.js?v=2"></script>
     <script defer src="renderer-2d.js?v=1"></script>
     <script defer src="map-gpu-2d.js?v=2"></script>
@@ -45,10 +45,10 @@
           <div class="world-clock" id="world-clock" role="button" tabindex="0" title="Passagem do tempo: clique para alterar a velocidade" aria-haspopup="menu" aria-expanded="false">
             <span class="live-dot"></span>
             <div class="clock-time-row">
-              <span id="clock">06:20</span>
+              <span id="clock">06:00</span>
               <span class="clock-speed-tag" id="clock-speed-tag">1×</span>
             </div>
-            <small id="date">Manhã · Dia 1 · Mês 1 · Ano 1</small>
+            <small id="date">Dia 1</small>
             <div class="clock-speed-menu" id="clock-speed-menu" role="menu" hidden>
               <div class="clock-speed-title">Passagem do tempo</div>
               <div class="clock-speed-list">
@@ -78,6 +78,7 @@
               <img class="map-art" src="public/art/mordavia-map.webp" alt="Mapa de City" draggable="false">
               <div class="map-atmosphere" aria-hidden="true"><span class="manor-smoke smoke-a"></span><span class="manor-smoke smoke-b"></span><span class="manor-smoke smoke-c"></span><span class="manor-smoke smoke-d"></span></div>
             </div>
+            <div id="hero-layer-behind" class="hero-layer hero-layer-behind" aria-hidden="true"></div>
             <div class="site-layer" id="site-layer" aria-label="Construções do domínio">
               <div class="placement-preview" id="placement-preview" aria-hidden="true"></div>
             </div>
@@ -88,7 +89,7 @@
             <div id="scatter-tree-layer" class="scatter-tree-layer" aria-hidden="true"></div>
             <div id="hero-layer" class="hero-layer" aria-label="Personagens do domínio"></div>
             <div id="progress-layer" class="progress-layer" aria-hidden="true"></div>
-            <button class="manor-inventory-trigger" id="manor-inventory-trigger" type="button" aria-label="Abrir o inventário do casarão" title="Abrir inventário do casarão"></button>
+            <button class="manor-inventory-trigger" id="manor-inventory-trigger" type="button" aria-label="Personalizar o casarão" title="Personalizar o casarão"></button>
             <div id="flag-layer" class="flag-layer" aria-label="Bandeiras de recompensa"></div>
           </div>
           <div class="map-vignette"></div>
