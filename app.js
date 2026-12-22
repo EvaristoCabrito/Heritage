@@ -104,6 +104,8 @@ const WILDLIFE_SPRITE_SHEETS = {
 };
 const HUNTING_SKILL_BONUS = 0.5; // cada ponto dá 0,5% mais dano ao caçar
 const HUNT_MEAT_DROP = { boar: [30, 30], elk: [30, 30] }; // cada presa deixa 30 unidades; a carga exige viagens repetidas
+const HUNT_MEAT_SKILL_BONUS = 0.5; // a habilidade 100 concede até 50% mais carne por presa
+const HUNT_HARVEST_SECONDS = 3;
 // A colheita fica na fazenda (até FARM_STOCK_CAP) até um camponês carregar CARRY_LOAD por viagem para o depósito.
 const CARRY_LOAD = 5;
 const FARM_STOCK_CAP = 10;
@@ -9200,6 +9202,7 @@ function hunterRoutine(actor) {
   // 2. Prioridade máxima da IA: recolher carne, peles e tendões caídos
   actor.pileClock = (actor.pileClock || 0) + 1;
   const meatPiles = (state.wildMeatPiles || []).filter(item => item.qty > 0 && (isSingleMap() || (item.mapSet || targetMapSet) === targetMapSet) && !((actor.pileSkip?.[item.id] || 0) > (actor.pileClock || 0)));
+  if (actor.harvestTarget && !meatPiles.some(item => item.id === actor.harvestTarget)) actor.harvestTarget = null;
   const meatHere = meatPiles.filter(item => isSingleMap() || (item.mapId || 'wilds') === currentMapId);
   const meatOther = meatPiles.filter(item => !isSingleMap() && (item.mapId || 'wilds') !== currentMapId);
 
@@ -9227,6 +9230,16 @@ function hunterRoutine(actor) {
       walkTo(actor, targetPile);
       return;
     }
+    if (actor.harvestTarget !== targetPile.id) {
+      actor.harvestTarget = targetPile.id;
+      actor.task = `Colhendo carne de ${foodName(targetPile.food)}`;
+      actor.pickupAnim = true;
+      actor.wait = HUNT_HARVEST_SECONDS;
+      actor.actionTime = HUNT_HARVEST_SECONDS;
+      actor.actionClock = 0;
+      return;
+    }
+    actor.harvestTarget = null;
     actor.currentPileTarget = null;
     actor.pileStuckTime = 0;
     const qty = Math.min(foodLoad(actor), targetPile.qty);
@@ -11014,11 +11027,14 @@ function killActor(victim, killer) {
   }
   if (isWildlife(victim)) {
     const range = HUNT_MEAT_DROP[victim.kind] || [1, 2];
-    const qty = range[0] + Math.floor(Math.random() * (range[1] - range[0] + 1));
+    const baseQty = range[0] + Math.floor(Math.random() * (range[1] - range[0] + 1));
+    const huntingSkill = Math.max(0, Math.min(100, Number(killer?.skills?.hunting) || 0));
+    const qty = Math.max(1, Math.floor(baseQty * (1 + HUNT_MEAT_SKILL_BONUS * huntingSkill / 100)));
     state.wildMeatPiles = state.wildMeatPiles || [];
-    state.wildMeatPiles.push({ id: `wild-meat-${victim.kind}-${state.minutes}-${Math.floor(Math.random() * 9999)}`, food: WILDLIFE_MEAT[victim.kind], qty, materials: victim.kind === 'elk' ? { rawHide: 1, sinew: 2 } : { rawHide: 1 }, mapId: isSingleMap() ? 'city' : (victim.mapId || 'wilds'), mapSet: victim.mapSet || huntMapSet(), x: victim.x, y: victim.y });
+    const pile = { id: `wild-meat-${victim.kind}-${state.minutes}-${Math.floor(Math.random() * 9999)}`, food: WILDLIFE_MEAT[victim.kind], qty, materials: victim.kind === 'elk' ? { rawHide: 1, sinew: 2 } : { rawHide: 1 }, mapId: isSingleMap() ? 'city' : (victim.mapId || 'wilds'), mapSet: victim.mapSet || huntMapSet(), x: victim.x, y: victim.y };
+    state.wildMeatPiles.push(pile);
     if (killer?.className === 'Peasant') gainSkill(killer, 'hunting', 1.2);
-    say(`${killer?.name || 'Um caçador'} abateu ${victim.name}. ${format(qty)} de ${foodName(WILDLIFE_MEAT[victim.kind])} ficou no chão para recolher.`);
+    say(`${killer?.name || 'Um caçador'} abateu ${victim.name}. ${format(qty)} de ${foodName(WILDLIFE_MEAT[victim.kind])} ficou no chão; o caçador vai colher antes de levar ao depósito.`);
     renderLairs();
   }
   // O cemitério do topo lembra onde, quando e por quem cada herói e camponês caiu.
