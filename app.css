@@ -236,6 +236,7 @@ body:not(.map-editing) .individual-forest :is(.tree-foreground, .gpu-map-trees) 
 .lair-marker small { padding: 2px 4px; border: 1px solid rgba(190,168,128,.45); border-radius: 3px; color: #e8dec8; background: rgba(13,15,13,.86); font-size: 8.75px; white-space: nowrap; text-shadow: 0 1px 3px #000; }
 .lair-marker.level-two img { transform: scale(1.14); }
 .lair-marker.remains-pile { width: clamp(28px, 4vw, 44px); transform: translate(-50%,-85%); }
+.lair-marker.remains-pile.meat-pile { width: clamp(33px, 4.8vw, 54px); }
 .lair-marker.remains-pile.nekomata-remains { width: clamp(33px, 4.8vw, 54px); grid-template-columns: minmax(0, 100%); }
 .lair-marker.remains-pile.nekomata-remains small { justify-self: unsafe center; }
 .lair-marker.wild-herb-marker { width: clamp(22px, 3.4vw, 38px); transform: translate(-50%, -50%); filter: drop-shadow(1px 2px 2px rgba(0,0,0,.72)); }
@@ -355,7 +356,7 @@ body:not(.map-editing) .individual-forest :is(.tree-foreground, .gpu-map-trees) 
 .character.wildlife[data-facing="back"] .character-sprite { background-position-y: 100%; }
 .character.wildlife.elk[data-elk-view="side"] { aspect-ratio: 1; }
 .character.wildlife.elk[data-elk-view="side"] .character-sprite { width: 100%; height: 100%; aspect-ratio: 1; background-size: 400% 100%; background-position: var(--frame-x, 0%) 0% !important; }
-.character.wildlife.elk[data-elk-view="back"] { aspect-ratio: 541 / 727; }
+.character.wildlife.elk[data-elk-view="back"] { width: clamp(24.5px, 3.57vw, 40px); aspect-ratio: 541 / 727; }
 .character.wildlife.elk[data-elk-view="back"] .character-sprite { width: 100%; height: 100%; aspect-ratio: 541 / 727; background-size: 400% 100%; background-position: var(--frame-x, 0%) 0% !important; }
 .character::before { content: ''; position: absolute; left: 25%; bottom: 1%; width: 50%; height: 9%; border-radius: 50%; background: rgba(10,12,10,.42); filter: blur(3px); }
 .character-sprite { position: relative; display: block; width: 100%; aspect-ratio: 1; background-repeat: no-repeat; background-size: 400% 200%; background-position: var(--frame-x, 0%) 0%; transform: scaleX(var(--sprite-scale-x, 1)); }
