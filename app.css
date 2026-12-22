@@ -357,7 +357,11 @@ body:not(.map-editing) .individual-forest :is(.tree-foreground, .gpu-map-trees) 
 .character.wildlife.elk[data-elk-view="side"] { aspect-ratio: 1; }
 .character.wildlife.elk[data-elk-view="side"] .character-sprite { width: 100%; height: 100%; aspect-ratio: 1; background-size: 400% 100%; background-position: var(--frame-x, 0%) 0% !important; }
 .character.wildlife.elk[data-elk-view="back"] { width: clamp(24.5px, 3.57vw, 40px); aspect-ratio: 543 / 724; }
-.character.wildlife.elk[data-elk-view="back"] .character-sprite { width: 100%; height: 100%; aspect-ratio: 543 / 724; background-size: 400% 100%; background-position: var(--frame-x, 0%) 0% !important; }
+.character.wildlife.elk[data-elk-view="back"] .character-sprite { width: 100%; height: 100%; aspect-ratio: 543 / 724; background-size: 400% 100%; background-position: var(--frame-x, 0%) 0% !important; transform: translateX(var(--elk-frame-shift, 0%)); }
+.character.wildlife.elk[data-elk-view="back"][data-elk-frame="0"] .character-sprite { --elk-frame-shift: -10.2%; }
+.character.wildlife.elk[data-elk-view="back"][data-elk-frame="1"] .character-sprite { --elk-frame-shift: -1.9%; }
+.character.wildlife.elk[data-elk-view="back"][data-elk-frame="2"] .character-sprite { --elk-frame-shift: 6.4%; }
+.character.wildlife.elk[data-elk-view="back"][data-elk-frame="3"] .character-sprite { --elk-frame-shift: 14.6%; }
 .character::before { content: ''; position: absolute; left: 25%; bottom: 1%; width: 50%; height: 9%; border-radius: 50%; background: rgba(10,12,10,.42); filter: blur(3px); }
 .character-sprite { position: relative; display: block; width: 100%; aspect-ratio: 1; background-repeat: no-repeat; background-size: 400% 200%; background-position: var(--frame-x, 0%) 0%; transform: scaleX(var(--sprite-scale-x, 1)); }
 .character.fisher[data-sheet="fishing"] .character-sprite { width: 87.5%; height: 100%; margin-left: 6.25%; aspect-ratio: 7 / 8; background-size: 400% 200%; }

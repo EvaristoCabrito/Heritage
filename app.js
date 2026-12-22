@@ -5190,8 +5190,12 @@ function renderHeroes() {
       }
       token.dataset.backWalk = backWalk ? 'true' : 'false';
       token.dataset.verticalWalk = verticalTrollWalk ? 'true' : 'false';
-      if (actor.kind === 'elk') token.dataset.elkView = sheet === 'action' ? 'side' : elkView;
-      const flipSprite = guildSprite ? token.dataset.side === 'left' : actor.kind === 'nekomata' ? (token.dataset.side === 'left' && nekoFrame.clip !== 'move-left') : !verticalTrollWalk && actor.action !== 'fight' && token.dataset.side === 'left'; token.style.setProperty('--sprite-scale-x', flipSprite ? -1 : 1);
+      if (actor.kind === 'elk') {
+        token.dataset.elkView = sheet === 'action' ? 'side' : elkView;
+        token.dataset.elkFrame = String(actor.frame || 0);
+      }
+      const elkBackView = actor.kind === 'elk' && elkView === 'back';
+      const flipSprite = elkBackView ? false : guildSprite ? token.dataset.side === 'left' : actor.kind === 'nekomata' ? (token.dataset.side === 'left' && nekoFrame.clip !== 'move-left') : !verticalTrollWalk && actor.action !== 'fight' && token.dataset.side === 'left'; token.style.setProperty('--sprite-scale-x', flipSprite ? -1 : 1);
     }
     token.style.setProperty('--frame-x', `${(actor.frame || 0) * 100 / 3}%`);
     // Recompensa pela cabeça: a placa acompanha a caveira.
