@@ -10927,7 +10927,9 @@ function moveToward(actor, target, step) {
   const moved = Math.hypot(nextX - actor.x, nextY - actor.y);
   actor.x = nextX;
   actor.y = nextY;
-  actor.facing = dy < -0.5 ? 'back' : dy > 0.5 ? 'front' : (actor.facing || 'front');
+  actor.facing = actor.kind === 'elk'
+    ? (dy < -0.01 && Math.abs(dy) > Math.abs(dx) ? 'back' : 'side')
+    : dy < -0.5 ? 'back' : dy > 0.5 ? 'front' : (actor.facing || 'front');
   if (Math.abs(dx) > 0.2) actor.side = dx < 0 ? 'left' : 'right';
   if (waypoint !== target && distance <= move + 0.001) actor.navMoveRoute.shift();
   return moved;
