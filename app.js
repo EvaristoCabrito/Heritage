@@ -5145,7 +5145,7 @@ function renderHeroes() {
       const sheet = actorSheet(actor);
       const elkView = actor.kind === 'elk' && actor.facing === 'back' && ['idle', 'walk'].includes(sheet) ? 'back' : 'side';
       const wildlifeSpriteFile = actor.className === 'Wildlife'
-        ? actor.kind === 'elk' && elkView === 'back' ? 'elk-walk-back-approved-v01.png' : WILDLIFE_SPRITE_SHEETS[actor.kind]?.[sheet]
+        ? actor.kind === 'elk' && elkView === 'back' ? 'elk-walk-back-redone-v01.png' : WILDLIFE_SPRITE_SHEETS[actor.kind]?.[sheet]
         : null;
 
       // A caminhada de costas tem uma tira própria: a cesta permanece na mesma mão
